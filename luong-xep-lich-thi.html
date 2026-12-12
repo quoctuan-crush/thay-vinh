@@ -1631,6 +1631,27 @@
       .role-tag { overflow-wrap:anywhere; max-width:100%; white-space:normal; }
     }
 
+
+    /* Vietnamese captions under the English step names. */
+    #flowchart .node[data-spec] > .node-head, #flowchart .node.decision {
+      container-type: inline-size;
+    }
+    #flowchart .step-note, #modalHeading .step-note {
+      width:100%; margin:0; color:#394f69; font:400 .81rem/1.4 "Segoe UI", sans-serif;
+      letter-spacing:normal; text-transform:none; overflow-wrap:normal;
+    }
+    #flowchart .node.decision .step-note, #modalHeading .step-note { margin-top:4px; }
+    .step-note .note-brief { display:none; }
+    @container (max-width: 252px) {
+      #flowchart .step-note .note-full { display:none; }
+      #flowchart .step-note .note-brief { display:inline; }
+    }
+    @container (max-width: 192px) {
+      #flowchart .step-note { font-size:.755rem; }
+    }
+    @media print {
+      #flowchart .node[data-spec] > .node-head, #flowchart .node.decision { container-type:normal; }
+    }
   </style>
 </head>
 <body data-case="ok">
@@ -1666,196 +1687,221 @@
         <svg class="wires-svg" id="wiresSvg" aria-hidden="true"></svg><div class="wire-label-layer" id="wireLabels" aria-hidden="true"></div>
         <div class="node terminal" id="n-client-in" data-theme="slate"><div class="terminal-title">Client · Start Scheduling</div><div class="terminal-sub">Trong ví dụ HK01, SV02 đăng ký cả Toán và Web. Hai môn cần hai ca khác nhau.</div></div>
         <div class="lane fe-tone" id="fe-send"><b>Frontend · Request</b><div>React nhận thao tác và chuẩn bị yêu cầu</div></div>
-        <div class="flow-row-2"><article class="node" id="n-01" data-theme="blue" data-spec="kt-01" tabindex="0" role="button" aria-haspopup="dialog" aria-label="01 · FE · Component · Read Form Data · View Specification" data-title="Read Form Data" data-role="Component" data-key="01" data-layer="FE">
+        <div class="flow-row-2"><article class="node" id="n-01" data-theme="blue" data-spec="kt-01" tabindex="0" role="button" aria-haspopup="dialog" aria-label="01 · FE · Component · Read Form Data · View Specification" data-title="Read Form Data" data-role="Component" data-key="01" aria-describedby="note-01" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">01</span><h2 lang="en">Read Form Data</h2></div>
               <span class="role-tag" lang="en">Component</span>
+              <div class="step-note" id="note-01" lang="vi"><span class="note-full">Lấy dữ liệu đã nhập trên biểu mẫu.</span><span class="note-brief">Đọc dữ liệu đã nhập.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Học kỳ, môn, đăng ký, phòng và ca thi.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Hiện thông tin đã chọn. Đọc giá trị khi bấm “Create Batch”.</span></li><li><span class="io-k out" lang="en">Output</span><span>Cấu hình HK01 cho Hook.</span></li><li><span class="io-k err" lang="en">Error</span><span>Đánh dấu ô bắt buộc còn trống.</span></li></ul></div>
-          </article><article class="node" id="n-02" data-theme="blue" data-spec="kt-02" tabindex="0" role="button" aria-haspopup="dialog" aria-label="02 · FE · Hook · Handle Form Submission · View Specification" data-title="Handle Form Submission" data-role="Hook" data-key="02" data-layer="FE">
+          </article><article class="node" id="n-02" data-theme="blue" data-spec="kt-02" tabindex="0" role="button" aria-haspopup="dialog" aria-label="02 · FE · Hook · Handle Form Submission · View Specification" data-title="Handle Form Submission" data-role="Hook" data-key="02" aria-describedby="note-02" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">02</span><h2 lang="en">Handle Form Submission</h2></div>
               <span class="role-tag" lang="en">Hook</span>
+              <div class="step-note" id="note-02" lang="vi"><span class="note-full">Bắt đầu xử lý khi bấm gửi.</span><span class="note-brief">Xử lý khi bấm gửi.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Cấu hình từ Component.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Đặt trạng thái đang gửi, khóa nút và tạo mã chống trùng cho POST.</span></li><li><span class="io-k out" lang="en">Output</span><span>Gọi Service với dữ liệu và mã lệnh.</span></li><li><span class="io-k err" lang="en">Error</span><span>Nếu chưa nhận được phản hồi, giữ mã để thử lại.</span></li></ul></div>
           </article></div>
         <div class="flow-gap-sm"></div>
-        <div class="flow-row-3"><article class="node" id="n-03" data-theme="blue" data-spec="kt-03" tabindex="0" role="button" aria-haspopup="dialog" aria-label="03 · FE · Service · Validate Input · View Specification" data-title="Validate Input" data-role="Service" data-key="03" data-layer="FE">
+        <div class="flow-row-3"><article class="node" id="n-03" data-theme="blue" data-spec="kt-03" tabindex="0" role="button" aria-haspopup="dialog" aria-label="03 · FE · Service · Validate Input · View Specification" data-title="Validate Input" data-role="Service" data-key="03" aria-describedby="note-03" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">03</span><h2 lang="en">Validate Input</h2></div>
               <span class="role-tag" lang="en">Service</span>
+              <div class="step-note" id="note-03" lang="vi"><span class="note-full">Kiểm tra dữ liệu trước khi gửi lên máy chủ.</span><span class="note-brief">Kiểm tra dữ liệu trước khi gửi.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Các bộ giải và giá trị khởi tạo (seed).</span></li><li><span class="io-k proc" lang="en">Process</span><span>Tính 2 bộ giải × 2 seed = 4 lượt. Khi nhập tệp, tìm mã môn sai và dòng trùng.</span></li><li><span class="io-k out" lang="en">Output</span><span>Cấu hình đã chuẩn hóa cho API.</span></li><li><span class="io-k err" lang="en">Error</span><span>Quá 240 lượt thì báo ngay trên form và dừng gửi.</span></li></ul></div>
-          </article><article class="node" id="n-04" data-theme="blue" data-spec="kt-04" tabindex="0" role="button" aria-haspopup="dialog" aria-label="04 · FE · API · Build the API Request · View Specification" data-title="Build the API Request" data-role="API" data-key="04" data-layer="FE">
+          </article><article class="node" id="n-04" data-theme="blue" data-spec="kt-04" tabindex="0" role="button" aria-haspopup="dialog" aria-label="04 · FE · API · Build the API Request · View Specification" data-title="Build the API Request" data-role="API" data-key="04" aria-describedby="note-04" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">04</span><h2 lang="en">Build the API Request</h2></div>
               <span class="role-tag" lang="en">API</span>
+              <div class="step-note" id="note-04" lang="vi"><span class="note-full">Chuẩn bị nội dung gửi lên máy chủ.</span><span class="note-brief">Soạn yêu cầu gửi đi.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Lệnh tạo đợt hoặc mã cần tra.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Chọn POST hoặc GET. Ghép đường dẫn, tiêu đề và nội dung theo OpenAPI.</span></li><li><span class="io-k out" lang="en">Output</span><span>URL và tùy chọn cho fetch.</span></li><li><span class="io-k err" lang="en">Error</span><span>Thiếu mã hoặc JSON quá 16 MiB thì dừng.</span></li></ul></div>
-          </article><article class="node" id="n-05" data-theme="blue" data-spec="kt-05" tabindex="0" role="button" aria-haspopup="dialog" aria-label="05 · FE · HTTP Client · Call fetch() · View Specification" data-title="Call fetch()" data-role="HTTP Client" data-key="05" data-layer="FE">
+          </article><article class="node" id="n-05" data-theme="blue" data-spec="kt-05" tabindex="0" role="button" aria-haspopup="dialog" aria-label="05 · FE · HTTP Client · Call fetch() · View Specification" data-title="Call fetch()" data-role="HTTP Client" data-key="05" aria-describedby="note-05" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">05</span><h2 lang="en">Call fetch()</h2></div>
               <span class="role-tag" lang="en">HTTP Client</span>
+              <div class="step-note" id="note-05" lang="vi">Gửi yêu cầu đến máy chủ.</div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>URL, tùy chọn, tín hiệu hủy.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Gọi fetch và chờ phản hồi. POST tạo đợt chờ tối đa 20 giây.</span></li><li><span class="io-k out" lang="en">Output</span><span>HTTP Request tới Node.js.</span></li><li><span class="io-k err" lang="en">Error</span><span>Mất kết nối thì giữ mã chống trùng. HTTP 4xx vẫn đọc ở ô 20.</span></li></ul></div>
           </article></div>
         <div class="crossing" id="http-request"><b>HTTP Request · FE → BE</b><div><a href="#create-example">POST /api/v1/schedule-batches</a> · <a href="#wire-progress">GET Progress</a> · <a href="#wire-result">GET Schedule</a> · <a href="#wire-csv">GET CSV</a></div></div>
         <div class="lane be-tone" id="be-in"><b>Backend · Request</b><div>NestJS kiểm tra yêu cầu rồi gọi dịch vụ</div></div>
-        <div class="flow-row-4"><article class="node" id="n-06" data-theme="teal" data-spec="kt-06" tabindex="0" role="button" aria-haspopup="dialog" aria-label="06 · BE · Node.js HTTP Server · Accept the HTTP Request · View Specification" data-title="Accept the HTTP Request" data-role="Node.js HTTP Server" data-key="06" data-layer="BE">
+        <div class="flow-row-4"><article class="node" id="n-06" data-theme="teal" data-spec="kt-06" tabindex="0" role="button" aria-haspopup="dialog" aria-label="06 · BE · Node.js HTTP Server · Accept the HTTP Request · View Specification" data-title="Accept the HTTP Request" data-role="Node.js HTTP Server" data-key="06" aria-describedby="note-06" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">06</span><h2 lang="en">Accept the HTTP Request</h2></div>
               <span class="role-tag" lang="en">Node.js HTTP Server</span>
+              <div class="step-note" id="note-06" lang="vi"><span class="note-full">Máy chủ nhận yêu cầu từ trình duyệt.</span><span class="note-brief">Máy chủ nhận yêu cầu.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>HTTP Request từ trình duyệt.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Tiếp nhận kết nối và chuyển yêu cầu cho ứng dụng NestJS dùng Express.</span></li><li><span class="io-k out" lang="en">Output</span><span>Yêu cầu và đối tượng phản hồi cho Middleware.</span></li><li><span class="io-k err" lang="en">Error</span><span>Kết nối bị ngắt thì dừng đọc.</span></li></ul></div>
-          </article><article class="node" id="n-07" data-theme="teal" data-spec="kt-07" tabindex="0" role="button" aria-haspopup="dialog" aria-label="07 · BE · Middleware · Parse the Request · View Specification" data-title="Parse the Request" data-role="Middleware" data-key="07" data-layer="BE">
+          </article><article class="node" id="n-07" data-theme="teal" data-spec="kt-07" tabindex="0" role="button" aria-haspopup="dialog" aria-label="07 · BE · Middleware · Parse the Request · View Specification" data-title="Parse the Request" data-role="Middleware" data-key="07" aria-describedby="note-07" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">07</span><h2 lang="en">Parse the Request</h2></div>
               <span class="role-tag" lang="en">Middleware</span>
+              <div class="step-note" id="note-07" lang="vi"><span class="note-full">Đọc nội dung trình duyệt gửi lên.</span><span class="note-brief">Đọc dữ liệu gửi lên.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Phương thức, tiêu đề và phần thân.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Kiểm tra CORS, gắn mã tra cứu và đọc JSON. Trả riêng 204 cho OPTIONS hợp lệ.</span></li><li><span class="io-k out" lang="en">Output</span><span>Ngữ cảnh yêu cầu cho Guard.</span></li><li><span class="io-k err" lang="en">Error</span><span>400 nếu JSON sai, 413 nếu quá lớn.</span></li></ul></div>
-          </article><article class="node" id="n-08" data-theme="teal" data-spec="kt-08" tabindex="0" role="button" aria-haspopup="dialog" aria-label="08 · BE · Guard · Check Access Rules · View Specification" data-title="Check Access Rules" data-role="Guard" data-key="08" data-layer="BE">
+          </article><article class="node" id="n-08" data-theme="teal" data-spec="kt-08" tabindex="0" role="button" aria-haspopup="dialog" aria-label="08 · BE · Guard · Check Access Rules · View Specification" data-title="Check Access Rules" data-role="Guard" data-key="08" aria-describedby="note-08" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">08</span><h2 lang="en">Check Access Rules</h2></div>
               <span class="role-tag" lang="en">Guard</span>
+              <div class="step-note" id="note-08" lang="vi"><span class="note-full">Kiểm tra xem có được phép thao tác.</span><span class="note-brief">Kiểm tra quyền thao tác.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Học kỳ và loại thao tác.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Khi kỳ đang chạy, chặn sửa danh mục. Vẫn cho đọc tiến độ và đối chiếu lệnh cũ.</span></li><li><span class="io-k out" lang="en">Output</span><span>Thao tác được phép tiếp tục.</span></li><li><span class="io-k err" lang="en">Error</span><span>409 nếu học kỳ đang bị khóa khi sửa.</span></li></ul></div>
-          </article><article class="node" id="n-09" data-theme="teal" data-spec="kt-09" tabindex="0" role="button" aria-haspopup="dialog" aria-label="09 · BE · Inbound Interceptor · Set the Request Timeout · View Specification" data-title="Set the Request Timeout" data-role="Inbound Interceptor" data-key="09" data-layer="BE">
+          </article><article class="node" id="n-09" data-theme="teal" data-spec="kt-09" tabindex="0" role="button" aria-haspopup="dialog" aria-label="09 · BE · Inbound Interceptor · Set the Request Timeout · View Specification" data-title="Set the Request Timeout" data-role="Inbound Interceptor" data-key="09" aria-describedby="note-09" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">09</span><h2 lang="en">Set the Request Timeout</h2></div>
               <span class="role-tag" lang="en">Inbound Interceptor</span>
+              <div class="step-note" id="note-09" lang="vi"><span class="note-full">Giới hạn thời gian xử lý yêu cầu.</span><span class="note-brief">Đặt thời gian chờ tối đa.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Yêu cầu đã qua Guard.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Kiểm tra mã chống trùng khi tạo đợt. Đặt hạn 15 giây cho phần xử lý đồng bộ.</span></li><li><span class="io-k out" lang="en">Output</span><span>Thời gian còn lại cho các bước sau.</span></li><li><span class="io-k err" lang="en">Error</span><span>400 nếu thiếu khóa, 504 nếu chờ dịch vụ quá hạn.</span></li></ul></div>
           </article></div>
         <div class="flow-gap-sm"></div>
-        <div class="flow-row-4"><article class="node" id="n-10" data-theme="teal" data-spec="kt-10" tabindex="0" role="button" aria-haspopup="dialog" aria-label="10 · BE · Pipe · Validate the DTO · View Specification" data-title="Validate the DTO" data-role="Pipe" data-key="10" data-layer="BE">
+        <div class="flow-row-4"><article class="node" id="n-10" data-theme="teal" data-spec="kt-10" tabindex="0" role="button" aria-haspopup="dialog" aria-label="10 · BE · Pipe · Validate the DTO · View Specification" data-title="Validate the DTO" data-role="Pipe" data-key="10" aria-describedby="note-10" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">10</span><h2 lang="en">Validate the DTO</h2></div>
               <span class="role-tag" lang="en">Pipe</span>
+              <div class="step-note" id="note-10" lang="vi"><span class="note-full">Kiểm tra từng trường có đúng kiểu dữ liệu.</span><span class="note-brief">Kiểm tra kiểu dữ liệu.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Tham số URL và dữ liệu gửi lên.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Đối chiếu từng trường với mẫu DTO. Kiểm tra số ca, bộ giải và thời gian.</span></li><li><span class="io-k out" lang="en">Output</span><span>Dữ liệu đúng kiểu cho Controller.</span></li><li><span class="io-k err" lang="en">Error</span><span>400 kèm tên trường sai.</span></li></ul></div>
-          </article><article class="node" id="n-11" data-theme="teal" data-spec="kt-11" tabindex="0" role="button" aria-haspopup="dialog" aria-label="11 · BE · Controller · Select the Service · View Specification" data-title="Select the Service" data-role="Controller" data-key="11" data-layer="BE">
+          </article><article class="node" id="n-11" data-theme="teal" data-spec="kt-11" tabindex="0" role="button" aria-haspopup="dialog" aria-label="11 · BE · Controller · Select the Service · View Specification" data-title="Select the Service" data-role="Controller" data-key="11" aria-describedby="note-11" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">11</span><h2 lang="en">Select the Service</h2></div>
               <span class="role-tag" lang="en">Controller</span>
+              <div class="step-note" id="note-11" lang="vi"><span class="note-full">Chọn chức năng xử lý yêu cầu.</span><span class="note-brief">Chọn chức năng xử lý.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Dữ liệu đã kiểm tra và tuyến API.</span></li><li><span class="io-k proc" lang="en">Process</span><span>POST gọi dịch vụ tạo đợt. GET gọi dịch vụ đọc tiến độ, đọc lịch hoặc xuất tệp.</span></li><li><span class="io-k out" lang="en">Output</span><span>Chuyển lệnh hoặc truy vấn cho Service ở ô 12.</span></li><li><span class="io-k err" lang="en">Error</span><span>Nếu dịch vụ báo lỗi, để bộ lọc ngoại lệ xử lý.</span></li></ul></div>
-          </article><article class="node" id="n-12" data-theme="teal" data-spec="kt-12" tabindex="0" role="button" aria-haspopup="dialog" aria-label="12 · BE · Service · Apply Scheduling Rules · View Specification" data-title="Apply Scheduling Rules" data-role="Service" data-key="12" data-layer="BE">
+          </article><article class="node" id="n-12" data-theme="teal" data-spec="kt-12" tabindex="0" role="button" aria-haspopup="dialog" aria-label="12 · BE · Service · Apply Scheduling Rules · View Specification" data-title="Apply Scheduling Rules" data-role="Service" data-key="12" aria-describedby="note-12" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">12</span><h2 lang="en">Apply Scheduling Rules</h2></div>
               <span class="role-tag" lang="en">Service</span>
+              <div class="step-note" id="note-12" lang="vi"><span class="note-full">Kiểm tra các điều kiện xếp lịch thi.</span><span class="note-brief">Kiểm tra điều kiện xếp lịch.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Dữ liệu học kỳ hoặc mã cần đọc.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Khi tạo, kiểm tra phiên bản và xem hai môn của SV02 có thể khác ca không. Khi đọc, xác định dữ liệu cần lấy.</span></li><li><span class="io-k out" lang="en">Output</span><span>Kế hoạch 4 lượt hoặc truy vấn cho Repository.</span></li><li><span class="io-k err" lang="en">Error</span><span>422 nếu cả hai môn buộc thi C1. Dừng trước khi ghi.</span></li></ul></div>
-          </article><article class="node" id="n-13" data-theme="teal" data-spec="kt-13" tabindex="0" role="button" aria-haspopup="dialog" aria-label="13 · BE · Repository · Prepare the Database Query · View Specification" data-title="Prepare the Database Query" data-role="Repository" data-key="13" data-layer="BE">
+          </article><article class="node" id="n-13" data-theme="teal" data-spec="kt-13" tabindex="0" role="button" aria-haspopup="dialog" aria-label="13 · BE · Repository · Prepare the Database Query · View Specification" data-title="Prepare the Database Query" data-role="Repository" data-key="13" aria-describedby="note-13" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">13</span><h2 lang="en">Prepare the Database Query</h2></div>
               <span class="role-tag" lang="en">Repository</span>
+              <div class="step-note" id="note-13" lang="vi"><span class="note-full">Soạn lệnh đọc hoặc ghi dữ liệu.</span><span class="note-brief">Soạn lệnh đọc hoặc ghi.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Kế hoạch ghi hoặc điều kiện đọc.</span></li><li><span class="io-k proc" lang="en">Process</span><span>POST chuẩn bị giao dịch lưu đợt và 4 lượt. GET tìm theo mã đợt hoặc mã lượt.</span></li><li><span class="io-k out" lang="en">Output</span><span>Lệnh ghi hoặc truy vấn đã ràng buộc tham số.</span></li><li><span class="io-k err" lang="en">Error</span><span>409 nếu phiên bản danh mục đã thay đổi.</span></li></ul></div>
           </article></div>
         <div class="lane db-tone" id="db-access"><b>DB · MongoDB</b><div>Chỉ Repository của BE truy cập dữ liệu</div></div>
-        <article class="node db-center" id="n-14" data-theme="amber" data-spec="kt-14" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14 · DB · MongoDB · Read or Write Data · View Specification" data-title="Read or Write Data" data-role="MongoDB" data-key="14" data-layer="DB">
+        <article class="node db-center" id="n-14" data-theme="amber" data-spec="kt-14" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14 · DB · MongoDB · Read or Write Data · View Specification" data-title="Read or Write Data" data-role="MongoDB" data-key="14" aria-describedby="note-14" data-layer="DB">
           <div class="node-head">
             <div class="node-title"><span class="num">14</span><h2 lang="en">Read or Write Data</h2></div>
             <span class="role-tag" lang="en">MongoDB</span>
+              <div class="step-note" id="note-14" lang="vi"><span class="note-full">Đọc hoặc lưu dữ liệu kỳ thi.</span><span class="note-brief">Đọc hoặc lưu dữ liệu.</span></div>
           </div>
           <div class="node-body">
             <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Lệnh từ Repository cho học kỳ HK01.</span></li><li><span class="io-k proc" lang="en">Process</span><span>POST lưu bản dữ liệu, đợt và cả 4 lượt trong một giao dịch. GET chỉ đọc bản ghi đã lưu.</span></li><li><span class="io-k out" lang="en">Output</span><span>Xác nhận ghi hoặc bản ghi cho Repository ở ô 15. Sau khi ghi thành công, worker có thể nhận lượt.</span></li><li><span class="io-k err" lang="en">Error</span><span>Hủy giao dịch nếu ghi lỗi. Nếu mất xác nhận, đối chiếu bằng mã chống trùng.</span></li></ul></div>
         </article>
         <div class="lane be-tone" id="be-out"><b>Backend · Response</b><div>Từ kết quả của Repository đến phản hồi HTTP</div></div>
-        <div class="flow-row-2"><article class="node" id="n-15" data-theme="teal" data-spec="kt-15" tabindex="0" role="button" aria-haspopup="dialog" aria-label="15 · BE · Repository · Map Database Records · View Specification" data-title="Map Database Records" data-role="Repository" data-key="15" data-layer="BE">
+        <div class="flow-row-2"><article class="node" id="n-15" data-theme="teal" data-spec="kt-15" tabindex="0" role="button" aria-haspopup="dialog" aria-label="15 · BE · Repository · Map Database Records · View Specification" data-title="Map Database Records" data-role="Repository" data-key="15" aria-describedby="note-15" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">15</span><h2 lang="en">Map Database Records</h2></div>
               <span class="role-tag" lang="en">Repository</span>
+              <div class="step-note" id="note-15" lang="vi"><span class="note-full">Đổi bản ghi sang dạng ứng dụng cần.</span><span class="note-brief">Chuyển đổi bản ghi.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Xác nhận ghi hoặc dữ liệu từ MongoDB.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Lấy mã đợt, số lượt và trạng thái. Khi đọc lịch, chuyển bản ghi thành danh sách môn, ca và phòng.</span></li><li><span class="io-k out" lang="en">Output</span><span>Kết quả đã ánh xạ cho Service.</span></li><li><span class="io-k err" lang="en">Error</span><span>Báo không tìm thấy nếu mã không tồn tại.</span></li></ul></div>
-          </article><article class="node" id="n-16" data-theme="teal" data-spec="kt-16" tabindex="0" role="button" aria-haspopup="dialog" aria-label="16 · BE · Service · Build the Service Result · View Specification" data-title="Build the Service Result" data-role="Service" data-key="16" data-layer="BE">
+          </article><article class="node" id="n-16" data-theme="teal" data-spec="kt-16" tabindex="0" role="button" aria-haspopup="dialog" aria-label="16 · BE · Service · Build the Service Result · View Specification" data-title="Build the Service Result" data-role="Service" data-key="16" aria-describedby="note-16" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">16</span><h2 lang="en">Build the Service Result</h2></div>
               <span class="role-tag" lang="en">Service</span>
+              <div class="step-note" id="note-16" lang="vi"><span class="note-full">Tổng hợp kết quả theo yêu cầu.</span><span class="note-brief">Tổng hợp kết quả.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Kết quả của Repository.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Tạo đợt thì trả mã và số lượt. Đọc tiến độ thì đếm lượt xong. Khi xuất, kiểm tra lịch rồi nhóm theo phòng hoặc môn.</span></li><li><span class="io-k out" lang="en">Output</span><span>Thông tin đợt, tiến độ, lịch hoặc CSV.</span></li><li><span class="io-k err" lang="en">Error</span><span>409 khi lượt chưa đủ điều kiện xuất.</span></li></ul></div>
           </article></div>
         <div class="flow-gap-sm"></div>
-        <div class="flow-row-3"><article class="node" id="n-17" data-theme="teal" data-spec="kt-17" tabindex="0" role="button" aria-haspopup="dialog" aria-label="17 · BE · Controller · Set the HTTP Status · View Specification" data-title="Set the HTTP Status" data-role="Controller" data-key="17" data-layer="BE">
+        <div class="flow-row-3"><article class="node" id="n-17" data-theme="teal" data-spec="kt-17" tabindex="0" role="button" aria-haspopup="dialog" aria-label="17 · BE · Controller · Set the HTTP Status · View Specification" data-title="Set the HTTP Status" data-role="Controller" data-key="17" aria-describedby="note-17" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">17</span><h2 lang="en">Set the HTTP Status</h2></div>
               <span class="role-tag" lang="en">Controller</span>
+              <div class="step-note" id="note-17" lang="vi"><span class="note-full">Chọn mã báo kết quả xử lý.</span><span class="note-brief">Chọn mã phản hồi.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Kết quả từ Service.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Chọn mã phản hồi và tiêu đề. Với đợt mới, đặt Location để FE theo dõi.</span></li><li><span class="io-k out" lang="en">Output</span><span>202 kèm mã đợt, 200 kèm dữ liệu hoặc tệp.</span></li><li><span class="io-k err" lang="en">Error</span><span>Chặn kết quả thiếu trường bắt buộc.</span></li></ul></div>
-          </article><article class="node" id="n-18" data-theme="teal" data-spec="kt-18" tabindex="0" role="button" aria-haspopup="dialog" aria-label="18 · BE · Outbound Interceptor · Format the Response · View Specification" data-title="Format the Response" data-role="Outbound Interceptor" data-key="18" data-layer="BE">
+          </article><article class="node" id="n-18" data-theme="teal" data-spec="kt-18" tabindex="0" role="button" aria-haspopup="dialog" aria-label="18 · BE · Outbound Interceptor · Format the Response · View Specification" data-title="Format the Response" data-role="Outbound Interceptor" data-key="18" aria-describedby="note-18" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">18</span><h2 lang="en">Format the Response</h2></div>
               <span class="role-tag" lang="en">Outbound Interceptor</span>
+              <div class="step-note" id="note-18" lang="vi"><span class="note-full">Định dạng dữ liệu trước khi trả về.</span><span class="note-brief">Định dạng kết quả.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Kết quả thành công từ Controller.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Bọc JSON thành data và meta. Giữ nguyên luồng CSV và phản hồi rỗng.</span></li><li><span class="io-k out" lang="en">Output</span><span>Nội dung để NestJS gửi về FE.</span></li><li><span class="io-k err" lang="en">Error</span><span>Nếu có ngoại lệ, Exception Filter trả mã lỗi và traceId riêng.</span></li></ul></div>
-          </article><article class="node" id="n-19" data-theme="teal" data-spec="kt-19" tabindex="0" role="button" aria-haspopup="dialog" aria-label="19 · BE · NestJS / Express · Send the HTTP Response · View Specification" data-title="Send the HTTP Response" data-role="NestJS / Express" data-key="19" data-layer="BE">
+          </article><article class="node" id="n-19" data-theme="teal" data-spec="kt-19" tabindex="0" role="button" aria-haspopup="dialog" aria-label="19 · BE · NestJS / Express · Send the HTTP Response · View Specification" data-title="Send the HTTP Response" data-role="NestJS / Express" data-key="19" aria-describedby="note-19" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">19</span><h2 lang="en">Send the HTTP Response</h2></div>
               <span class="role-tag" lang="en">NestJS / Express</span>
+              <div class="step-note" id="note-19" lang="vi"><span class="note-full">Gửi kết quả về trình duyệt.</span><span class="note-brief">Trả kết quả về trình duyệt.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Trạng thái HTTP, tiêu đề và nội dung.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Đặt Content-Type và gửi JSON hoặc truyền từng phần của tệp CSV.</span></li><li><span class="io-k out" lang="en">Output</span><span>HTTP Response về trình duyệt.</span></li><li><span class="io-k err" lang="en">Error</span><span>Đóng luồng nếu kết nối bị ngắt.</span></li></ul></div>
           </article></div>
         <div class="crossing" id="http-response"><b>HTTP Response · BE → FE</b><div><a href="#create-example">202 · Batch ID</a> · <a href="#wire-progress">200 · JSON</a> · <a href="#wire-csv">200 · CSV</a> · <a href="#wire-rejected">422 · Slot Conflict</a></div></div>
         <div class="lane fe-tone" id="fe-return"><b>Frontend · Response</b><div>Đọc phản hồi, cập nhật state và hiển thị lại</div></div>
-        <div class="flow-row-3"><article class="node" id="n-20" data-theme="blue" data-spec="kt-20" tabindex="0" role="button" aria-haspopup="dialog" aria-label="20 · FE · HTTP Client · Read the Status and Body · View Specification" data-title="Read the Status and Body" data-role="HTTP Client" data-key="20" data-layer="FE">
+        <div class="flow-row-3"><article class="node" id="n-20" data-theme="blue" data-spec="kt-20" tabindex="0" role="button" aria-haspopup="dialog" aria-label="20 · FE · HTTP Client · Read the Status and Body · View Specification" data-title="Read the Status and Body" data-role="HTTP Client" data-key="20" aria-describedby="note-20" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">20</span><h2 lang="en">Read the Status and Body</h2></div>
               <span class="role-tag" lang="en">HTTP Client</span>
+              <div class="step-note" id="note-20" lang="vi"><span class="note-full">Đọc mã phản hồi và nội dung trả về.</span><span class="note-brief">Đọc phản hồi từ máy chủ.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Response do fetch trả về.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Kiểm tra status và Content-Type. Đọc JSON cả khi có lỗi. Chỉ đọc Blob nếu tệp hợp lệ.</span></li><li><span class="io-k out" lang="en">Output</span><span>Mã HTTP, tiêu đề và nội dung cho API.</span></li><li><span class="io-k err" lang="en">Error</span><span>Báo sai định dạng hoặc tệp bị gián đoạn.</span></li></ul></div>
-          </article><article class="node" id="n-21" data-theme="blue" data-spec="kt-21" tabindex="0" role="button" aria-haspopup="dialog" aria-label="21 · FE · API · Validate the API Response · View Specification" data-title="Validate the API Response" data-role="API" data-key="21" data-layer="FE">
+          </article><article class="node" id="n-21" data-theme="blue" data-spec="kt-21" tabindex="0" role="button" aria-haspopup="dialog" aria-label="21 · FE · API · Validate the API Response · View Specification" data-title="Validate the API Response" data-role="API" data-key="21" aria-describedby="note-21" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">21</span><h2 lang="en">Validate the API Response</h2></div>
               <span class="role-tag" lang="en">API</span>
+              <div class="step-note" id="note-21" lang="vi"><span class="note-full">Kiểm tra dữ liệu trả về có đúng mẫu.</span><span class="note-brief">Kiểm tra dữ liệu trả về.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Dữ liệu từ HTTP client.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Đối chiếu cấu trúc theo endpoint. Với 202, so mã trong Location và data.batchId.</span></li><li><span class="io-k out" lang="en">Output</span><span>Dữ liệu đúng kiểu hoặc lỗi đã phân loại.</span></li><li><span class="io-k err" lang="en">Error</span><span>Chuyển lỗi 422 kèm hai môn cần sửa về giao diện.</span></li></ul></div>
-          </article><article class="node" id="n-22" data-theme="blue" data-spec="kt-22" tabindex="0" role="button" aria-haspopup="dialog" aria-label="22 · FE · Service · Calculate Progress and Build the Grid · View Specification" data-title="Calculate Progress and Build the Grid" data-role="Service" data-key="22" data-layer="FE">
+          </article><article class="node" id="n-22" data-theme="blue" data-spec="kt-22" tabindex="0" role="button" aria-haspopup="dialog" aria-label="22 · FE · Service · Calculate Progress and Build the Grid · View Specification" data-title="Calculate Progress and Build the Grid" data-role="Service" data-key="22" aria-describedby="note-22" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">22</span><h2 lang="en">Calculate Progress and Build the Grid</h2></div>
               <span class="role-tag" lang="en">Service</span>
+              <div class="step-note" id="note-22" lang="vi"><span class="note-full">Tính tiến độ và lập bảng lịch thi.</span><span class="note-brief">Tính tiến độ và lập bảng.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Trạng thái đợt hoặc danh sách ca và phòng.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Tính 2/4 = 50% khi xong 2 lượt. Khi đọc lịch, nhóm từng môn theo ngày, ca và phòng.</span></li><li><span class="io-k out" lang="en">Output</span><span>Dữ liệu hiển thị và thời điểm cần đọc tiếp.</span></li><li><span class="io-k err" lang="en">Error</span><span>Không chia cho 0. Dừng hẹn giờ khi lỗi nghiệp vụ.</span></li></ul></div>
           </article></div>
         <div class="flow-gap-sm"></div>
-        <div class="flow-row-3"><article class="node" id="n-23" data-theme="blue" data-spec="kt-23A" tabindex="0" role="button" aria-haspopup="dialog" aria-label="23A · FE · Hook · Update State · View Specification" data-title="Update State" data-role="Hook" data-key="23A" data-layer="FE">
+        <div class="flow-row-3"><article class="node" id="n-23" data-theme="blue" data-spec="kt-23A" tabindex="0" role="button" aria-haspopup="dialog" aria-label="23A · FE · Hook · Update State · View Specification" data-title="Update State" data-role="Hook" data-key="23A" aria-describedby="note-23A" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">23A</span><h2 lang="en">Update State</h2></div>
               <span class="role-tag" lang="en">Hook</span>
+              <div class="step-note" id="note-23A" lang="vi">Cập nhật dữ liệu đang xem.</div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Kết quả từ Service và mã đợt đang xem.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Chỉ nhận dữ liệu đúng phiên. Khi còn lượt chạy, hẹn GET tiếp theo qua API ở ô 04.</span></li><li><span class="io-k out" lang="en">Output</span><span>Trạng thái mới cho bộ nhớ đệm.</span></li><li><span class="io-k err" lang="en">Error</span><span>Bỏ phản hồi của đợt cũ.</span></li></ul></div>
-          </article><article class="node" id="n-23b" data-theme="blue" data-spec="kt-23B" tabindex="0" role="button" aria-haspopup="dialog" aria-label="23B · FE · Hook · Query Cache · Sync the Query Cache · View Specification" data-title="Sync the Query Cache" data-role="Hook · Query Cache" data-key="23B" data-layer="FE">
+          </article><article class="node" id="n-23b" data-theme="blue" data-spec="kt-23B" tabindex="0" role="button" aria-haspopup="dialog" aria-label="23B · FE · Hook · Query Cache · Sync the Query Cache · View Specification" data-title="Sync the Query Cache" data-role="Hook · Query Cache" data-key="23B" aria-describedby="note-23B" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">23B</span><h2 lang="en">Sync the Query Cache</h2></div>
               <span class="role-tag" lang="en">Hook · Query Cache</span>
+              <div class="step-note" id="note-23B" lang="vi"><span class="note-full">Lưu kết quả mới cho đúng đợt thi.</span><span class="note-brief">Lưu kết quả theo đợt.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Dữ liệu đúng phiên.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Hook dùng TanStack Query lưu dữ liệu theo học kỳ và mã đợt, thông báo cho Component khi thay đổi.</span></li><li><span class="io-k out" lang="en">Output</span><span>Tiến độ hoặc lịch mới cho màn hình.</span></li><li><span class="io-k err" lang="en">Error</span><span>Bỏ dữ liệu cũ khi chuyển học kỳ.</span></li></ul></div>
-          </article><article class="node" id="n-24" data-theme="green" data-spec="kt-24" tabindex="0" role="button" aria-haspopup="dialog" aria-label="24 · FE · Component · Re-render the Component · View Specification" data-title="Re-render the Component" data-role="Component" data-key="24" data-layer="FE">
+          </article><article class="node" id="n-24" data-theme="green" data-spec="kt-24" tabindex="0" role="button" aria-haspopup="dialog" aria-label="24 · FE · Component · Re-render the Component · View Specification" data-title="Re-render the Component" data-role="Component" data-key="24" aria-describedby="note-24" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">24</span><h2 lang="en">Re-render the Component</h2></div>
               <span class="role-tag" lang="en">Component</span>
+              <div class="step-note" id="note-24" lang="vi"><span class="note-full">Hiện kết quả mới trên màn hình.</span><span class="note-brief">Hiển thị kết quả mới.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Trạng thái cập nhật từ Hook.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Hiện mã đợt, số lượt xong hoặc lịch từng môn. Khi nhận đủ CSV, tạo liên kết tải.</span></li><li><span class="io-k out" lang="en">Output</span><span>Cán bộ xem tiến độ, lịch hoặc nhận tệp.</span></li><li><span class="io-k err" lang="en">Error</span><span>Chỉ rõ trường cần sửa. Khóa xuất nếu chưa có lịch đạt.</span></li></ul></div>
@@ -1863,97 +1909,109 @@
         <div class="flow-gap-md"></div>
         <div class="node terminal" id="n-client-out" data-theme="green"><div class="terminal-title">Client · View Results</div><div class="terminal-sub">Sau POST, xem mã đợt. Sau các GET, xem tiến độ, chọn lịch và tải CSV. SV02 thi Toán ở C1–A101, Web ở C2–B201.</div></div>
         <div class="worker-note" id="worker-branch"><div class="tech-heading"><h2 lang="en">Background Scheduling</h2><a href="#n-14">From Database · 14 ↑</a></div><p>Worker nhận các lượt đã lưu sau khi tạo đợt. API trả <a href="#create-example">202</a> mà không chờ bộ giải. Mỗi lần FE hỏi tiến độ là một <a href="#wire-progress">GET riêng</a>.</p></div>
-        <div class="flow-row-3"><article class="node" id="n-14a" data-theme="teal" data-spec="kt-14A" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14A · NestJS · Worker · Claim a Pending Run · View Specification" data-title="Claim a Pending Run" data-role="NestJS · Worker" data-key="14A">
+        <div class="flow-row-3"><article class="node" id="n-14a" data-theme="teal" data-spec="kt-14A" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14A · NestJS · Worker · Claim a Pending Run · View Specification" data-title="Claim a Pending Run" data-role="NestJS · Worker" data-key="14A" aria-describedby="note-14A">
             <div class="node-head">
               <div class="node-title"><span class="num">14A</span><h2 lang="en">Claim a Pending Run</h2></div>
               <span class="role-tag" lang="en">NestJS · Worker</span>
+              <div class="step-note" id="note-14A" lang="vi"><span class="note-full">Nhận một lượt đang chờ xếp lịch.</span><span class="note-brief">Nhận lượt đang chờ.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Một lượt đang chờ.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Đánh dấu đang chạy và giữ quyền ghi kết quả.</span></li><li><span class="io-k out" lang="en">Output</span><span>Lượt DSATUR với giá trị khởi tạo 17.</span></li><li><span class="io-k err" lang="en">Error</span><span>Nếu đợt bị hủy, dừng nhận lượt.</span></li></ul></div>
-          </article><article class="node" id="n-14b" data-theme="teal" data-spec="kt-14B" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14B · Internal HTTP API · Call the Solver API · View Specification" data-title="Call the Solver API" data-role="Internal HTTP API" data-key="14B">
+          </article><article class="node" id="n-14b" data-theme="teal" data-spec="kt-14B" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14B · Internal HTTP API · Call the Solver API · View Specification" data-title="Call the Solver API" data-role="Internal HTTP API" data-key="14B" aria-describedby="note-14B">
             <div class="node-head">
               <div class="node-title"><span class="num">14B</span><h2 lang="en">Call the Solver API</h2></div>
               <span class="role-tag" lang="en">Internal HTTP API</span>
+              <div class="step-note" id="note-14B" lang="vi"><span class="note-full">Gửi dữ liệu cho bộ giải xếp lịch.</span><span class="note-brief">Gọi bộ giải xếp lịch.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Lượt và bản dữ liệu chung.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Gửi lệnh giải cho Python, kèm thời hạn.</span></li><li><span class="io-k out" lang="en">Output</span><span>Một yêu cầu giải lịch.</span></li><li><span class="io-k err" lang="en">Error</span><span>Ghi lỗi cho lượt nếu dịch vụ ngừng chạy.</span></li></ul></div>
-          </article><article class="node" id="n-14c" data-theme="teal" data-spec="kt-14C" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14C · FastAPI · Pydantic · Validate the Solver Request · View Specification" data-title="Validate the Solver Request" data-role="FastAPI · Pydantic" data-key="14C">
+          </article><article class="node" id="n-14c" data-theme="teal" data-spec="kt-14C" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14C · FastAPI · Pydantic · Validate the Solver Request · View Specification" data-title="Validate the Solver Request" data-role="FastAPI · Pydantic" data-key="14C" aria-describedby="note-14C">
             <div class="node-head">
               <div class="node-title"><span class="num">14C</span><h2 lang="en">Validate the Solver Request</h2></div>
               <span class="role-tag" lang="en">FastAPI · Pydantic</span>
+              <div class="step-note" id="note-14C" lang="vi"><span class="note-full">Kiểm tra dữ liệu bộ giải nhận được.</span><span class="note-brief">Kiểm tra dữ liệu đầu vào.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Dữ liệu từ ô 14B.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Kiểm tra mã môn, ca, phòng và cấu hình.</span></li><li><span class="io-k out" lang="en">Output</span><span>Lệnh giải hợp lệ.</span></li><li><span class="io-k err" lang="en">Error</span><span>Trả 422 nội bộ nếu sai cấu trúc.</span></li></ul></div>
           </article></div>
         <div class="flow-gap-sm"></div>
-        <div class="flow-row-2"><article class="node" id="n-w1" data-theme="teal" data-spec="kt-14D" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14D · Python · Solver · Assign Exam Slots · View Specification" data-title="Assign Exam Slots" data-role="Python · Solver" data-key="14D">
+        <div class="flow-row-2"><article class="node" id="n-w1" data-theme="teal" data-spec="kt-14D" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14D · Python · Solver · Assign Exam Slots · View Specification" data-title="Assign Exam Slots" data-role="Python · Solver" data-key="14D" aria-describedby="note-14D">
             <div class="node-head">
               <div class="node-title"><span class="num">14D</span><h2 lang="en">Assign Exam Slots</h2></div>
               <span class="role-tag" lang="en">Python · Solver</span>
+              <div class="step-note" id="note-14D" lang="vi"><span class="note-full">Chọn ca thi cho từng môn.</span><span class="note-brief">Chọn ca cho từng môn.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Các môn và danh sách sinh viên chung.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Đặt Toán vào C1. Vì SV02 cũng thi Web, loại C1 khi xếp Web.</span></li><li><span class="io-k out" lang="en">Output</span><span>Toán thi C1, Web thi C2.</span></li><li><span class="io-k err" lang="en">Error</span><span>Hết giờ mà chưa đủ môn thì ghi lượt quá hạn.</span></li></ul></div>
-          </article><article class="node" id="n-w2" data-theme="teal" data-spec="kt-14E" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14E · Python · exam-core · Assign and Validate Rooms · View Specification" data-title="Assign and Validate Rooms" data-role="Python · exam-core" data-key="14E">
+          </article><article class="node" id="n-w2" data-theme="teal" data-spec="kt-14E" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14E · Python · exam-core · Assign and Validate Rooms · View Specification" data-title="Assign and Validate Rooms" data-role="Python · exam-core" data-key="14E" aria-describedby="note-14E">
             <div class="node-head">
               <div class="node-title"><span class="num">14E</span><h2 lang="en">Assign and Validate Rooms</h2></div>
               <span class="role-tag" lang="en">Python · exam-core</span>
+              <div class="step-note" id="note-14E" lang="vi"><span class="note-full">Chọn phòng đủ chỗ và kiểm tra lại.</span><span class="note-brief">Chọn phòng đủ chỗ.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Ca của từng môn, sĩ số, phòng và giám thị.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Cấp A101 cho Toán, B201 cho Web. Mỗi ca cần 3 ghế và 2 giám thị.</span></li><li><span class="io-k out" lang="en">Output</span><span>Lịch gốc S₀. Hai ca liền nhau khiến lịch bị phạt 4 điểm.</span></li><li><span class="io-k err" lang="en">Error</span><span>Nếu thiếu chỗ, thử lại. Không có lịch gốc thì dừng lượt.</span></li></ul></div>
           </article></div>
         <div class="flow-gap-md"></div>
-        <div class="node decision" id="d-rl" data-theme="purple" data-shape="decision" data-spec="kt-RL" tabindex="0" role="button" aria-haspopup="dialog" aria-label="RL · RL Eligibility · Can the RL model improve the schedule? · View Specification" data-title="Can the RL model improve the schedule?" data-role="RL Eligibility" data-key="RL">
+        <div class="node decision" id="d-rl" data-theme="purple" data-shape="decision" data-spec="kt-RL" tabindex="0" role="button" aria-haspopup="dialog" aria-label="RL · RL Eligibility · Can the RL model improve the schedule? · View Specification" data-title="Can the RL model improve the schedule?" data-role="RL Eligibility" data-key="RL" aria-describedby="note-RL">
           <span class="decision-label">RL · Reinforcement Learning</span>
           <div class="decision-q" lang="en">Can the RL model improve the schedule?</div>
+              <div class="step-note" id="note-RL" lang="vi"><span class="note-full">Có thể thử cải thiện lịch gốc không?</span><span class="note-brief">Có thể tối ưu lịch không?</span></div>
         <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Lịch gốc S₀ và điểm phạt.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Đã bật RL, có ít nhất 2 ca, điểm lớn hơn 0, mô hình sẵn sàng và còn thời gian?</span></li><li><span class="io-k out" lang="en">Output</span><span>Yes → 14F. No → 14I.</span></li><li><span class="io-k err" lang="en">Error</span><span>Thiếu mô hình thì giữ S₀.</span></li></ul></div>
         <div class="flow-gap-lg"></div>
         <div class="branch-grid">
-          <article class="node" id="n-rl1" data-theme="indigo" data-spec="kt-14F" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14F · Gymnasium · Find Valid Moves · View Specification" data-title="Find Valid Moves" data-role="Gymnasium" data-key="14F">
+          <article class="node" id="n-rl1" data-theme="indigo" data-spec="kt-14F" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14F · Gymnasium · Find Valid Moves · View Specification" data-title="Find Valid Moves" data-role="Gymnasium" data-key="14F" aria-describedby="note-14F">
             <div class="node-head">
               <div class="node-title"><span class="num">14F</span><h2 lang="en">Find Valid Moves</h2></div>
               <span class="role-tag" lang="en">Gymnasium</span>
+              <div class="step-note" id="note-14F" lang="vi">Tìm cách đổi lịch hợp lệ.</div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Lịch hiện tại và lần đổi trước.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Loại các cách đổi khiến sinh viên trùng ca, thiếu ghế hoặc giám thị.</span></li><li><span class="io-k out" lang="en">Output</span><span>Danh sách cách đổi hợp lệ cho ô 14G.</span></li><li><span class="io-k err" lang="en">Error</span><span>Nếu không còn cách đổi, yêu cầu dừng.</span></li></ul></div>
           </article>
 
-          <article class="node" id="n-rl2" data-theme="purple" data-spec="kt-14G" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14G · PyTorch · DQN · Try a Slot or Room Change · View Specification" data-title="Try a Slot or Room Change" data-role="PyTorch · DQN" data-key="14G">
+          <article class="node" id="n-rl2" data-theme="purple" data-spec="kt-14G" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14G · PyTorch · DQN · Try a Slot or Room Change · View Specification" data-title="Try a Slot or Room Change" data-role="PyTorch · DQN" data-key="14G" aria-describedby="note-14G">
             <div class="node-head">
               <div class="node-title"><span class="num">14G</span><h2 lang="en">Try a Slot or Room Change</h2></div>
               <span class="role-tag" lang="en">PyTorch · DQN</span>
+              <div class="step-note" id="note-14G" lang="vi"><span class="note-full">Thử đổi ca hoặc đổi phòng thi.</span><span class="note-brief">Thử đổi ca hoặc phòng.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Các cách đổi và mô hình đã học.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Chọn một cách đổi, gửi lại ô 14F để kiểm tra bước tiếp theo.</span></li><li><span class="io-k out" lang="en">Output</span><span>Lịch tốt nhất đã tìm thấy để kiểm định.</span></li><li><span class="io-k err" lang="en">Error</span><span>Nếu tính toán lỗi, giữ lịch gốc.</span></li></ul></div>
           </article>
 
           <!-- KHỐI HUẤN LUYỆN OFFLINE TÁCH BIỆT -->
-          <article class="node" id="n-offline" data-theme="rose" data-spec="kt-ML" tabindex="0" role="button" aria-haspopup="dialog" aria-label="ML · Offline Training · Train the Model Offline · View Specification" data-title="Train the Model Offline" data-role="Offline Training" data-key="ML">
+          <article class="node" id="n-offline" data-theme="rose" data-spec="kt-ML" tabindex="0" role="button" aria-haspopup="dialog" aria-label="ML · Offline Training · Train the Model Offline · View Specification" data-title="Train the Model Offline" data-role="Offline Training" data-key="ML" aria-describedby="note-ML">
             <div class="node-head">
               <div class="node-title"><span class="num">ML</span><h2 lang="en">Train the Model Offline</h2></div>
               <span class="role-tag" lang="en">Offline Training</span>
+              <div class="step-note" id="note-ML" lang="vi"><span class="note-full">Huấn luyện mô hình trước khi xếp lịch.</span><span class="note-brief">Huấn luyện mô hình trước.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Dữ liệu huấn luyện và đánh giá tách riêng.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Huấn luyện, so sánh và kiểm tra mô hình trước khi đưa vào sử dụng.</span></li><li><span class="io-k out" lang="en">Output</span><span>Mô hình đã duyệt cho ô 14G.</span></li><li><span class="io-k err" lang="en">Error</span><span>Không phát hành nếu dữ liệu bị trùng giữa các tập.</span></li></ul></div>
           </article>
 
-          <div class="node decision in-col" id="d-gate" data-theme="green" data-shape="decision" data-spec="kt-VAL" tabindex="0" role="button" aria-haspopup="dialog" aria-label="VAL · Schedule Validation · Is the new schedule valid and better? · View Specification" data-title="Is the new schedule valid and better?" data-role="Schedule Validation" data-key="VAL">
+          <div class="node decision in-col" id="d-gate" data-theme="green" data-shape="decision" data-spec="kt-VAL" tabindex="0" role="button" aria-haspopup="dialog" aria-label="VAL · Schedule Validation · Is the new schedule valid and better? · View Specification" data-title="Is the new schedule valid and better?" data-role="Schedule Validation" data-key="VAL" aria-describedby="note-VAL">
             <span class="decision-label">VAL · Validation</span>
             <div class="decision-q" lang="en">Is the new schedule valid and better?</div>
+              <div class="step-note" id="note-VAL" lang="vi"><span class="note-full">Lịch mới có hợp lệ và ít điểm phạt hơn?</span><span class="note-brief">Lịch mới có tốt hơn không?</span></div>
           <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Lịch mới và lịch gốc.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Kiểm lại ca, sinh viên, phòng, giám thị và điểm phạt.</span></li><li><span class="io-k out" lang="en">Output</span><span>Hợp lệ và giảm điểm → 14H. Còn lại → 14I.</span></li><li><span class="io-k err" lang="en">Error</span><span>Vi phạm thì loại lịch mới.</span></li></ul></div>
 
-          <article class="node" id="n-out-rl" data-theme="green" data-spec="kt-14H" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14H · Worker → MongoDB · Save the Improved Schedule · View Specification" data-title="Save the Improved Schedule" data-role="Worker → MongoDB" data-key="14H">
+          <article class="node" id="n-out-rl" data-theme="green" data-spec="kt-14H" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14H · Worker → MongoDB · Save the Improved Schedule · View Specification" data-title="Save the Improved Schedule" data-role="Worker → MongoDB" data-key="14H" aria-describedby="note-14H">
             <div class="node-head">
               <div class="node-title"><span class="num">14H</span><h2 lang="en">Save the Improved Schedule</h2></div>
               <span class="role-tag" lang="en">Worker → MongoDB</span>
+              <div class="step-note" id="note-14H" lang="vi"><span class="note-full">Lưu lịch mới có ít điểm phạt hơn.</span><span class="note-brief">Lưu lịch tốt hơn.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Lịch mới hợp lệ và ít điểm phạt hơn.</span></li><li><span class="io-k proc" lang="en">Process</span><span>Kiểm tra quyền ghi. Lưu cả lịch gốc và lịch mới để đối chiếu.</span></li><li><span class="io-k out" lang="en">Output</span><span>Lượt thành công, chọn lịch mới.</span></li><li><span class="io-k err" lang="en">Error</span><span>Bỏ kết quả đến muộn nếu lượt đã bị hủy.</span></li></ul></div>
           </article>
 
-          <article class="node" id="n-out-fb" data-theme="amber" data-spec="kt-14I" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14I · Worker → MongoDB · Keep the Baseline · View Specification" data-title="Keep the Baseline" data-role="Worker → MongoDB" data-key="14I">
+          <article class="node" id="n-out-fb" data-theme="amber" data-spec="kt-14I" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14I · Worker → MongoDB · Keep the Baseline · View Specification" data-title="Keep the Baseline" data-role="Worker → MongoDB" data-key="14I" aria-describedby="note-14I">
             <div class="node-head">
               <div class="node-title"><span class="num">14I</span><h2 lang="en">Keep the Baseline</h2></div>
               <span class="role-tag" lang="en">Worker → MongoDB</span>
+              <div class="step-note" id="note-14I" lang="vi"><span class="note-full">Giữ lịch gốc nếu lịch mới không tốt hơn.</span><span class="note-brief">Giữ lịch ban đầu.</span></div>
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in" lang="en">Input</span><span>Lịch gốc hợp lệ và lý do giữ lại.</span></li><li><span class="io-k proc" lang="en">Process</span><span>SV02 vẫn thi 2 ca liền nhau. Đổi ca vẫn bị phạt 4 điểm nên giữ S₀.</span></li><li><span class="io-k out" lang="en">Output</span><span>Lượt thành công, chọn lịch gốc.</span></li><li><span class="io-k err" lang="en">Error</span><span>Nếu chưa có lịch hợp lệ thì ghi lượt thất bại.</span></li></ul></div>
@@ -3641,6 +3699,13 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
       const title=select("#modalHeading");
       title.setAttribute("lang","en");
       title.textContent=node.dataset.key+" · "+(node.dataset.layer?node.dataset.role+" · ":"")+node.dataset.title;
+      const note = document.getElementById(node.getAttribute("aria-describedby"));
+      const captionVi = document.createElement("span");
+      captionVi.className = "step-note";
+      captionVi.lang = "vi";
+      captionVi.style.display = "block";
+      captionVi.textContent = (note.querySelector(".note-full") || note).textContent;
+      title.append(captionVi);
       title.tabIndex=-1;
       const clone=card.querySelector(".spec-detail").cloneNode(true);
       const fileHead=clone.querySelector("h4");
