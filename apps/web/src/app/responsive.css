@@ -1,0 +1,1020 @@
+/* The mark moves from the opening screen into the left rail. */
+.splash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, #47644f 0, #20392c 39%, #182b21 92%);
+  z-index: 0;
+  color: #e4eee6;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.splash > div {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  animation: lift 0.9s cubic-bezier(0.68, 0, 0.16, 1) both;
+}
+.splash .mark {
+  width: 76px;
+  height: 76px;
+  animation: turn 0.9s cubic-bezier(0.28, 0.24, 0.26, 1) both;
+}
+.splash em {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  letter-spacing: -0.05em;
+  animation: fade 0.3s 0.38s both;
+}
+.intro .workspace {
+  background: var(--ground);
+  min-height: 100dvh;
+  animation: open 1.26s cubic-bezier(0.66, 0, 0.28, 1) backwards;
+}
+.splash {
+  animation: hide-splash 1.28s both;
+}
+@keyframes hide-splash {
+  0%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+.intro .greeting {
+  animation-delay: 0.76s;
+}
+.intro .enter {
+  animation-delay: calc(0.73s + var(--i, 0) * 0.06s);
+}
+.intro .bar {
+  animation-delay: calc(0.94s + var(--b) * 0.052s);
+}
+.intro .pop,
+.intro .pie {
+  animation-delay: 1.04s;
+}
+.intro .pie circle {
+  animation-delay: calc(0.95s + var(--i) * 0.09s);
+}
+@keyframes turn {
+  from {
+    transform: rotate(-90deg) scale(0.55);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(25deg);
+    opacity: 1;
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lift {
+  0%,
+  44% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(calc(max(-840px, -50vw) + var(--pad) + 30px), calc(-50dvh + 76px)) scale(0.62);
+  }
+}
+@keyframes open {
+  0%,
+  51% {
+    clip-path: circle(0% at calc(var(--pad) + 30px) 55px);
+  }
+  100% {
+    clip-path: circle(155% at calc(var(--pad) + 30px) 55px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.986);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    margin-bottom: -7px;
+  }
+  to {
+    opacity: 1;
+    margin-bottom: 0;
+  }
+}
+@keyframes extend {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes bars-up {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes draw-ring {
+  from {
+    stroke-dasharray: 0 100;
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes spin-in {
+  from {
+    transform: rotate(-35deg) scale(0.8);
+  }
+  to {
+    transform: none;
+  }
+}
+.no-motion * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after,
+  *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (min-width: 1520px) {
+  .quick-rooms .art {
+    aspect-ratio: 1.55;
+  }
+  .exam {
+    padding-block: 16px;
+  }
+  .stat-heading {
+    font-size: 17px;
+  }
+}
+@media (max-height: 625px) and (min-width: 761px) {
+  aside {
+    padding: 12px 0;
+    gap: 12px;
+  }
+  .tabs-main,
+  .rail-foot {
+    --move: 46px;
+    gap: 2px;
+  }
+  .rail {
+    min-height: 346px;
+  }
+  .profile {
+    display: none;
+  }
+}
+@media (max-width: 1250px) {
+  :root {
+    --gap: 15px;
+    --pad: 24px;
+  }
+  .workspace {
+    gap: 24px;
+  }
+  .paper:not(.room-tile) {
+    padding: 21px;
+  }
+  .metric {
+    gap: 23px;
+    min-height: 137px;
+  }
+  .stat-value {
+    gap: 7px;
+  }
+  .stat-note,
+  .stat-badge {
+    font-size: 11.5px;
+  }
+  .stat-badge {
+    padding: 4px 6px;
+  }
+  .donut-content {
+    gap: 7px;
+  }
+  .legend {
+    min-width: 104px;
+    flex-basis: 104px;
+  }
+  .legend button {
+    gap: 6px;
+    font-size: 11.7px;
+  }
+  .room-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .exam {
+    gap: 8px;
+    grid-template-columns: 46px 1fr 65px 64px 14px;
+  }
+  .bottom-row {
+    grid-template-columns: 1.22fr 1fr;
+  }
+  .quick-rooms {
+    gap: 9px;
+  }
+}
+@media (max-width: 1080px) {
+  :root {
+    --gap: 13px;
+    --pad: 19px;
+  }
+  .workspace {
+    gap: 19px;
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .header-actions {
+    gap: 8px;
+  }
+  .searchbtn {
+    width: 235px;
+  }
+  .paper:not(.room-tile) {
+    padding: 18px;
+  }
+  .stat-note {
+    display: none;
+  }
+  .stat-heading {
+    font-size: 15px;
+  }
+  .metric {
+    min-height: 128px;
+    gap: 19px;
+  }
+  .graph,
+  .donut-card {
+    height: 345px;
+  }
+  .donut-content {
+    flex-direction: column;
+    padding-top: 6px;
+  }
+  .donut {
+    width: 180px;
+    flex: 0 0 auto;
+  }
+  .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 10px;
+    width: 100%;
+    flex: none;
+    max-width: none;
+  }
+  .legend button {
+    font-size: 11.5px;
+  }
+  .legend button b {
+    display: none;
+  }
+  .donut-card .textlink {
+    font-size: 0;
+  }
+  .donut-card .textlink svg {
+    width: 18px;
+    height: 18px;
+  }
+  .room-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .bottom-row {
+    grid-template-columns: 1.35fr 1fr;
+  }
+  .exam {
+    grid-template-columns: 44px 1fr 61px 57px;
+  }
+  .exam .faded {
+    display: none;
+  }
+  .exam .inline {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .quick-rooms .art {
+    aspect-ratio: 0.97;
+  }
+  .quick-rooms small {
+    font-size: 11px;
+  }
+  .usage-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 920px) {
+  .greeting p {
+    font-size: 12px;
+  }
+  .header-actions .searchbtn {
+    width: 45px;
+    height: 45px;
+    padding: 0;
+    justify-content: center;
+  }
+  .searchbtn i {
+    background: none;
+    color: #212521;
+  }
+  .searchbtn span,
+  .stat-heading .dots {
+    display: none;
+  }
+  .round,
+  .main-add {
+    height: 45px;
+  }
+  .round {
+    width: 45px;
+  }
+  .graph,
+  .donut-card {
+    height: 316px;
+  }
+  .donut {
+    width: 150px;
+  }
+  .legend {
+    grid-template-columns: auto auto;
+    gap: 0 6px;
+    justify-content: center;
+  }
+  .legend button {
+    font-size: 10px;
+    gap: 4px;
+  }
+  .legend i {
+    width: 7px;
+    height: 7px;
+  }
+  .donut-card .card-title {
+    gap: 4px;
+  }
+  .card-title h2 {
+    font-size: 16px;
+  }
+  .bar {
+    border-radius: 6px 6px 2px 2px;
+  }
+  .stat-heading {
+    gap: 9px;
+    font-size: 14px;
+  }
+  .graph .card-title {
+    flex-wrap: wrap;
+  }
+  .exam {
+    grid-template-columns: 44px 1fr 56px;
+  }
+  .exam .place,
+  .line .form-label {
+    display: none;
+  }
+  .line {
+    grid-template-columns: 1.5fr 1fr 0.66fr 0.68fr 0.4fr 16px;
+    gap: 8px;
+  }
+  .quick-rooms {
+    grid-template-columns: 1fr 1fr;
+  }
+  .quick-rooms button:last-child {
+    display: none;
+  }
+  .tile-meta {
+    gap: 7px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --pad: 16px;
+    --gap: 14px;
+  }
+  .workspace {
+    display: block;
+    padding-bottom: 83px;
+  }
+  main {
+    padding-top: 19px;
+  }
+  aside {
+    height: auto;
+    position: fixed;
+    inset: auto 10px calc(10px + env(safe-area-inset-bottom));
+    padding: 0;
+    gap: 0;
+    z-index: 15;
+  }
+  .profile,
+  .brand,
+  .rail-foot,
+  .indicator {
+    display: none;
+  }
+  .rail {
+    display: flex;
+    flex-direction: row;
+    gap: 0;
+    border-radius: 24px;
+    padding: 7px;
+    box-shadow: 0 4px 25px #18281f25;
+    background: #fffffff7;
+    backdrop-filter: blur(14px);
+  }
+  .tabs-main {
+    display: contents;
+  }
+  .rail button,
+  .rail .mobile-menu {
+    height: 55px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 4px;
+    border-radius: 17px;
+  }
+  .rail button span {
+    position: static;
+    opacity: 1;
+    font-size: 10px;
+    font-weight: 560;
+    transform: none;
+    color: inherit;
+    padding: 0;
+    background: none;
+  }
+  .rail button.current {
+    background: #17201b;
+  }
+  .rail svg {
+    width: 19px;
+    height: 19px;
+  }
+  .mobile-brand {
+    display: block;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  .mark {
+    width: 100%;
+    height: 100%;
+  }
+  header {
+    gap: 11px;
+    margin-bottom: 19px;
+    min-height: 50px;
+  }
+  .greeting {
+    flex: 1;
+  }
+  .greeting h1 {
+    font-size: 22px;
+  }
+  .main-add {
+    width: 44px;
+    padding: 0;
+  }
+  .main-add span {
+    display: none;
+  }
+  .paper:not(.room-tile) {
+    border-radius: 20px;
+    padding: 18px;
+  }
+  .overview {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stat-heading {
+    font-size: 13px;
+  }
+  .stat-value > b {
+    font-size: 28px;
+  }
+  .stat-badge {
+    display: none;
+  }
+  .overview .metric {
+    padding: 14px;
+    min-height: 114px;
+    gap: 14px;
+  }
+  .iconbox {
+    height: 34px;
+    width: 34px;
+  }
+  .iconbox svg {
+    width: 17px;
+  }
+  .graph,
+  .donut-card {
+    height: 310px;
+    grid-column: 1/-1;
+  }
+  .donut-card {
+    height: auto;
+  }
+  .donut-card .textlink {
+    font-size: 12px;
+  }
+  .donut-content {
+    flex-direction: row;
+    gap: 8%;
+    justify-content: center;
+    padding-top: 13px;
+  }
+  .donut {
+    width: 43%;
+    max-width: 184px;
+  }
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 162px;
+    width: 43%;
+  }
+  .legend button {
+    font-size: 12.5px;
+    gap: 9px;
+  }
+  .legend button b {
+    display: block;
+  }
+  .legend i {
+    width: 9px;
+    height: 9px;
+  }
+  .bottom-row {
+    display: contents;
+  }
+  .upcoming,
+  .room-sample {
+    grid-column: 1/-1;
+  }
+  .upcoming .exam {
+    grid-template-columns: 45px minmax(0, 1fr) 65px 65px;
+  }
+  .exam .place,
+  .quick-rooms button:last-child {
+    display: block;
+  }
+  .exam .place {
+    display: flex;
+  }
+  .quick-rooms {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .quick-rooms .art {
+    aspect-ratio: 1.3;
+  }
+  .room-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .line {
+    font-size: 12px;
+  }
+  .line strong {
+    font-size: 13px;
+  }
+  .toast {
+    bottom: 105px;
+  }
+  .history > div {
+    gap: 15px;
+  }
+  .history .actions {
+    margin-left: 0;
+  }
+  .mobile-links svg {
+    width: 18px;
+  }
+  footer {
+    padding: 15px 0 18px;
+    font-size: 11px;
+  }
+  .pop {
+    padding: 8px;
+    min-width: 100px;
+  }
+  .pop.first {
+    left: calc(50% + 19px);
+  }
+  .pop.last {
+    left: calc(50% - 25px);
+  }
+  .pop.first:after {
+    left: 30%;
+  }
+  .pop.last:after {
+    left: 75%;
+  }
+}
+@media (max-width: 540px) {
+  :root {
+    --gap: 11px;
+    --pad: 12px;
+  }
+  header {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    min-height: 80px;
+    position: relative;
+    align-items: flex-start;
+    padding-top: 3px;
+    margin-bottom: 14px;
+  }
+  .mobile-brand {
+    width: 37px;
+    height: 37px;
+  }
+  .header-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  .round,
+  .header-actions .searchbtn,
+  .main-add {
+    height: 39px;
+    width: 39px;
+  }
+  .round svg {
+    width: 18px;
+  }
+  .round i {
+    top: 6px;
+    right: 8px;
+  }
+  .greeting {
+    flex: 0 0 100%;
+    order: 2;
+    margin-top: 4px;
+  }
+  .greeting h1 {
+    font-size: 24px;
+  }
+  .greeting p {
+    font-size: 12px;
+  }
+  .overview {
+    gap: 10px;
+  }
+  .overview .metric {
+    gap: 12px;
+    padding: 13px 11px;
+    min-height: 120px;
+    border-radius: 18px;
+  }
+  .stat-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .stat-value > b {
+    font-size: 25px;
+  }
+  .plot {
+    margin-left: 22px;
+  }
+  .gridlines i {
+    left: -22px;
+    font-size: 10px;
+  }
+  .weekday {
+    font-size: 10.5px;
+  }
+  .pillar {
+    width: 62%;
+  }
+  .pop {
+    min-width: 88px;
+    padding: 7px 9px;
+  }
+  .pop small {
+    font-size: 9.5px;
+  }
+  .pop strong {
+    font-size: 11px;
+  }
+  .graph {
+    height: 291px;
+  }
+  .card-title p {
+    font-size: 11px;
+  }
+  .card-title h2 {
+    font-size: 16px;
+  }
+  .graph .selectbox {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .graph .selectbox svg:first-child:not(:last-child) {
+    display: none;
+  }
+  .graph .selectbox select {
+    margin-left: -8px;
+    padding-left: 8px;
+  }
+  .controls {
+    gap: 5px;
+  }
+  .legend button {
+    font-size: 12px;
+    padding: 5px 2px;
+  }
+  .center-value b {
+    font-size: 22px;
+  }
+  .center-value span {
+    font-size: 10px;
+  }
+  .upcoming .exam {
+    grid-template-columns: 42px 1fr 54px;
+    font-size: 13px;
+    gap: 10px;
+  }
+  .exam .place {
+    display: none;
+  }
+  .exam-info small {
+    font-size: 11px;
+  }
+  .quick-rooms strong {
+    font-size: 14px;
+  }
+  .quick-rooms small {
+    font-size: 10px;
+  }
+  .quick-rooms .art {
+    aspect-ratio: 1;
+  }
+  .tabs {
+    gap: 3px;
+  }
+  .tabs button {
+    font-size: 11.5px;
+    padding: 7px 8px;
+  }
+  .tools-row {
+    gap: 7px;
+  }
+  .selectbox {
+    font-size: 11px;
+  }
+  .tail {
+    margin-left: 0;
+    font-size: 12px;
+  }
+  .room-grid {
+    gap: 10px;
+  }
+  .room-grid .room-tile {
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .room-grid .art {
+    border-radius: 12px;
+    aspect-ratio: 1.25;
+  }
+  .tile-body {
+    padding: 9px 5px 5px;
+  }
+  .tile-body b {
+    font-size: 14px;
+  }
+  .tile-body small {
+    font-size: 11px;
+  }
+  .favorite {
+    top: 11px;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+  }
+  .kind {
+    font-size: 9px;
+    top: 6px;
+    left: 6px;
+    padding: 4px 6px;
+  }
+  .tile-meta .inline {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .tile-meta > svg {
+    display: none;
+  }
+  .usage-grid {
+    grid-template-columns: 1fr;
+  }
+  .active-tag {
+    margin-right: 0;
+    font-size: 11px;
+  }
+  .history .actions {
+    gap: 6px;
+  }
+  .tools .card-title {
+    flex-wrap: wrap;
+  }
+  .footnote {
+    font-size: 11.5px;
+  }
+  .quick-result b {
+    font-size: 13px;
+  }
+  .table-card .card-title {
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .table-card h2 {
+    overflow-wrap: anywhere;
+  }
+  .filters .find {
+    flex: 1 0 100%;
+  }
+  .filters select {
+    font-size: 12px;
+  }
+  .line {
+    grid-template-columns: minmax(0, 1fr) auto 74px;
+    gap: 4px 7px;
+    padding: 11px 0;
+    font-size: 11px;
+    min-height: 75px;
+    border-top: 1px solid #eee;
+    border-bottom: 0;
+  }
+  .line.heading,
+  .line > span:nth-child(5),
+  .line > svg {
+    display: none;
+  }
+  .line .exam-info {
+    grid-row: span 2;
+  }
+  .line strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .line > span:nth-child(2) {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+  }
+  .line > span:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .line > span:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .line .form-label {
+    display: block;
+    text-align: right;
+    font-size: 10px;
+  }
+  .line .form-label i {
+    display: none;
+  }
+  .dark-btn:not(.main-add),
+  .soft-btn {
+    font-size: 12px;
+    padding: 0 12px;
+    min-height: 38px;
+    gap: 6px;
+  }
+  .modal-inner {
+    padding: 18px;
+  }
+  .input-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .input-row label:first-child {
+    grid-column: span 2;
+  }
+  .room-summary strong {
+    font-size: 13px;
+  }
+  .draft > div {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .dialog-title h2 {
+    font-size: 19px;
+  }
+  .rail button span {
+    font-size: 9px;
+  }
+}
+@media (max-width: 370px) {
+  :root {
+    --pad: 10px;
+  }
+  .paper:not(.room-tile) {
+    padding: 14px;
+  }
+  .overview {
+    gap: 7px;
+  }
+  .stat-heading {
+    font-size: 11px;
+  }
+  .stat-value > b {
+    font-size: 22px;
+  }
+  .rail {
+    padding: 5px 3px;
+  }
+  aside {
+    left: 5px;
+    right: 5px;
+  }
+  .rail button span {
+    font-size: 8px;
+  }
+  .tile-meta .inline {
+    font-size: 10px;
+  }
+  .tile-meta .inline svg {
+    width: 11px;
+  }
+  .kind {
+    display: none;
+  }
+}
+
+@media screen and (max-height: 740px) and (min-width: 761px) {
+  aside {
+    padding: 25px 0 14px;
+    gap: 18px;
+  }
+  header {
+    margin-bottom: 20px;
+  }
+  main {
+    padding-top: 20px;
+  }
+  .graph,
+  .donut-card {
+    height: 328px;
+  }
+  .metric {
+    min-height: 132px;
+    gap: 15px;
+  }
+}
+@media screen and (max-width: 920px) and (min-width: 761px) {
+  .rail button span {
+    display: none;
+  }
+}
+@media screen and (max-width: 540px) {
+  .room-summary {
+    gap: 6px;
+  }
+  .quick-rooms .art > svg {
+    object-fit: cover;
+  }
+}
