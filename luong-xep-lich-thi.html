@@ -1616,42 +1616,325 @@
     @media print {
       #flowchart .node[data-spec] > .node-head, #flowchart .node.decision { container-type:normal; }
     }
+    /* The chart is the main document. Examples and reference material follow it. */
+    :root { --page:#f6f8fc; --navy:#122a47; --quiet:#50657d; --blue:#2259bf; --shell:1232px; }
+    html { scroll-padding-top:82px; background:var(--page); scroll-behavior:auto; }
+    body { background:var(--page); color:var(--navy); }
+    .ui-icon { width:18px; height:18px; flex-shrink:0; vertical-align:middle; }
+    .topbar { position:sticky; top:0; z-index:25; background:white; border-bottom:1px solid #dfe6f0; }
+    .topbar .shell, .architecture-layout { margin:0 auto; width:min(100%,var(--shell)); padding:0 28px; }
+    .topbar .shell { display:flex; align-items:center; gap:36px; height:64px; }
+    .brand, #menu a, #print, .view-switch button, .diagram-foot a {
+       display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
+       text-decoration:none; line-height:1.4; gap:8px;
+    }
+    .brand { font-size:1rem; font-weight:700; letter-spacing:-.02em; color:#193954; gap:10px; }
+    .brand .ui-icon { width:29px; height:29px; color:#235bc1; stroke-width:1.75; }
+    #menu { display:flex; align-self:stretch; align-items:stretch; gap:26px; min-width:0; }
+    #menu a { position:relative; color:var(--quiet); font-weight:550; font-size:.907rem; }
+    #menu a:hover, #menu a[aria-current] { color:#164fac; }
+    #menu a[aria-current]::after { content:""; position:absolute; bottom:-1px; left:0; right:0; border-radius:2px; height:3px; background:#2461c3; }
+    #print { margin-left:auto; border:1px solid #d6dfe9; color:#364f68; padding:6px 13px; border-radius:8px; }
+    .architecture-layout { display:block; padding-bottom:60px; }
+    .architecture-layout > main { padding:0; max-width:none; margin:auto; }
+    .flow-title { display:flex; justify-content:space-between; align-items:center; text-align:left; padding:29px 0 22px; margin:0; gap:12px 20px; flex-wrap:wrap; }
+    .flow-title h1 { color:#122b48; font-size:clamp(1.53rem,2.2vw,2rem); font-weight:710; line-height:1.25; letter-spacing:-.028em; text-wrap:balance; }
+    .intro-copy p { color:var(--quiet); margin-top:7px; font-size:.945rem; line-height:1.45; }
+    .flow-title .key-row { width:100%; margin-top:0; }
+    body:not(.expanded) .flow-title .key-row { display:none; }
+    .view-switch { display:flex; align-items:center; padding:3px; background:#e6ebf3; border-radius:10px; gap:2px; }
+    .view-switch button { font-size:.88rem; padding:8px 13px; border:0; font-weight:600; color:#445c77; background:transparent; border-radius:7px; }
+    .view-switch button:hover { color:#114ba4; }
+    .view-switch button[aria-pressed=true] { color:#164fa9; background:white; box-shadow:0 1px 4px #13365b22; }
+    .view-switch .ui-icon { width:16px; height:16px; }
+    #flowchart { margin:0 auto; padding:0 38px; width:100%; max-width:none; align-items:center; line-height:1.42; }
+    #flowchart .node { box-shadow:none; transition:border-color .15s ease,box-shadow .15s ease; }
+    #flowchart .node[data-theme=blue] { --accent:#2259ba; --accent-soft:#eaf1ff; }
+    #flowchart .node[data-theme=teal] { --accent:#056c62; --accent-soft:#e3f4f1; }
+    #flowchart .node[data-theme=amber] { --accent:#955605; --accent-soft:#fff4dd; }
+    #flowchart .node[data-spec]:not(.decision) {
+      background:white; border:1px solid #cfdbea; border-radius:11px; box-shadow:0 2px 3px #21365406;
+    }
+    #flowchart .node[data-layer=BE] { border-color:#bfd9d5; }
+    #flowchart .node[data-layer=DB] { border-color:#e7cd99; }
+    #flowchart .node[data-spec]:not(.decision):is(:hover,:focus-visible,:target) {
+      border-color:var(--accent); box-shadow:0 3px 12px #20395a14; outline-offset:2px;
+    }
+    #flowchart .node.terminal {
+      width:fit-content; max-width:100%; padding:10px 21px;
+      border:1px solid #bfcfe2; background:#fff; border-radius:30px;
+    }
+    #flowchart .terminal-title { display:flex; align-items:center; justify-content:center; gap:9px; font-size:.918rem; font-weight:620; }
+    #flowchart .terminal-title .ui-icon { color:var(--accent); width:19px; height:19px; }
+    #flowchart #n-client-out { border-color:#9fd1bf; background:#ecf9f4; }
+    #flowchart .terminal-sub { max-width:580px; margin-top:5px; }
+    #flowchart .stage-row { width:100%; min-width:0; column-gap:clamp(22px,2.1vw,33px); row-gap:36px; }
+    #flowchart .flow-row-4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    #flowchart .node .node-head, #flowchart .node[data-layer] .node-head {
+      display:grid; grid-template-columns:max-content minmax(0,1fr); grid-template-rows:auto auto auto;
+      align-items:center; justify-content:stretch; gap:0 7px; container-type:inline-size;
+      padding:14px 15px 15px; border:0; border-radius:10px; background:transparent; text-align:left;
+    }
+    #flowchart .node .node-title { display:contents; }
+    #flowchart .node .node-head .num {
+      grid-column:1; grid-row:1; display:flex; align-items:center; justify-content:center;
+      border-radius:5px; height:21px; min-width:25px; padding:2px 5px;
+      font:700 .75rem/1.25 "Segoe UI",sans-serif; font-variant-numeric:tabular-nums;
+      background:var(--accent-soft); color:var(--accent);
+    }
+    #flowchart .node .node-head .role-tag {
+      grid-column:2; grid-row:1; font:600 .796rem/1.28 "Segoe UI",sans-serif;
+      white-space:normal; word-break:normal; color:var(--accent); letter-spacing:0;
+      margin:0; padding:0; border:0; background:none; align-self:center;
+    }
+    #flowchart .node .node-head h2 {
+      grid-row:2; grid-column:1/-1; margin:9px 0 4px; color:#102c49; font-size:1rem;
+      line-height:1.32; font-weight:675; text-wrap:pretty; letter-spacing:-.011em; overflow-wrap:normal;
+    }
+    #flowchart .node .node-head .step-note {
+      grid-row:3; grid-column:1/-1; margin:0; font-size:.846rem; line-height:1.45; color:#536882;
+    }
+    #flowchart .db-center { width:min(100%,420px); }
+    #flowchart .node.decision { box-shadow:none; }
+    #flowchart .node.decision .node-perimeter { z-index:-1; }
+    #flowchart .node.decision .node-perimeter polygon { fill:white; stroke:var(--accent); stroke-width:1.15; }
+    #flowchart .node.decision:hover .node-perimeter polygon { fill:var(--accent-soft); }
+    #flowchart .stage-tag {
+      display:flex; align-items:center; flex-direction:column; align-self:stretch;
+      margin:23px 0; position:relative; z-index:3; pointer-events:none;
+    }
+    #flowchart .stage-tag > * { pointer-events:auto; }
+    #flowchart .lane {
+      width:fit-content; max-width:100%; margin:0; padding:4px 12px 4px 4px;
+      gap:6px 10px; font-size:.96rem; font-weight:680; line-height:1.3;
+      color:var(--tone); background:var(--tint); border:1px solid var(--stroke); border-radius:9px;
+    }
+    #flowchart .lane b {
+      font-size:.764rem; font-weight:750; line-height:1.35; letter-spacing:.025em;
+      color:white; background:var(--tone); border-radius:5px; padding:4px 7px;
+    }
+    #flowchart .lane .crossing {
+      width:auto; border:none; margin:0 0 0 3px; padding:1px 1px 1px 12px; display:inline-flex;
+      background:transparent; color:var(--tone); border-left:1px solid var(--stroke); border-radius:0;
+      font-size:.815rem; gap:4px; text-decoration:none; line-height:1.3; font-weight:550;
+    }
+    #flowchart .crossing:hover { text-decoration:underline; text-underline-offset:3px; }
+    #flowchart .crossing .ui-icon { width:14px; height:14px; }
+    #flowchart .lane-info,#flowchart .cross-links {
+      color:var(--quiet); background:var(--page); text-align:center; padding:4px 9px 1px; font-size:.887rem;
+    }
+    #flowchart .cross-links { padding-top:3px; }
+    .cross-links a { font-size:.83rem; }
+    #flowchart .node .node-body { border-top:1px solid #e0e9f2; padding:13px 14px; font-size:.875rem; }
+    #flowchart .node .mini-io li,#flowchart .node[data-layer] .mini-io li {
+      grid-template-columns:41px minmax(0,1fr); gap:7px; line-height:1.48;
+    }
+    #flowchart .node .mini-io { gap:9px; }
+    #flowchart .node .mini-io li .io-k { font-size:.705rem; }
+    #flowchart .wire-dash { animation:none; stroke-dasharray:none; stroke-width:1.85; }
+    #flowchart .wire-bg { display:none; }
+    #flowchart .wire-dash.secondary { stroke-width:1.45; stroke-dasharray:5 5; opacity:.66; }
+    #flowchart .wire-dash.pointed { stroke-width:2.9; stroke-dasharray:none; opacity:1; }
+    #flowchart .edge-badge { font-weight:600; font-size:.78rem; box-shadow:none; }
+    #flowchart .edge-badge.rail { font-size:.73rem; padding:3px 7px; font-weight:550; }
+    #flowchart .worker-note { padding:0 0 0; margin:38px 0 35px; background:transparent; }
+    #flowchart .worker-note .tech-heading { margin:0 0 5px; padding-top:24px; }
+    #flowchart .worker-note .tech-heading h2 { font-size:1.36rem; }
+    .worker-note p { color:var(--quiet); max-width:78ch; }
+    @media screen {
+      body:not(.expanded) #flowchart :is(.node-body, .decision .mini-io, .terminal-sub, .lane-info, .cross-links) { display:none; }
+      body.expanded #flowchart .node .node-head { background:var(--accent-soft); border-radius:10px 10px 0 0; }
+      body.expanded #flowchart .flow-row-4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media screen and (min-width:761px) {
+      body.expanded #flowchart .flow-row-5 { grid-template-columns:repeat(6,minmax(0,1fr)); }
+      body.expanded #flowchart .flow-row-5 > * { grid-column:span 3; }
+      body.expanded #flowchart .flow-row-5 > :nth-child(n+3) { grid-column:span 2; }
+    }
+    @media screen and (min-width:761px) and (max-width:1160px) {
+      #flowchart .flow-row-5 { grid-template-columns:repeat(6,minmax(0,1fr)); }
+      #flowchart .flow-row-5 > * { grid-column:span 3; }
+      #flowchart .flow-row-5 > :nth-child(n+3) { grid-column:span 2; }
+    }
+    @media screen and (min-width:761px) and (max-width:990px) {
+      #flowchart .flow-row-4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media screen and (max-width:760px) {
+      #flowchart .stage-row { grid-template-columns:minmax(0,1fr); row-gap:28px; }
+      #flowchart .node .node-head, #flowchart .node[data-layer] .node-head { padding:11px 13px 12px; }
+      #flowchart .node .node-head h2 { margin-top:6px; margin-bottom:2px; }
+      #flowchart .node .node-head .step-note { font-size:.83rem; }
+      #flowchart .branch-grid { row-gap:50px; }
+    }
+    @container (max-width: 276px) {
+      #flowchart .step-note .note-full { display:none; }
+      #flowchart .step-note .note-brief { display:inline; }
+    }
+    @container (max-width: 187px) {
+      #flowchart .node .node-head .step-note { font-size:.77rem; }
+      #flowchart .node .node-head h2 { font-size:.94rem; }
+      #flowchart .node .node-head .role-tag { font-size:.767rem; }
+    }
+    .diagram-foot { padding:14px 0; margin:28px 0 12px; border-top:1px solid #dbe4ef; }
+    .diagram-foot a { font-size:.88rem; vertical-align:middle; text-decoration:none; padding:3px 0; }
+    .diagram-foot a:hover { text-decoration:underline; }
+    .diagram-foot .ui-icon { width:16px; height:16px; }
+    #vi-du-api, #minh-hoa, #ghi-chu { border:1px solid #d2deea; border-radius:11px; padding:0; margin:12px auto; background:white; }
+    #vi-du-api > summary, #minh-hoa > summary,#ghi-chu > summary {
+       display:list-item; padding:16px 20px; border-radius:11px; color:#143660; font-size:1rem; font-weight:650;
+    }
+    #vi-du-api[open],#minh-hoa[open],#ghi-chu[open] { padding:0 20px 20px; }
+    #vi-du-api[open] > summary, #minh-hoa[open] > summary, #ghi-chu[open] > summary {
+      margin-inline:-20px; border-bottom:1px solid #dfe6f1; background:#f1f6ff; border-radius:11px 11px 0 0;
+    }
+    #vi-du-api .click-hint { text-align:center; font-size:.84rem; }
+    #vi-du-api #api-tour { margin-block:20px 16px; }
+    .manuals { margin:32px auto 0; }
+    .reference-columns { display:grid; gap:20px; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-areas:"left right"; padding-top:18px; }
+    .reference-columns .project-side { position:static; height:auto; max-height:none; overflow:visible; box-shadow:none; margin:0; }
+    .reference-columns .project-side > header { position:static; border-radius:12px 12px 0 0; }
+    #inspectorModal { border-radius:15px; width:min(730px,94vw); }
+    #modalContent .spec-detail .file-notes { border-top:1px solid #e1eaf4; padding:4px 0; }
+    #modalContent .spec-detail .file-notes summary { padding:9px 0; font-size:.89rem; }
+    #modalContent .spec-detail .related { display:none; }
+    #modalContent .back-map { font-size:.84rem; }
+    #modalContent .spec-detail dl > div { grid-template-columns:56px minmax(0,1fr); gap:12px; }
+    #modalHeading .step-note { margin-top:5px; }
+    #path-options button:only-child { background:#2259b8; border-color:#2259b8; color:white; }
+    #path-options button:only-child:hover { background:#174594; }
+    @media screen and (max-width:940px) {
+      .topbar .shell,.architecture-layout { padding-inline:18px; }
+      .topbar .shell { gap:22px; }
+      #menu { gap:18px; }
+      .brand span { display:none; }
+      .intro-copy p { font-size:.89rem; }
+      .flow-title { padding-block:20px; }
+    }
+    @media screen and (max-width:760px) {
+      .flow-title { flex-direction:column; align-items:flex-start; padding-top:18px; }
+      .flow-title h1 { font-size:1.43rem; }
+      .view-switch button { padding:6px 12px; }
+      #print span { display:none; }
+      #print { padding:7px; }
+      .topbar .shell { gap:16px; height:54px; }
+      #menu { gap:15px; }
+      #menu a { font-size:.86rem; }
+      .reference-columns { grid-template-columns:minmax(0,1fr); grid-template-areas:"left" "right"; }
+      html { scroll-padding-top:68px; }
+      #flowchart .terminal-title { font-size:.875rem; }
+      #flowchart .stage-tag { margin:22px 0; }
+      #flowchart .lane { font-size:.88rem; padding-right:9px; gap:6px; }
+      #flowchart .lane .crossing { font-size:.8rem; padding-left:8px; margin-left:2px; }
+      #flowchart .node.terminal { padding:10px 14px; }
+      .diagram-foot a { font-size:.832rem; margin:4px 6px; }
+      #vi-du-api[open], #minh-hoa[open], #ghi-chu[open] { padding:0 10px 12px; }
+      #vi-du-api[open]>summary, #minh-hoa[open]>summary,#ghi-chu[open]>summary { margin-inline:-10px; }
+      #modalContent .spec-detail dl > div { grid-template-columns:44px minmax(0,1fr); gap:5px; }
+    }
+    @media screen and (max-width:680px) {
+      #flowchart { padding-inline:25px; }
+      #flowchart .edge-badge.rail { font-size:.622rem; padding:2px 6px; }
+      #flowchart .edge-badge { font-size:.702rem; }
+      #flowchart .flow-gap-sm { height:46px; }
+      #flowchart .node .node-head h2 {font-size:1rem;}
+      #flowchart .lane .crossing { flex-basis:100%; border-left:0; padding-left:0; }
+      #flowchart .lane:has(.crossing) { padding:7px 9px; max-width:238px; }
+      #flowchart .lane b { font-size:.7rem; }
+      #flowchart .node .node-body { font-size:.84rem; padding:11px; }
+    }
+    @media screen and (max-width:610px) {
+      .topbar .shell,.architecture-layout { padding-inline:13px; }
+      .brand,.topbar #print { display:none; }
+      .topbar .shell { height:49px; gap:0; }
+      #menu { width:100%; justify-content:space-between; gap:12px; overflow:auto hidden; scrollbar-width:none; }
+      #menu::-webkit-scrollbar { display:none; }
+      #menu a { font-size:.806rem; }
+      #flowchart .node.decision .step-note { font-size:.772rem; }
+      .flow-title h1 { font-size:1.34rem; }
+      .flow-title .key-row { margin-top:0; }
+      .flow-title { padding-bottom:17px; }
+      .view-switch { width:100%; }
+      .view-switch button { flex:1; }
+    }
+    @media screen and (max-width:380px) {
+      #menu { gap:8px; }
+      #menu a { font-size:.77rem; }
+      #flowchart .node .node-head .step-note { font-size:.785rem; }
+      .topbar .shell,.architecture-layout {padding-inline:10px;}
+    }
+    @media print {
+      .topbar, .view-switch, .diagram-foot { display:none!important; }
+      .architecture-layout { width:100%; padding:0; }
+      .flow-title { padding:0 0 8px; }
+      #flowchart { padding:0; display:block; }
+      #flowchart .stage-tag { margin:12px 0; break-after:avoid; }
+      #flowchart :is(.flow-row-5,.flow-row-4,.flow-row-3) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; }
+      #flowchart .node:not(.decision) { margin:0; break-inside:avoid; }
+      #flowchart .node .node-head { padding:8px 10px; background:var(--accent-soft); }
+      #flowchart .node .node-body { font-size:10pt; padding:10px; }
+      #flowchart .node .node-head h2 { font-size:11pt; }
+      #flowchart .stage-row { margin:12px 0; }
+      #flowchart .stage-tag .lane { margin:0 auto; }
+      #flowchart .node-perimeter { display:none; }
+      #vi-du-api { break-before:page; }
+    }
+    #flowchart .node.decision:target { outline:none; }
+    #flowchart .node.decision:target polygon { stroke-width:2; fill:var(--accent-soft); }
+    #flowchart #n-worker-out { background:#fff9ed; border-color:#efd9aa; }
+    #flowchart .stage-tag { margin:28px 0; }
+    #flowchart .node[data-layer=BE]:not(.decision) { border-color:#c2dcd8; }
+    #flowchart .node[data-layer=DB]:not(.decision) { border-color:#e7cd99; }
+    #flowchart .node[data-layer]:not(.decision):hover { border-color:var(--accent); }
+    #print-small { display:none; }
+    @media screen and (min-width:681px) {
+      #flowchart { padding:0 42px 0 45px; }
+    }
+    @media screen and (max-width:680px) {
+      #flowchart .stage-tag { margin:20px 0; }
+      #flowchart .edge-badge.rail { line-height:1; padding:1px 5px; font-size:.616rem; }
+      #flowchart { padding-inline:27px; }
+      #flowchart .lane-info, #flowchart .cross-links { font-size:.818rem; }
+    }
+    @media screen and (max-width:610px) { #print-small { display:inline-flex; } }
+
   </style>
 </head>
 <body data-case="ok">
+  <header class="topbar" id="site-header">
+    <div class="shell">
+      <a class="brand" href="#dau-trang"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="5" rx="1.4"/><path d="M12 7v5M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="5" rx="1.3"/><rect x="16" y="16" width="6" height="5" rx="1.3"/></svg><span>Thiết kế hệ thống</span></a>
+      <nav aria-label="Mục lục tài liệu" id="menu">
+        <a href="#dau-trang" aria-current="location">Lưu đồ</a>
+        <a href="#worker-branch">Xếp lịch nền</a>
+        <a href="#vi-du-api">Ví dụ API</a>
+        <a href="#minh-hoa">Minh họa</a>
+        <a href="#tra-cuu">Tra cứu</a>
+      </nav>
+      <button type="button" id="print" aria-label="In tài liệu" title="In tài liệu"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg><span>In</span></button>
+    </div>
+  </header>
   <div class="architecture-layout">
     <main>
-      <header class="top-intro flow-title" id="dau-trang">
-        <div class="version-pill">THIẾT KẾ HỆ THỐNG · FE / BE / DB</div>
-        <h1>Luồng xếp lịch thi và gán phòng</h1>
-        <div id="api-tour" role="group" aria-label="Chọn thao tác để xem đường đi của một yêu cầu HTTP"><button type="button" aria-pressed="false" data-call="0">Nhập dữ liệu</button><button type="button" aria-pressed="true" data-call="1">Tạo đợt</button><button type="button" aria-pressed="false" data-call="2">Tiến độ</button><button type="button" aria-pressed="false" data-call="3">Xem lịch</button><button type="button" aria-pressed="false" data-call="4">Xuất CSV</button></div>
-        <div id="journey" aria-label="Luồng yêu cầu và phản hồi qua API" aria-live="polite" aria-atomic="false">
-          <div class="tour-row client-line"><a class="tour-label" href="#n-client-in">Người dùng</a><div><span data-r="4">Cán bộ khảo thí chọn HK01 và bấm “Xếp lịch”.</span></div></div>
-          <div class="tour-row fe-tone"><a class="tour-label" href="#fe-send">Giao diện gửi</a><div class="tour-copy"><div class="tour-chain"><a href="#n-01" title="Đến ô 01">Component</a> <i aria-hidden="true">→</i> <a href="#n-02" title="Đến ô 02">Hook</a> <i aria-hidden="true">→</i> <a href="#n-03" title="Đến ô 03">Service</a> <i aria-hidden="true">→</i> <a href="#n-04" title="Đến ô 04">API</a> <i aria-hidden="true">→</i> <a href="#n-05" title="Đến ô 05">HTTP client (fetch)</a></div><span data-r="5">Mỗi thuật toán thử 2 lần. Có 2 thuật toán nên cần 4 lượt. Giao diện gắn mã chống gửi trùng.</span></div></div>
-          <div class="tour-row tour-api"><a class="tour-label" href="#n-05">Yêu cầu HTTP</a><div class="line-api"><a class="route-sample" href="#create-example"><b><span data-r="2">POST</span></b> <code><span data-r="3">/api/v1/schedule-batches</span></code></a><a class="route-sample sample-label" href="#create-example">Xem mẫu ↗</a></div></div>
-          <div class="tour-row be-tone"><a class="tour-label" href="#be-in">Máy chủ nhận</a><div class="tour-copy"><div class="tour-chain"><a href="#n-06" title="Đến ô 06">Node.js HTTP server</a> <i aria-hidden="true">→</i> <a href="#n-07" title="Đến ô 07">NestJS / Express Middleware</a> <i aria-hidden="true">→</i> <a href="#n-08" title="Đến ô 08">Guard</a> <i aria-hidden="true">→</i> <a href="#n-09" title="Đến ô 09">Interceptor vào</a> <i aria-hidden="true">→</i> <a href="#n-10" title="Đến ô 10">Pipe</a> <i aria-hidden="true">→</i> <a href="#n-11" title="Đến ô 11">Controller</a> <i aria-hidden="true">→</i> <a href="#n-12" title="Đến ô 12">Service</a> <i aria-hidden="true">→</i> <a href="#n-13" title="Đến ô 13">Repository</a></div><span data-r="6">Kiểm tra phiên bản 7 và khả năng tách Toán, Web sang hai ca vì có chung SV02.</span></div></div>
-          <div class="tour-row db-tone"><a class="tour-label" href="#n-14">Cơ sở dữ liệu</a><div class="tour-copy"><a class="db-tip" href="#n-14">MongoDB</a> · <span data-r="7">Ghi dữ liệu đầu vào, một đợt và 4 lượt chờ. Xác nhận khi đã ghi đủ.</span></div></div>
-          <div class="tour-row be-tone"><a class="tour-label" href="#be-out">Máy chủ trả</a><div class="tour-copy"><div class="tour-chain"><a href="#n-15" title="Đến ô 15">Repository</a> <i aria-hidden="true">→</i> <a href="#n-16" title="Đến ô 16">Service</a> <i aria-hidden="true">→</i> <a href="#n-17" title="Đến ô 17">Controller</a> <i aria-hidden="true">→</i> <a href="#n-18" title="Đến ô 18">Interceptor ra</a> <i aria-hidden="true">→</i> <a href="#n-19" title="Đến ô 19">NestJS / Express</a></div><span data-r="8">Trả mã đợt và đường dẫn theo dõi. Sau khi lưu xong, hệ thống xếp lịch ở chế độ nền.</span></div></div>
-          <div class="tour-row tour-api"><a class="tour-label" href="#n-19">Phản hồi HTTP</a><div class="line-api"><a class="route-sample" href="#create-example"><b><span data-r="9">202 Accepted</span></b> <code><span data-r="10">batchId · RUNNING · 4 lượt</span></code></a><a class="route-sample sample-label" href="#create-example">Xem mẫu ↗</a></div></div>
-          <div class="tour-row fe-tone"><a class="tour-label" href="#fe-return">Giao diện nhận</a><div class="tour-copy"><div class="tour-chain"><a href="#n-20" title="Đến ô 20">HTTP client</a> <i aria-hidden="true">→</i> <a href="#n-21" title="Đến ô 21">API</a> <i aria-hidden="true">→</i> <a href="#n-22" title="Đến ô 22">Service</a> <i aria-hidden="true">→</i> <a href="#n-23" title="Đến ô 23">Hook</a> <i aria-hidden="true">→</i> <a href="#n-24" title="Đến ô 24">Component</a></div><span data-r="11">Lưu mã đợt và hẹn lần kiểm tra tiến độ đầu tiên.</span></div></div>
-          <div class="tour-row client-line finish-line"><a class="tour-label" href="#n-client-out">Người dùng</a><div><span data-r="12">Thấy “Đã nhận đợt · 0/4 lượt”. Chọn “Tiến độ” để xem các lượt.</span></div></div>
+      <header class="flow-title" id="dau-trang">
+        <div class="intro-copy"><h1>Luồng xếp lịch thi và gán phòng</h1>
+          <p>Bấm vào một ô để xem cách xử lý và các nhánh tiếp theo.</p>
         </div>
-        <div class="route-alert"><a id="route-error" href="#wire-rejected"><strong>Nhánh lỗi</strong> <span data-r="13">422 · Nếu cả hai môn bắt buộc thi ca C1, dừng trước khi ghi và đánh dấu hai môn.</span> <span aria-hidden="true">↗</span></a></div>
-        <details id="route-files"><summary>Đường dẫn tệp và dữ liệu của API đang chọn</summary><section class="route-file-list" data-route-files="0" hidden><div><b>FE</b><span><a href="#path-apps-web-src-features-catalog-catalogform-tsx">CatalogForm.tsx</a> · <a href="#path-apps-web-src-features-catalog-checkimport-ts">checkImport.ts</a> · <a href="#path-apps-web-src-features-catalog-importregistrations-ts">importRegistrations.ts</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-courses-http-courses-controller-ts">courses.controller.ts</a> · <a href="#path-apps-api-src-modules-courses-application-import-enrollments-ts">import-enrollments.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-courses-infrastructure-course-schema-ts">course.schema.ts</a> · <a href="#path-apps-api-src-modules-courses-infrastructure-enrollment-schema-ts">enrollment.schema.ts</a><br>Collection · courses, enrollments, semesters</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#wire-import">POST /api/v1/semesters/HK01/enrollments/import → 200 OK</a></span></div></section><section class="route-file-list" data-route-files="1"><div><b>FE</b><span><a href="#path-apps-web-src-features-batches-setuppage-tsx">SetupPage.tsx</a> · <a href="#path-apps-web-src-features-batches-usecreatebatch-ts">useCreateBatch.ts</a> · <a href="#path-apps-web-src-features-batches-preparebatch-ts">prepareBatch.ts</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-batches-http-batches-controller-ts">batches.controller.ts</a> · <a href="#path-apps-api-src-modules-batches-application-create-batch-ts">create-batch.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-batches-infrastructure-mongo-batch-writer-ts">mongo-batch-writer.ts</a> · <a href="#path-apps-api-src-modules-batches-infrastructure-snapshot-schema-ts">snapshot.schema.ts</a><br>Collection · dataset_snapshots, batches, solver_runs</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#create-example">POST /api/v1/schedule-batches → 202 Accepted</a></span></div></section><section class="route-file-list" data-route-files="2" hidden><div><b>FE</b><span><a href="#path-apps-web-src-features-batches-usebatchpolling-ts">useBatchPolling.ts</a> · <a href="#path-apps-web-src-features-batches-polling-ts">polling.ts</a> · <a href="#path-apps-web-src-features-comparison-comparisonpage-tsx">ComparisonPage.tsx</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-batches-http-batches-controller-ts">batches.controller.ts</a> · <a href="#path-apps-api-src-modules-batches-application-query-batch-ts">query-batch.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-batches-infrastructure-mongo-batch-reader-ts">mongo-batch-reader.ts</a><br>Collection · batches, solver_runs</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#wire-progress">GET /api/v1/schedule-batches/:batchId → 200 OK</a></span></div></section><section class="route-file-list" data-route-files="3" hidden><div><b>FE</b><span><a href="#path-apps-web-src-features-timetable-timetablepage-tsx">TimetablePage.tsx</a> · <a href="#path-apps-web-src-features-timetable-buildgrid-ts">buildGrid.ts</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-runs-http-runs-controller-ts">runs.controller.ts</a> · <a href="#path-apps-api-src-modules-batches-application-query-batch-ts">query-batch.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-runs-infrastructure-mongo-run-repository-ts">mongo-run-repository.ts</a><br>Collection · solver_runs</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#wire-result">GET /api/v1/solver-runs/:runId → 200 OK</a></span></div></section><section class="route-file-list" data-route-files="4" hidden><div><b>FE</b><span><a href="#path-apps-web-src-features-timetable-timetablepage-tsx">TimetablePage.tsx</a> · <a href="#path-apps-web-src-features-timetable-downloadcsv-ts">downloadCsv.ts</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-exports-http-exports-controller-ts">exports.controller.ts</a> · <a href="#path-apps-api-src-modules-exports-application-export-schedule-ts">export-schedule.ts</a> · <a href="#path-apps-api-src-modules-exports-infrastructure-csv-writer-ts">csv-writer.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-batches-infrastructure-mongo-batch-reader-ts">mongo-batch-reader.ts</a> · <a href="#path-apps-api-src-modules-runs-infrastructure-mongo-run-repository-ts">mongo-run-repository.ts</a><br>Collection · batches, solver_runs</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#wire-csv">GET /api/v1/exports/runs/:runId?groupBy=room → 200 OK</a></span></div></section><p>Bấm tên tệp để xem đường dẫn đầy đủ trong cây thư mục dự kiến. <code>:batchId</code> là mã đợt, <code>:runId</code> là mã lượt.</p></details>
-        <p class="click-hint">Chọn thao tác để xem ví dụ. Bấm tên thành phần để đọc giải thích bằng tiếng Việt.</p>
-        <div class="tech-heading"><h2>Luồng xử lý chi tiết</h2><a href="#n-14a">Nhánh xếp lịch nền ↗</a></div>
+        <div role="group" class="view-switch" aria-label="Cách hiển thị lưu đồ">
+          <button type="button" data-view="compact" aria-controls="flowchart" aria-pressed="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.7"/><rect x="3" y="14" width="18" height="6" rx="1.7"/></svg>Rút gọn</button>
+          <button type="button" data-view="full" aria-controls="flowchart" aria-pressed="false"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>Chi tiết</button>
+        </div>
         <div class="key-row" aria-label="Cách đọc một ô">
           <span class="io-k in">Nhận</span> đầu vào <i>→</i>
           <span class="io-k proc">Xử lý</span> việc cần làm <i>→</i>
           <span class="io-k out">Trả</span> kết quả
           <span class="key-fail"><span class="io-k err">Lỗi</span> cách xử lý khi có sự cố</span>
         </div>
+      
       </header>
-      <section class="flowchart technical" id="flowchart" aria-label="Client qua FE và API tới BE, MongoDB rồi trở về Client">
-        <svg class="wires-svg" id="wiresSvg" aria-hidden="true"></svg><div class="wire-label-layer" id="wireLabels" aria-hidden="true"></div>
-        <div class="node terminal" id="n-client-in" data-theme="slate"><div class="terminal-title">Bắt đầu · Cán bộ khảo thí tạo đợt xếp lịch</div><div class="terminal-sub">Trong ví dụ HK01, SV02 đăng ký cả Toán và Web. Hai môn cần hai ca khác nhau.</div></div>
-        <div class="lane fe-tone" id="fe-send"><b>Giao diện (FE) · Gửi yêu cầu</b><div>React nhận thao tác và chuẩn bị yêu cầu</div></div>
-        <div class="flow-row-2"><article class="node" id="n-01" data-theme="blue" data-spec="kt-01" tabindex="0" role="button" aria-haspopup="dialog" aria-label="01 · FE · Component · Đọc biểu mẫu · Mở đặc tả" title="Read Form Data" data-title="Đọc biểu mẫu" data-role="Component" data-key="01" aria-describedby="note-01" data-layer="FE">
+      <section class="flowchart technical" id="flowchart" aria-label="Luồng xử lý yêu cầu xếp lịch thi"><svg class="wires-svg" id="wiresSvg" aria-hidden="true"></svg><div class="wire-label-layer" id="wireLabels" aria-hidden="true"></div>
+        <div class="node terminal" id="n-client-in" data-theme="slate"><div class="terminal-title"><svg class="ui-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.7"></circle><path d="M4 21a8 8 0 0116 0"></path></svg>Cán bộ bấm “Xếp lịch”</div><div class="terminal-sub">Trong ví dụ HK01, SV02 đăng ký cả Toán và Web. Hai môn cần hai ca khác nhau.</div></div>
+        <div class="stage-tag"><div class="lane fe-tone" id="fe-send"><b>FE</b><span>Giao diện gửi yêu cầu</span></div><div class="lane-info">React nhận thao tác và chuẩn bị yêu cầu</div></div>
+        <div class="flow-row-5 stage-row"><article class="node" id="n-01" data-theme="blue" data-spec="kt-01" tabindex="0" role="button" aria-haspopup="dialog" aria-label="01 · FE · Component · Đọc biểu mẫu · Mở đặc tả" title="Read Form Data" data-title="Đọc biểu mẫu" data-role="Component" data-key="01" aria-describedby="note-01" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">01</span><h2>Đọc biểu mẫu</h2></div>
               <span class="role-tag">Component</span>
@@ -1659,7 +1942,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Học kỳ, môn, đăng ký, phòng và ca thi.</span></li><li><span class="io-k proc">Xử lý</span><span>Hiện thông tin đã chọn. Đọc giá trị khi bấm “Xếp lịch”.</span></li><li><span class="io-k out">Trả</span><span>Cấu hình kỳ thi HK01.</span></li><li><span class="io-k err">Lỗi</span><span>Đánh dấu ô bắt buộc còn trống.</span></li></ul></div>
-          </article><article class="node" id="n-02" data-theme="blue" data-spec="kt-02" tabindex="0" role="button" aria-haspopup="dialog" aria-label="02 · FE · Hook · Xử lý khi bấm gửi · Mở đặc tả" title="Handle Form Submission" data-title="Xử lý khi bấm gửi" data-role="Hook" data-key="02" aria-describedby="note-02" data-layer="FE">
+          </article>
+<article class="node" id="n-02" data-theme="blue" data-spec="kt-02" tabindex="0" role="button" aria-haspopup="dialog" aria-label="02 · FE · Hook · Xử lý khi bấm gửi · Mở đặc tả" title="Handle Form Submission" data-title="Xử lý khi bấm gửi" data-role="Hook" data-key="02" aria-describedby="note-02" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">02</span><h2>Xử lý khi bấm gửi</h2></div>
               <span class="role-tag">Hook</span>
@@ -1667,9 +1951,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Cấu hình từ biểu mẫu.</span></li><li><span class="io-k proc">Xử lý</span><span>Đặt trạng thái đang gửi, khóa nút và tạo mã chống trùng cho POST.</span></li><li><span class="io-k out">Trả</span><span>Dữ liệu và mã chống trùng.</span></li><li><span class="io-k err">Lỗi</span><span>Nếu chưa nhận được phản hồi, giữ mã để thử lại.</span></li></ul></div>
-          </article></div>
-        <div class="flow-gap-sm"></div>
-        <div class="flow-row-3"><article class="node" id="n-03" data-theme="blue" data-spec="kt-03" tabindex="0" role="button" aria-haspopup="dialog" aria-label="03 · FE · Service · Kiểm tra đầu vào · Mở đặc tả" title="Validate Input" data-title="Kiểm tra đầu vào" data-role="Service" data-key="03" aria-describedby="note-03" data-layer="FE">
+          </article>
+<article class="node" id="n-03" data-theme="blue" data-spec="kt-03" tabindex="0" role="button" aria-haspopup="dialog" aria-label="03 · FE · Service · Kiểm tra đầu vào · Mở đặc tả" title="Validate Input" data-title="Kiểm tra đầu vào" data-role="Service" data-key="03" aria-describedby="note-03" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">03</span><h2>Kiểm tra đầu vào</h2></div>
               <span class="role-tag">Service</span>
@@ -1677,7 +1960,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Thuật toán và số lần thử.</span></li><li><span class="io-k proc">Xử lý</span><span>Hai thuật toán, mỗi thuật toán thử 2 lần, tổng cộng 4 lượt. Kiểm tra mã môn và dòng trùng khi nhập tệp.</span></li><li><span class="io-k out">Trả</span><span>Cấu hình đã chuẩn hóa cho API.</span></li><li><span class="io-k err">Lỗi</span><span>Quá 240 lượt thì báo trên biểu mẫu và dừng gửi.</span></li></ul></div>
-          </article><article class="node" id="n-04" data-theme="blue" data-spec="kt-04" tabindex="0" role="button" aria-haspopup="dialog" aria-label="04 · FE · API · Tạo yêu cầu · Mở đặc tả" title="Build the API Request" data-title="Tạo yêu cầu" data-role="API" data-key="04" aria-describedby="note-04" data-layer="FE">
+          </article>
+<article class="node" id="n-04" data-theme="blue" data-spec="kt-04" tabindex="0" role="button" aria-haspopup="dialog" aria-label="04 · FE · API · Tạo yêu cầu · Mở đặc tả" title="Build the API Request" data-title="Tạo yêu cầu" data-role="API" data-key="04" aria-describedby="note-04" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">04</span><h2>Tạo yêu cầu</h2></div>
               <span class="role-tag">API</span>
@@ -1685,7 +1969,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Lệnh tạo đợt hoặc mã cần tra.</span></li><li><span class="io-k proc">Xử lý</span><span>Chọn POST hoặc GET. Ghép đường dẫn, tiêu đề và nội dung theo OpenAPI.</span></li><li><span class="io-k out">Trả</span><span>Địa chỉ và cách gửi.</span></li><li><span class="io-k err">Lỗi</span><span>Thiếu mã hoặc JSON quá 16 MiB thì dừng.</span></li></ul></div>
-          </article><article class="node" id="n-05" data-theme="blue" data-spec="kt-05" tabindex="0" role="button" aria-haspopup="dialog" aria-label="05 · FE · HTTP client · Gửi đến máy chủ · Mở đặc tả" title="Call fetch()" data-title="Gửi đến máy chủ" data-role="HTTP client" data-key="05" aria-describedby="note-05" data-layer="FE">
+          </article>
+<article class="node" id="n-05" data-theme="blue" data-spec="kt-05" tabindex="0" role="button" aria-haspopup="dialog" aria-label="05 · FE · HTTP client · Gửi đến máy chủ · Mở đặc tả" title="Call fetch()" data-title="Gửi đến máy chủ" data-role="HTTP client" data-key="05" aria-describedby="note-05" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">05</span><h2>Gửi đến máy chủ</h2></div>
               <span class="role-tag">HTTP client</span>
@@ -1694,9 +1979,8 @@
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>URL, tùy chọn, tín hiệu hủy.</span></li><li><span class="io-k proc">Xử lý</span><span>Gọi fetch và chờ phản hồi. POST tạo đợt chờ tối đa 20 giây.</span></li><li><span class="io-k out">Trả</span><span>Yêu cầu gửi tới máy chủ.</span></li><li><span class="io-k err">Lỗi</span><span>Mất kết nối thì giữ mã chống trùng. HTTP 4xx vẫn đọc ở ô 20.</span></li></ul></div>
           </article></div>
-        <div class="crossing" id="http-request"><b>Gửi yêu cầu · FE → BE</b><div><a href="#create-example">POST /api/v1/schedule-batches</a> · <a href="#wire-progress">GET tiến độ</a> · <a href="#wire-result">GET lịch</a> · <a href="#wire-csv">GET CSV</a></div></div>
-        <div class="lane be-tone" id="be-in"><b>Máy chủ (BE) · Nhận yêu cầu</b><div>NestJS kiểm tra yêu cầu rồi gọi dịch vụ</div></div>
-        <div class="flow-row-4"><article class="node" id="n-06" data-theme="teal" data-spec="kt-06" tabindex="0" role="button" aria-haspopup="dialog" aria-label="06 · BE · Node.js HTTP server · Nhận yêu cầu · Mở đặc tả" title="Accept the HTTP Request" data-title="Nhận yêu cầu" data-role="Node.js HTTP server" data-key="06" aria-describedby="note-06" data-layer="BE">
+        <div class="stage-tag"><div class="lane be-tone" id="be-in"><b>BE</b><span>Máy chủ tiếp nhận</span><a class="crossing" href="#vi-du-api" id="http-request">Yêu cầu HTTP <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5M6 5h13v13"/></svg></a></div><div class="lane-info">NestJS kiểm tra yêu cầu rồi gọi dịch vụ</div><div class="cross-links"><div><a href="#create-example">POST /api/v1/schedule-batches</a> · <a href="#wire-progress">GET tiến độ</a> · <a href="#wire-result">GET lịch</a> · <a href="#wire-csv">GET CSV</a></div></div></div>
+        <div class="flow-row-4 stage-row"><article class="node" id="n-06" data-theme="teal" data-spec="kt-06" tabindex="0" role="button" aria-haspopup="dialog" aria-label="06 · BE · Node.js HTTP server · Nhận yêu cầu · Mở đặc tả" title="Accept the HTTP Request" data-title="Nhận yêu cầu" data-role="Node.js HTTP server" data-key="06" aria-describedby="note-06" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">06</span><h2>Nhận yêu cầu</h2></div>
               <span class="role-tag">Node.js HTTP server</span>
@@ -1704,7 +1988,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Yêu cầu từ trình duyệt.</span></li><li><span class="io-k proc">Xử lý</span><span>Tiếp nhận kết nối và chuyển yêu cầu cho ứng dụng NestJS dùng Express.</span></li><li><span class="io-k out">Trả</span><span>Yêu cầu chuyển sang ô 07.</span></li><li><span class="io-k err">Lỗi</span><span>Kết nối bị ngắt thì dừng đọc.</span></li></ul></div>
-          </article><article class="node" id="n-07" data-theme="teal" data-spec="kt-07" tabindex="0" role="button" aria-haspopup="dialog" aria-label="07 · BE · Middleware · Đọc nội dung · Mở đặc tả" title="Parse the Request" data-title="Đọc nội dung" data-role="Middleware" data-key="07" aria-describedby="note-07" data-layer="BE">
+          </article>
+<article class="node" id="n-07" data-theme="teal" data-spec="kt-07" tabindex="0" role="button" aria-haspopup="dialog" aria-label="07 · BE · Middleware · Đọc nội dung · Mở đặc tả" title="Parse the Request" data-title="Đọc nội dung" data-role="Middleware" data-key="07" aria-describedby="note-07" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">07</span><h2>Đọc nội dung</h2></div>
               <span class="role-tag">Middleware</span>
@@ -1712,7 +1997,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Phương thức, tiêu đề và phần thân.</span></li><li><span class="io-k proc">Xử lý</span><span>Kiểm tra nguồn gửi, gắn mã tra cứu và đọc nội dung nếu có.</span></li><li><span class="io-k out">Trả</span><span>Thông tin để kiểm tra quyền.</span></li><li><span class="io-k err">Lỗi</span><span>400 nếu JSON sai, 413 nếu quá lớn.</span></li></ul></div>
-          </article><article class="node" id="n-08" data-theme="teal" data-spec="kt-08" tabindex="0" role="button" aria-haspopup="dialog" aria-label="08 · BE · Guard · Kiểm tra quyền thao tác · Mở đặc tả" title="Check Access Rules" data-title="Kiểm tra quyền thao tác" data-role="Guard" data-key="08" aria-describedby="note-08" data-layer="BE">
+          </article>
+<article class="node" id="n-08" data-theme="teal" data-spec="kt-08" tabindex="0" role="button" aria-haspopup="dialog" aria-label="08 · BE · Guard · Kiểm tra quyền thao tác · Mở đặc tả" title="Check Access Rules" data-title="Kiểm tra quyền thao tác" data-role="Guard" data-key="08" aria-describedby="note-08" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">08</span><h2>Kiểm tra quyền thao tác</h2></div>
               <span class="role-tag">Guard</span>
@@ -1720,7 +2006,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Học kỳ và loại thao tác.</span></li><li><span class="io-k proc">Xử lý</span><span>Khi kỳ đang chạy, chặn sửa danh mục. Vẫn cho đọc tiến độ và đối chiếu lệnh cũ.</span></li><li><span class="io-k out">Trả</span><span>Thao tác được phép tiếp tục.</span></li><li><span class="io-k err">Lỗi</span><span>409 nếu học kỳ đang bị khóa khi sửa.</span></li></ul></div>
-          </article><article class="node" id="n-09" data-theme="teal" data-spec="kt-09" tabindex="0" role="button" aria-haspopup="dialog" aria-label="09 · BE · Interceptor · vào · Giới hạn thời gian chờ · Mở đặc tả" title="Set the Request Timeout" data-title="Giới hạn thời gian chờ" data-role="Interceptor · vào" data-key="09" aria-describedby="note-09" data-layer="BE">
+          </article>
+<article class="node" id="n-09" data-theme="teal" data-spec="kt-09" tabindex="0" role="button" aria-haspopup="dialog" aria-label="09 · BE · Interceptor · vào · Giới hạn thời gian chờ · Mở đặc tả" title="Set the Request Timeout" data-title="Giới hạn thời gian chờ" data-role="Interceptor · vào" data-key="09" aria-describedby="note-09" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">09</span><h2>Giới hạn thời gian chờ</h2></div>
               <span class="role-tag">Interceptor · vào</span>
@@ -1728,9 +2015,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Thao tác đã được phép.</span></li><li><span class="io-k proc">Xử lý</span><span>Kiểm tra mã chống trùng khi tạo đợt. Đặt hạn 15 giây cho phần xử lý đồng bộ.</span></li><li><span class="io-k out">Trả</span><span>Thời gian còn lại cho các bước sau.</span></li><li><span class="io-k err">Lỗi</span><span>400 nếu thiếu khóa, 504 nếu chờ dịch vụ quá hạn.</span></li></ul></div>
-          </article></div>
-        <div class="flow-gap-sm"></div>
-        <div class="flow-row-4"><article class="node" id="n-10" data-theme="teal" data-spec="kt-10" tabindex="0" role="button" aria-haspopup="dialog" aria-label="10 · BE · Pipe · Kiểm tra từng trường · Mở đặc tả" title="Validate the DTO" data-title="Kiểm tra từng trường" data-role="Pipe" data-key="10" aria-describedby="note-10" data-layer="BE">
+          </article>
+<article class="node" id="n-10" data-theme="teal" data-spec="kt-10" tabindex="0" role="button" aria-haspopup="dialog" aria-label="10 · BE · Pipe · Kiểm tra từng trường · Mở đặc tả" title="Validate the DTO" data-title="Kiểm tra từng trường" data-role="Pipe" data-key="10" aria-describedby="note-10" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">10</span><h2>Kiểm tra từng trường</h2></div>
               <span class="role-tag">Pipe</span>
@@ -1738,7 +2024,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Tham số URL và dữ liệu gửi lên.</span></li><li><span class="io-k proc">Xử lý</span><span>Đối chiếu từng trường với mẫu dữ liệu. Kiểm tra số ca, thuật toán và thời gian.</span></li><li><span class="io-k out">Trả</span><span>Dữ liệu đúng kiểu cho ô 11.</span></li><li><span class="io-k err">Lỗi</span><span>400 kèm tên trường sai.</span></li></ul></div>
-          </article><article class="node" id="n-11" data-theme="teal" data-spec="kt-11" tabindex="0" role="button" aria-haspopup="dialog" aria-label="11 · BE · Controller · Chọn chức năng · Mở đặc tả" title="Select the Service" data-title="Chọn chức năng" data-role="Controller" data-key="11" aria-describedby="note-11" data-layer="BE">
+          </article>
+<article class="node" id="n-11" data-theme="teal" data-spec="kt-11" tabindex="0" role="button" aria-haspopup="dialog" aria-label="11 · BE · Controller · Chọn chức năng · Mở đặc tả" title="Select the Service" data-title="Chọn chức năng" data-role="Controller" data-key="11" aria-describedby="note-11" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">11</span><h2>Chọn chức năng</h2></div>
               <span class="role-tag">Controller</span>
@@ -1746,7 +2033,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Dữ liệu đã kiểm tra và tuyến API.</span></li><li><span class="io-k proc">Xử lý</span><span>POST gọi dịch vụ tạo đợt. GET gọi dịch vụ đọc tiến độ, đọc lịch hoặc xuất tệp.</span></li><li><span class="io-k out">Trả</span><span>Yêu cầu cần xử lý ở ô 12.</span></li><li><span class="io-k err">Lỗi</span><span>Nếu dịch vụ báo lỗi, để bộ lọc ngoại lệ xử lý.</span></li></ul></div>
-          </article><article class="node" id="n-12" data-theme="teal" data-spec="kt-12" tabindex="0" role="button" aria-haspopup="dialog" aria-label="12 · BE · Service · Kiểm tra điều kiện xếp lịch · Mở đặc tả" title="Apply Scheduling Rules" data-title="Kiểm tra điều kiện xếp lịch" data-role="Service" data-key="12" aria-describedby="note-12" data-layer="BE">
+          </article>
+<article class="node" id="n-12" data-theme="teal" data-spec="kt-12" tabindex="0" role="button" aria-haspopup="dialog" aria-label="12 · BE · Service · Kiểm tra điều kiện xếp lịch · Mở đặc tả" title="Apply Scheduling Rules" data-title="Kiểm tra điều kiện xếp lịch" data-role="Service" data-key="12" aria-describedby="note-12" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">12</span><h2>Kiểm tra điều kiện xếp lịch</h2></div>
               <span class="role-tag">Service</span>
@@ -1754,7 +2042,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Dữ liệu học kỳ hoặc mã cần đọc.</span></li><li><span class="io-k proc">Xử lý</span><span>Khi tạo, kiểm tra phiên bản và xem hai môn của SV02 có thể khác ca không. Khi đọc, xác định dữ liệu cần lấy.</span></li><li><span class="io-k out">Trả</span><span>Kế hoạch 4 lượt hoặc yêu cầu đọc dữ liệu.</span></li><li><span class="io-k err">Lỗi</span><span>422 nếu cả hai môn buộc thi C1. Dừng trước khi ghi.</span></li></ul></div>
-          </article><article class="node" id="n-13" data-theme="teal" data-spec="kt-13" tabindex="0" role="button" aria-haspopup="dialog" aria-label="13 · BE · Repository · Chuẩn bị lệnh đọc hoặc ghi · Mở đặc tả" title="Prepare the Database Query" data-title="Chuẩn bị lệnh đọc hoặc ghi" data-role="Repository" data-key="13" aria-describedby="note-13" data-layer="BE">
+          </article>
+<article class="node" id="n-13" data-theme="teal" data-spec="kt-13" tabindex="0" role="button" aria-haspopup="dialog" aria-label="13 · BE · Repository · Chuẩn bị lệnh đọc hoặc ghi · Mở đặc tả" title="Prepare the Database Query" data-title="Chuẩn bị lệnh đọc hoặc ghi" data-role="Repository" data-key="13" aria-describedby="note-13" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">13</span><h2>Chuẩn bị lệnh đọc hoặc ghi</h2></div>
               <span class="role-tag">Repository</span>
@@ -1763,7 +2052,7 @@
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Kế hoạch ghi hoặc điều kiện đọc.</span></li><li><span class="io-k proc">Xử lý</span><span>POST chuẩn bị giao dịch lưu đợt và 4 lượt. GET tìm theo mã đợt hoặc mã lượt.</span></li><li><span class="io-k out">Trả</span><span>Lệnh đọc hoặc ghi kèm mã cần dùng.</span></li><li><span class="io-k err">Lỗi</span><span>409 nếu phiên bản danh mục đã thay đổi.</span></li></ul></div>
           </article></div>
-        <div class="lane db-tone" id="db-access"><b>Cơ sở dữ liệu (DB) · MongoDB</b><div>Máy chủ thực hiện việc đọc và ghi</div></div>
+        <div class="stage-tag"><div class="lane db-tone" id="db-access"><b>DB</b><span>Cơ sở dữ liệu</span></div><div class="lane-info">Máy chủ thực hiện việc đọc và ghi</div></div>
         <article class="node db-center" id="n-14" data-theme="amber" data-spec="kt-14" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14 · Cơ sở dữ liệu (DB) · MongoDB · Đọc hoặc lưu dữ liệu · Mở đặc tả" title="Read or Write Data" data-title="Đọc hoặc lưu dữ liệu" data-role="MongoDB" data-key="14" aria-describedby="note-14" data-layer="DB">
           <div class="node-head">
             <div class="node-title"><span class="num">14</span><h2>Đọc hoặc lưu dữ liệu</h2></div>
@@ -1773,8 +2062,8 @@
           <div class="node-body">
             <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Lệnh đọc hoặc ghi cho học kỳ HK01.</span></li><li><span class="io-k proc">Xử lý</span><span>POST lưu bản dữ liệu, đợt và cả 4 lượt trong một giao dịch. GET chỉ đọc bản ghi đã lưu.</span></li><li><span class="io-k out">Trả</span><span>Xác nhận đã lưu hoặc trả dữ liệu cho ô 15. Khi đã lưu đủ, tiến trình nền có thể nhận lượt.</span></li><li><span class="io-k err">Lỗi</span><span>Hủy giao dịch nếu ghi lỗi. Nếu mất xác nhận, đối chiếu bằng mã chống trùng.</span></li></ul></div>
         </article>
-        <div class="lane be-tone" id="be-out"><b>Máy chủ (BE) · Trả kết quả</b><div>Chuẩn bị dữ liệu để trả cho trình duyệt</div></div>
-        <div class="flow-row-2"><article class="node" id="n-15" data-theme="teal" data-spec="kt-15" tabindex="0" role="button" aria-haspopup="dialog" aria-label="15 · BE · Repository · Chuyển đổi bản ghi · Mở đặc tả" title="Map Database Records" data-title="Chuyển đổi bản ghi" data-role="Repository" data-key="15" aria-describedby="note-15" data-layer="BE">
+        <div class="stage-tag"><div class="lane be-tone" id="be-out"><b>BE</b><span>Máy chủ trả kết quả</span></div><div class="lane-info">Chuẩn bị dữ liệu để trả cho trình duyệt</div></div>
+        <div class="flow-row-5 stage-row"><article class="node" id="n-15" data-theme="teal" data-spec="kt-15" tabindex="0" role="button" aria-haspopup="dialog" aria-label="15 · BE · Repository · Chuyển đổi bản ghi · Mở đặc tả" title="Map Database Records" data-title="Chuyển đổi bản ghi" data-role="Repository" data-key="15" aria-describedby="note-15" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">15</span><h2>Chuyển đổi bản ghi</h2></div>
               <span class="role-tag">Repository</span>
@@ -1782,7 +2071,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Xác nhận ghi hoặc dữ liệu từ MongoDB.</span></li><li><span class="io-k proc">Xử lý</span><span>Lấy mã đợt, số lượt và trạng thái. Khi đọc lịch, chuyển bản ghi thành danh sách môn, ca và phòng.</span></li><li><span class="io-k out">Trả</span><span>Dữ liệu để tổng hợp ở ô 16.</span></li><li><span class="io-k err">Lỗi</span><span>Báo không tìm thấy nếu mã không tồn tại.</span></li></ul></div>
-          </article><article class="node" id="n-16" data-theme="teal" data-spec="kt-16" tabindex="0" role="button" aria-haspopup="dialog" aria-label="16 · BE · Service · Tổng hợp kết quả · Mở đặc tả" title="Build the Service Result" data-title="Tổng hợp kết quả" data-role="Service" data-key="16" aria-describedby="note-16" data-layer="BE">
+          </article>
+<article class="node" id="n-16" data-theme="teal" data-spec="kt-16" tabindex="0" role="button" aria-haspopup="dialog" aria-label="16 · BE · Service · Tổng hợp kết quả · Mở đặc tả" title="Build the Service Result" data-title="Tổng hợp kết quả" data-role="Service" data-key="16" aria-describedby="note-16" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">16</span><h2>Tổng hợp kết quả</h2></div>
               <span class="role-tag">Service</span>
@@ -1790,9 +2080,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Dữ liệu đã đọc hoặc xác nhận đã lưu.</span></li><li><span class="io-k proc">Xử lý</span><span>Tạo đợt thì trả mã và số lượt. Đọc tiến độ thì đếm lượt xong. Khi xuất, kiểm tra lịch rồi nhóm theo phòng hoặc môn.</span></li><li><span class="io-k out">Trả</span><span>Thông tin đợt, tiến độ, lịch hoặc CSV.</span></li><li><span class="io-k err">Lỗi</span><span>409 khi lượt chưa đủ điều kiện xuất.</span></li></ul></div>
-          </article></div>
-        <div class="flow-gap-sm"></div>
-        <div class="flow-row-3"><article class="node" id="n-17" data-theme="teal" data-spec="kt-17" tabindex="0" role="button" aria-haspopup="dialog" aria-label="17 · BE · Controller · Chọn mã phản hồi · Mở đặc tả" title="Set the HTTP Status" data-title="Chọn mã phản hồi" data-role="Controller" data-key="17" aria-describedby="note-17" data-layer="BE">
+          </article>
+<article class="node" id="n-17" data-theme="teal" data-spec="kt-17" tabindex="0" role="button" aria-haspopup="dialog" aria-label="17 · BE · Controller · Chọn mã phản hồi · Mở đặc tả" title="Set the HTTP Status" data-title="Chọn mã phản hồi" data-role="Controller" data-key="17" aria-describedby="note-17" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">17</span><h2>Chọn mã phản hồi</h2></div>
               <span class="role-tag">Controller</span>
@@ -1800,7 +2089,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Kết quả đã tổng hợp.</span></li><li><span class="io-k proc">Xử lý</span><span>Chọn mã phản hồi. Với đợt mới, gửi kèm đường dẫn theo dõi tiến độ.</span></li><li><span class="io-k out">Trả</span><span>202 kèm mã đợt, 200 kèm dữ liệu hoặc tệp.</span></li><li><span class="io-k err">Lỗi</span><span>Chặn kết quả thiếu trường bắt buộc.</span></li></ul></div>
-          </article><article class="node" id="n-18" data-theme="teal" data-spec="kt-18" tabindex="0" role="button" aria-haspopup="dialog" aria-label="18 · BE · Interceptor · ra · Định dạng phản hồi · Mở đặc tả" title="Format the Response" data-title="Định dạng phản hồi" data-role="Interceptor · ra" data-key="18" aria-describedby="note-18" data-layer="BE">
+          </article>
+<article class="node" id="n-18" data-theme="teal" data-spec="kt-18" tabindex="0" role="button" aria-haspopup="dialog" aria-label="18 · BE · Interceptor · ra · Định dạng phản hồi · Mở đặc tả" title="Format the Response" data-title="Định dạng phản hồi" data-role="Interceptor · ra" data-key="18" aria-describedby="note-18" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">18</span><h2>Định dạng phản hồi</h2></div>
               <span class="role-tag">Interceptor · ra</span>
@@ -1808,7 +2098,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Kết quả xử lý thành công.</span></li><li><span class="io-k proc">Xử lý</span><span>Tách dữ liệu và thông tin tra cứu trong JSON. Giữ nguyên tệp CSV và phản hồi rỗng.</span></li><li><span class="io-k out">Trả</span><span>Nội dung để NestJS gửi về FE.</span></li><li><span class="io-k err">Lỗi</span><span>Bộ lọc ngoại lệ trả mã lỗi và mã tra cứu.</span></li></ul></div>
-          </article><article class="node" id="n-19" data-theme="teal" data-spec="kt-19" tabindex="0" role="button" aria-haspopup="dialog" aria-label="19 · BE · NestJS / Express · Gửi kết quả về · Mở đặc tả" title="Send the HTTP Response" data-title="Gửi kết quả về" data-role="NestJS / Express" data-key="19" aria-describedby="note-19" data-layer="BE">
+          </article>
+<article class="node" id="n-19" data-theme="teal" data-spec="kt-19" tabindex="0" role="button" aria-haspopup="dialog" aria-label="19 · BE · NestJS / Express · Gửi kết quả về · Mở đặc tả" title="Send the HTTP Response" data-title="Gửi kết quả về" data-role="NestJS / Express" data-key="19" aria-describedby="note-19" data-layer="BE">
             <div class="node-head">
               <div class="node-title"><span class="num">19</span><h2>Gửi kết quả về</h2></div>
               <span class="role-tag">NestJS / Express</span>
@@ -1817,9 +2108,8 @@
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Trạng thái HTTP, tiêu đề và nội dung.</span></li><li><span class="io-k proc">Xử lý</span><span>Ghi rõ loại dữ liệu rồi gửi JSON hoặc từng phần của tệp CSV.</span></li><li><span class="io-k out">Trả</span><span>Phản hồi gửi về trình duyệt.</span></li><li><span class="io-k err">Lỗi</span><span>Đóng luồng nếu kết nối bị ngắt.</span></li></ul></div>
           </article></div>
-        <div class="crossing" id="http-response"><b>Trả kết quả · BE → FE</b><div><a href="#create-example">202 · Mã đợt</a> · <a href="#wire-progress">200 · JSON</a> · <a href="#wire-csv">200 · CSV</a> · <a href="#wire-rejected">422 · Xung đột ca</a></div></div>
-        <div class="lane fe-tone" id="fe-return"><b>Giao diện (FE) · Nhận kết quả</b><div>Đọc kết quả và cập nhật màn hình</div></div>
-        <div class="flow-row-3"><article class="node" id="n-20" data-theme="blue" data-spec="kt-20" tabindex="0" role="button" aria-haspopup="dialog" aria-label="20 · FE · HTTP client · Đọc phản hồi · Mở đặc tả" title="Read the Status and Body" data-title="Đọc phản hồi" data-role="HTTP client" data-key="20" aria-describedby="note-20" data-layer="FE">
+        <div class="stage-tag"><div class="lane fe-tone" id="fe-return"><b>FE</b><span>Giao diện nhận kết quả</span><a class="crossing" href="#vi-du-api" id="http-response">Phản hồi HTTP <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5M6 5h13v13"/></svg></a></div><div class="lane-info">Đọc kết quả và cập nhật màn hình</div><div class="cross-links"><div><a href="#create-example">202 · Mã đợt</a> · <a href="#wire-progress">200 · JSON</a> · <a href="#wire-csv">200 · CSV</a> · <a href="#wire-rejected">422 · Xung đột ca</a></div></div></div>
+        <div class="flow-row-3 stage-row"><article class="node" id="n-20" data-theme="blue" data-spec="kt-20" tabindex="0" role="button" aria-haspopup="dialog" aria-label="20 · FE · HTTP client · Đọc phản hồi · Mở đặc tả" title="Read the Status and Body" data-title="Đọc phản hồi" data-role="HTTP client" data-key="20" aria-describedby="note-20" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">20</span><h2>Đọc phản hồi</h2></div>
               <span class="role-tag">HTTP client</span>
@@ -1827,7 +2117,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Phản hồi của máy chủ.</span></li><li><span class="io-k proc">Xử lý</span><span>Kiểm tra mã phản hồi và loại dữ liệu. Đọc cả thông báo lỗi. Chỉ tải khi đúng loại tệp.</span></li><li><span class="io-k out">Trả</span><span>Mã HTTP, tiêu đề và nội dung cho API.</span></li><li><span class="io-k err">Lỗi</span><span>Báo sai định dạng hoặc tệp bị gián đoạn.</span></li></ul></div>
-          </article><article class="node" id="n-21" data-theme="blue" data-spec="kt-21" tabindex="0" role="button" aria-haspopup="dialog" aria-label="21 · FE · API · Kiểm tra kết quả · Mở đặc tả" title="Validate the API Response" data-title="Kiểm tra kết quả" data-role="API" data-key="21" aria-describedby="note-21" data-layer="FE">
+          </article>
+<article class="node" id="n-21" data-theme="blue" data-spec="kt-21" tabindex="0" role="button" aria-haspopup="dialog" aria-label="21 · FE · API · Kiểm tra kết quả · Mở đặc tả" title="Validate the API Response" data-title="Kiểm tra kết quả" data-role="API" data-key="21" aria-describedby="note-21" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">21</span><h2>Kiểm tra kết quả</h2></div>
               <span class="role-tag">API</span>
@@ -1835,7 +2126,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Mã phản hồi và nội dung vừa đọc.</span></li><li><span class="io-k proc">Xử lý</span><span>Kiểm tra cấu trúc trả về. Với mã 202, so mã đợt trong đường dẫn với mã trong dữ liệu.</span></li><li><span class="io-k out">Trả</span><span>Dữ liệu đúng kiểu hoặc lỗi đã phân loại.</span></li><li><span class="io-k err">Lỗi</span><span>Chuyển lỗi 422 kèm hai môn cần sửa về giao diện.</span></li></ul></div>
-          </article><article class="node" id="n-22" data-theme="blue" data-spec="kt-22" tabindex="0" role="button" aria-haspopup="dialog" aria-label="22 · FE · Service · Tính tiến độ và lập bảng · Mở đặc tả" title="Calculate Progress and Build the Grid" data-title="Tính tiến độ và lập bảng" data-role="Service" data-key="22" aria-describedby="note-22" data-layer="FE">
+          </article>
+<article class="node" id="n-22" data-theme="blue" data-spec="kt-22" tabindex="0" role="button" aria-haspopup="dialog" aria-label="22 · FE · Service · Tính tiến độ và lập bảng · Mở đặc tả" title="Calculate Progress and Build the Grid" data-title="Tính tiến độ và lập bảng" data-role="Service" data-key="22" aria-describedby="note-22" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">22</span><h2>Tính tiến độ và lập bảng</h2></div>
               <span class="role-tag">Service</span>
@@ -1843,9 +2135,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Trạng thái đợt hoặc danh sách ca và phòng.</span></li><li><span class="io-k proc">Xử lý</span><span>Tính 2/4 = 50% khi xong 2 lượt. Khi đọc lịch, nhóm từng môn theo ngày, ca và phòng.</span></li><li><span class="io-k out">Trả</span><span>Dữ liệu hiển thị và thời điểm cần đọc tiếp.</span></li><li><span class="io-k err">Lỗi</span><span>Không chia cho 0. Dừng hẹn giờ khi lỗi nghiệp vụ.</span></li></ul></div>
-          </article></div>
-        <div class="flow-gap-sm"></div>
-        <div class="flow-row-3"><article class="node" id="n-23" data-theme="blue" data-spec="kt-23A" tabindex="0" role="button" aria-haspopup="dialog" aria-label="23A · FE · Hook · Cập nhật trạng thái · Mở đặc tả" title="Update State" data-title="Cập nhật trạng thái" data-role="Hook" data-key="23A" aria-describedby="note-23A" data-layer="FE">
+          </article>
+<article class="node" id="n-23" data-theme="blue" data-spec="kt-23A" tabindex="0" role="button" aria-haspopup="dialog" aria-label="23A · FE · Hook · Cập nhật trạng thái · Mở đặc tả" title="Update State" data-title="Cập nhật trạng thái" data-role="Hook" data-key="23A" aria-describedby="note-23A" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">23A</span><h2>Cập nhật trạng thái</h2></div>
               <span class="role-tag">Hook</span>
@@ -1853,7 +2144,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Kết quả vừa nhận và mã đợt đang xem.</span></li><li><span class="io-k proc">Xử lý</span><span>Chỉ nhận dữ liệu đúng phiên. Khi còn lượt chạy, hẹn GET tiếp theo qua API ở ô 04.</span></li><li><span class="io-k out">Trả</span><span>Trạng thái mới cho bộ nhớ đệm.</span></li><li><span class="io-k err">Lỗi</span><span>Bỏ phản hồi của đợt cũ.</span></li></ul></div>
-          </article><article class="node" id="n-23b" data-theme="blue" data-spec="kt-23B" tabindex="0" role="button" aria-haspopup="dialog" aria-label="23B · FE · Hook · Query cache · Lưu kết quả theo đợt · Mở đặc tả" title="Sync the Query Cache" data-title="Lưu kết quả theo đợt" data-role="Hook · Query cache" data-key="23B" aria-describedby="note-23B" data-layer="FE">
+          </article>
+<article class="node" id="n-23b" data-theme="blue" data-spec="kt-23B" tabindex="0" role="button" aria-haspopup="dialog" aria-label="23B · FE · Hook · Query cache · Lưu kết quả theo đợt · Mở đặc tả" title="Sync the Query Cache" data-title="Lưu kết quả theo đợt" data-role="Hook · Query cache" data-key="23B" aria-describedby="note-23B" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">23B</span><h2>Lưu kết quả theo đợt</h2></div>
               <span class="role-tag">Hook · Query cache</span>
@@ -1861,7 +2153,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Dữ liệu đúng phiên.</span></li><li><span class="io-k proc">Xử lý</span><span>Lưu dữ liệu theo học kỳ và mã đợt. Báo cho màn hình khi có thay đổi.</span></li><li><span class="io-k out">Trả</span><span>Tiến độ hoặc lịch mới cho màn hình.</span></li><li><span class="io-k err">Lỗi</span><span>Bỏ dữ liệu cũ khi chuyển học kỳ.</span></li></ul></div>
-          </article><article class="node" id="n-24" data-theme="green" data-spec="kt-24" tabindex="0" role="button" aria-haspopup="dialog" aria-label="24 · FE · Component · Hiển thị kết quả · Mở đặc tả" title="Re-render the Component" data-title="Hiển thị kết quả" data-role="Component" data-key="24" aria-describedby="note-24" data-layer="FE">
+          </article>
+<article class="node" id="n-24" data-theme="green" data-spec="kt-24" tabindex="0" role="button" aria-haspopup="dialog" aria-label="24 · FE · Component · Hiển thị kết quả · Mở đặc tả" title="Re-render the Component" data-title="Hiển thị kết quả" data-role="Component" data-key="24" aria-describedby="note-24" data-layer="FE">
             <div class="node-head">
               <div class="node-title"><span class="num">24</span><h2>Hiển thị kết quả</h2></div>
               <span class="role-tag">Component</span>
@@ -1870,10 +2163,10 @@
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Trạng thái mới của đợt.</span></li><li><span class="io-k proc">Xử lý</span><span>Hiện mã đợt, số lượt xong hoặc lịch từng môn. Khi nhận đủ CSV, tạo liên kết tải.</span></li><li><span class="io-k out">Trả</span><span>Cán bộ xem tiến độ, lịch hoặc nhận tệp.</span></li><li><span class="io-k err">Lỗi</span><span>Chỉ rõ trường cần sửa. Khóa xuất nếu chưa có lịch đạt.</span></li></ul></div>
           </article></div>
-        <div class="flow-gap-md"></div>
-        <div class="node terminal" id="n-client-out" data-theme="green"><div class="terminal-title">Kết quả · Cán bộ xem tiến độ hoặc nhận lịch</div><div class="terminal-sub">Sau POST, xem mã đợt. Sau các GET, xem tiến độ, chọn lịch và tải CSV. SV02 thi Toán ở C1–A101, Web ở C2–B201.</div></div>
-        <div class="worker-note" id="worker-branch"><div class="tech-heading"><h2>Nhánh xếp lịch nền</h2><a href="#n-14">Từ ô 14 ↑</a></div><p>Tiến trình nền nhận các lượt đã lưu sau khi tạo đợt. API trả <a href="#create-example">202</a> mà không chờ bộ giải. Mỗi lần FE hỏi tiến độ là một <a href="#wire-progress">GET riêng</a>.</p></div>
-        <div class="flow-row-3"><article class="node" id="n-14a" data-theme="teal" data-spec="kt-14A" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14A · Nhận một lượt chờ · Mở đặc tả" title="Claim a Pending Run" data-title="Nhận một lượt chờ" data-role="NestJS · Worker" data-key="14A" aria-describedby="note-14A">
+        <div class="flow-gap-lg"></div>
+        <div class="node terminal" id="n-client-out" data-theme="green"><div class="terminal-title"><svg class="ui-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>Cán bộ xem tiến độ, chọn lịch và tải tệp</div><div class="terminal-sub">Sau POST, xem mã đợt. Sau các GET, xem tiến độ, chọn lịch và tải CSV. SV02 thi Toán ở C1–A101, Web ở C2–B201.</div></div>
+        <div class="worker-note" id="worker-branch"><div class="tech-heading"><h2>Xếp lịch nền</h2><a href="#n-14">↑ Trở lại ô 14</a></div><p>Sau khi lưu đợt ở ô 14, máy chủ trả <a href="#create-example">202</a> ngay và xếp lịch ở chế độ nền. Mỗi lần kiểm tra tiến độ là một <a href="#wire-progress">GET riêng</a>.</p></div>
+        <div class="flow-row-3 stage-row"><article class="node" id="n-14a" data-theme="teal" data-spec="kt-14A" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14A · Nhận một lượt chờ · Mở đặc tả" title="Claim a Pending Run" data-title="Nhận một lượt chờ" data-role="NestJS · Worker" data-key="14A" aria-describedby="note-14A">
             <div class="node-head">
               <div class="node-title"><span class="num">14A</span><h2>Nhận một lượt chờ</h2></div>
               <span class="role-tag">NestJS · Worker</span>
@@ -1881,7 +2174,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Một lượt đang chờ.</span></li><li><span class="io-k proc">Xử lý</span><span>Đánh dấu đang chạy và giữ quyền ghi kết quả.</span></li><li><span class="io-k out">Trả</span><span>Lượt DSATUR với giá trị khởi tạo 17.</span></li><li><span class="io-k err">Lỗi</span><span>Nếu đợt bị hủy, dừng nhận lượt.</span></li></ul></div>
-          </article><article class="node" id="n-14b" data-theme="teal" data-spec="kt-14B" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14B · Gọi bộ giải · Mở đặc tả" title="Call the Solver API" data-title="Gọi bộ giải" data-role="HTTP nội bộ" data-key="14B" aria-describedby="note-14B">
+          </article>
+<article class="node" id="n-14b" data-theme="teal" data-spec="kt-14B" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14B · Gọi bộ giải · Mở đặc tả" title="Call the Solver API" data-title="Gọi bộ giải" data-role="HTTP nội bộ" data-key="14B" aria-describedby="note-14B">
             <div class="node-head">
               <div class="node-title"><span class="num">14B</span><h2>Gọi bộ giải</h2></div>
               <span class="role-tag">HTTP nội bộ</span>
@@ -1889,7 +2183,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Lượt và bản dữ liệu chung.</span></li><li><span class="io-k proc">Xử lý</span><span>Gửi lệnh giải cho Python, kèm thời hạn.</span></li><li><span class="io-k out">Trả</span><span>Một yêu cầu giải lịch.</span></li><li><span class="io-k err">Lỗi</span><span>Ghi lỗi cho lượt nếu dịch vụ ngừng chạy.</span></li></ul></div>
-          </article><article class="node" id="n-14c" data-theme="teal" data-spec="kt-14C" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14C · Kiểm tra lệnh xếp lịch · Mở đặc tả" title="Validate the Solver Request" data-title="Kiểm tra lệnh xếp lịch" data-role="FastAPI · Pydantic" data-key="14C" aria-describedby="note-14C">
+          </article>
+<article class="node" id="n-14c" data-theme="teal" data-spec="kt-14C" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14C · Kiểm tra lệnh xếp lịch · Mở đặc tả" title="Validate the Solver Request" data-title="Kiểm tra lệnh xếp lịch" data-role="FastAPI · Pydantic" data-key="14C" aria-describedby="note-14C">
             <div class="node-head">
               <div class="node-title"><span class="num">14C</span><h2>Kiểm tra lệnh xếp lịch</h2></div>
               <span class="role-tag">FastAPI · Pydantic</span>
@@ -1899,7 +2194,7 @@
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Dữ liệu từ ô 14B.</span></li><li><span class="io-k proc">Xử lý</span><span>Kiểm tra mã môn, ca, phòng và cấu hình.</span></li><li><span class="io-k out">Trả</span><span>Lệnh giải hợp lệ.</span></li><li><span class="io-k err">Lỗi</span><span>Trả 422 nội bộ nếu sai cấu trúc.</span></li></ul></div>
           </article></div>
         <div class="flow-gap-sm"></div>
-        <div class="flow-row-2"><article class="node" id="n-w1" data-theme="teal" data-spec="kt-14D" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14D · Chia ca thi · Mở đặc tả" title="Assign Exam Slots" data-title="Chia ca thi" data-role="Python · Bộ giải" data-key="14D" aria-describedby="note-14D">
+        <div class="flow-row-2 stage-row"><article class="node" id="n-w1" data-theme="teal" data-spec="kt-14D" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14D · Chia ca thi · Mở đặc tả" title="Assign Exam Slots" data-title="Chia ca thi" data-role="Python · Bộ giải" data-key="14D" aria-describedby="note-14D">
             <div class="node-head">
               <div class="node-title"><span class="num">14D</span><h2>Chia ca thi</h2></div>
               <span class="role-tag">Python · Bộ giải</span>
@@ -1907,7 +2202,8 @@
             </div>
             <div class="node-body">
               <ul class="mini-io"><li><span class="io-k in">Nhận</span><span>Các môn và danh sách sinh viên chung.</span></li><li><span class="io-k proc">Xử lý</span><span>Đặt Toán vào C1. Vì SV02 cũng thi Web, loại C1 khi xếp Web.</span></li><li><span class="io-k out">Trả</span><span>Toán thi C1, Web thi C2.</span></li><li><span class="io-k err">Lỗi</span><span>Hết giờ mà chưa đủ môn thì ghi lượt quá hạn.</span></li></ul></div>
-          </article><article class="node" id="n-w2" data-theme="teal" data-spec="kt-14E" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14E · Chọn phòng thi · Mở đặc tả" title="Assign and Validate Rooms" data-title="Chọn phòng thi" data-role="Python · exam-core" data-key="14E" aria-describedby="note-14E">
+          </article>
+<article class="node" id="n-w2" data-theme="teal" data-spec="kt-14E" tabindex="0" role="button" aria-haspopup="dialog" aria-label="14E · Chọn phòng thi · Mở đặc tả" title="Assign and Validate Rooms" data-title="Chọn phòng thi" data-role="Python · exam-core" data-key="14E" aria-describedby="note-14E">
             <div class="node-head">
               <div class="node-title"><span class="num">14E</span><h2>Chọn phòng thi</h2></div>
               <span class="role-tag">Python · exam-core</span>
@@ -1982,20 +2278,36 @@
           </article>
         </div>
         <div class="flow-gap-lg"></div>
-        <div class="node terminal" id="n-worker-out" data-theme="amber"><div class="terminal-title">Lưu kết quả từng lượt</div><div class="terminal-sub">Tiến trình nền lưu trạng thái và lịch đạt yêu cầu. <a href="#n-04">FE đọc lại qua API</a> bằng <a href="#wire-progress">GET tiến độ</a>.</div></div>
+        <div class="node terminal" id="n-worker-out" data-theme="amber"><div class="terminal-title"><svg class="ui-icon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"></path></svg>Lưu kết quả từng lượt</div><div class="terminal-sub">Tiến trình nền lưu trạng thái và lịch đạt yêu cầu. <a href="#n-04">FE đọc lại qua API</a> bằng <a href="#wire-progress">GET tiến độ</a>.</div></div>
         </section>
       <nav class="diagram-foot" aria-label="Xem thêm sau lưu đồ">
-        <a href="#dau-trang">↑ Về đầu lưu đồ</a>
-        <a href="#repo-architecture">Cây thư mục</a>
-        <a href="#component-catalog">37 đặc tả</a>
+        <a href="#dau-trang">↑ Đầu lưu đồ</a>
+        <a href="#repo-architecture"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6V4h7l2 2h9v13H3zM3 9h18"/></svg>Cây thư mục</a>
+        <a href="#component-catalog"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6zM14 2v6h5M9 12h7M9 16h7"/></svg>Đặc tả thành phần</a>
         <a href="#project-part-07">API và mã lỗi</a>
-        <a href="#wire-examples">Ví dụ JSON và CSV</a>
-        <a href="#error-routing">Tra mã lỗi</a>
-        <a href="#tra-cuu">Tra cứu thiết kế</a>
-        <button id="print" type="button">In tài liệu</button>
+        <button id="print-small" type="button">In tài liệu</button>
       </nav>
+      <details id="vi-du-api" class="api-example">
+        <summary>Ví dụ API theo từng thao tác</summary>
+        <div id="api-tour" role="group" aria-label="Chọn thao tác để xem đường đi của một yêu cầu HTTP"><button type="button" aria-pressed="false" data-call="0">Nhập dữ liệu</button><button type="button" aria-pressed="true" data-call="1">Tạo đợt</button><button type="button" aria-pressed="false" data-call="2">Tiến độ</button><button type="button" aria-pressed="false" data-call="3">Xem lịch</button><button type="button" aria-pressed="false" data-call="4">Xuất CSV</button></div>
+        <div id="journey" aria-label="Luồng yêu cầu và phản hồi qua API" aria-live="polite" aria-atomic="false">
+          <div class="tour-row client-line"><a class="tour-label" href="#n-client-in">Người dùng</a><div><span data-r="4">Cán bộ khảo thí chọn HK01 và bấm “Xếp lịch”.</span></div></div>
+          <div class="tour-row fe-tone"><a class="tour-label" href="#fe-send">Giao diện gửi</a><div class="tour-copy"><div class="tour-chain"><a href="#n-01" title="Đến ô 01">Component</a> <i aria-hidden="true">→</i> <a href="#n-02" title="Đến ô 02">Hook</a> <i aria-hidden="true">→</i> <a href="#n-03" title="Đến ô 03">Service</a> <i aria-hidden="true">→</i> <a href="#n-04" title="Đến ô 04">API</a> <i aria-hidden="true">→</i> <a href="#n-05" title="Đến ô 05">HTTP client (fetch)</a></div><span data-r="5">Mỗi thuật toán thử 2 lần. Có 2 thuật toán nên cần 4 lượt. Giao diện gắn mã chống gửi trùng.</span></div></div>
+          <div class="tour-row tour-api"><a class="tour-label" href="#n-05">Yêu cầu HTTP</a><div class="line-api"><a class="route-sample" href="#create-example"><b><span data-r="2">POST</span></b> <code><span data-r="3">/api/v1/schedule-batches</span></code></a><a class="route-sample sample-label" href="#create-example">Xem mẫu ↗</a></div></div>
+          <div class="tour-row be-tone"><a class="tour-label" href="#be-in">Máy chủ nhận</a><div class="tour-copy"><div class="tour-chain"><a href="#n-06" title="Đến ô 06">Node.js HTTP server</a> <i aria-hidden="true">→</i> <a href="#n-07" title="Đến ô 07">NestJS / Express Middleware</a> <i aria-hidden="true">→</i> <a href="#n-08" title="Đến ô 08">Guard</a> <i aria-hidden="true">→</i> <a href="#n-09" title="Đến ô 09">Interceptor vào</a> <i aria-hidden="true">→</i> <a href="#n-10" title="Đến ô 10">Pipe</a> <i aria-hidden="true">→</i> <a href="#n-11" title="Đến ô 11">Controller</a> <i aria-hidden="true">→</i> <a href="#n-12" title="Đến ô 12">Service</a> <i aria-hidden="true">→</i> <a href="#n-13" title="Đến ô 13">Repository</a></div><span data-r="6">Kiểm tra phiên bản 7 và khả năng tách Toán, Web sang hai ca vì có chung SV02.</span></div></div>
+          <div class="tour-row db-tone"><a class="tour-label" href="#n-14">Cơ sở dữ liệu</a><div class="tour-copy"><a class="db-tip" href="#n-14">MongoDB</a> · <span data-r="7">Ghi dữ liệu đầu vào, một đợt và 4 lượt chờ. Xác nhận khi đã ghi đủ.</span></div></div>
+          <div class="tour-row be-tone"><a class="tour-label" href="#be-out">Máy chủ trả</a><div class="tour-copy"><div class="tour-chain"><a href="#n-15" title="Đến ô 15">Repository</a> <i aria-hidden="true">→</i> <a href="#n-16" title="Đến ô 16">Service</a> <i aria-hidden="true">→</i> <a href="#n-17" title="Đến ô 17">Controller</a> <i aria-hidden="true">→</i> <a href="#n-18" title="Đến ô 18">Interceptor ra</a> <i aria-hidden="true">→</i> <a href="#n-19" title="Đến ô 19">NestJS / Express</a></div><span data-r="8">Trả mã đợt và đường dẫn theo dõi. Sau khi lưu xong, hệ thống xếp lịch ở chế độ nền.</span></div></div>
+          <div class="tour-row tour-api"><a class="tour-label" href="#n-19">Phản hồi HTTP</a><div class="line-api"><a class="route-sample" href="#create-example"><b><span data-r="9">202 Accepted</span></b> <code><span data-r="10">batchId · RUNNING · 4 lượt</span></code></a><a class="route-sample sample-label" href="#create-example">Xem mẫu ↗</a></div></div>
+          <div class="tour-row fe-tone"><a class="tour-label" href="#fe-return">Giao diện nhận</a><div class="tour-copy"><div class="tour-chain"><a href="#n-20" title="Đến ô 20">HTTP client</a> <i aria-hidden="true">→</i> <a href="#n-21" title="Đến ô 21">API</a> <i aria-hidden="true">→</i> <a href="#n-22" title="Đến ô 22">Service</a> <i aria-hidden="true">→</i> <a href="#n-23" title="Đến ô 23">Hook</a> <i aria-hidden="true">→</i> <a href="#n-24" title="Đến ô 24">Component</a></div><span data-r="11">Lưu mã đợt và hẹn lần kiểm tra tiến độ đầu tiên.</span></div></div>
+          <div class="tour-row client-line finish-line"><a class="tour-label" href="#n-client-out">Người dùng</a><div><span data-r="12">Thấy “Đã nhận đợt · 0/4 lượt”. Chọn “Tiến độ” để xem các lượt.</span></div></div>
+        </div>
+        <div class="route-alert"><a id="route-error" href="#wire-rejected"><strong>Nhánh lỗi</strong> <span data-r="13">422 · Nếu cả hai môn bắt buộc thi ca C1, dừng trước khi ghi và đánh dấu hai môn.</span> <span aria-hidden="true">↗</span></a></div>
+        <details id="route-files"><summary>Tệp và dữ liệu liên quan đến yêu cầu này</summary><section class="route-file-list" data-route-files="0" hidden><div><b>FE</b><span><a href="#path-apps-web-src-features-catalog-catalogform-tsx">CatalogForm.tsx</a> · <a href="#path-apps-web-src-features-catalog-checkimport-ts">checkImport.ts</a> · <a href="#path-apps-web-src-features-catalog-importregistrations-ts">importRegistrations.ts</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-courses-http-courses-controller-ts">courses.controller.ts</a> · <a href="#path-apps-api-src-modules-courses-application-import-enrollments-ts">import-enrollments.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-courses-infrastructure-course-schema-ts">course.schema.ts</a> · <a href="#path-apps-api-src-modules-courses-infrastructure-enrollment-schema-ts">enrollment.schema.ts</a><br>Collection · courses, enrollments, semesters</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#wire-import">POST /api/v1/semesters/HK01/enrollments/import → 200 OK</a></span></div></section><section class="route-file-list" data-route-files="1"><div><b>FE</b><span><a href="#path-apps-web-src-features-batches-setuppage-tsx">SetupPage.tsx</a> · <a href="#path-apps-web-src-features-batches-usecreatebatch-ts">useCreateBatch.ts</a> · <a href="#path-apps-web-src-features-batches-preparebatch-ts">prepareBatch.ts</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-batches-http-batches-controller-ts">batches.controller.ts</a> · <a href="#path-apps-api-src-modules-batches-application-create-batch-ts">create-batch.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-batches-infrastructure-mongo-batch-writer-ts">mongo-batch-writer.ts</a> · <a href="#path-apps-api-src-modules-batches-infrastructure-snapshot-schema-ts">snapshot.schema.ts</a><br>Collection · dataset_snapshots, batches, solver_runs</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#create-example">POST /api/v1/schedule-batches → 202 Accepted</a></span></div></section><section class="route-file-list" data-route-files="2" hidden><div><b>FE</b><span><a href="#path-apps-web-src-features-batches-usebatchpolling-ts">useBatchPolling.ts</a> · <a href="#path-apps-web-src-features-batches-polling-ts">polling.ts</a> · <a href="#path-apps-web-src-features-comparison-comparisonpage-tsx">ComparisonPage.tsx</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-batches-http-batches-controller-ts">batches.controller.ts</a> · <a href="#path-apps-api-src-modules-batches-application-query-batch-ts">query-batch.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-batches-infrastructure-mongo-batch-reader-ts">mongo-batch-reader.ts</a><br>Collection · batches, solver_runs</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#wire-progress">GET /api/v1/schedule-batches/:batchId → 200 OK</a></span></div></section><section class="route-file-list" data-route-files="3" hidden><div><b>FE</b><span><a href="#path-apps-web-src-features-timetable-timetablepage-tsx">TimetablePage.tsx</a> · <a href="#path-apps-web-src-features-timetable-buildgrid-ts">buildGrid.ts</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-runs-http-runs-controller-ts">runs.controller.ts</a> · <a href="#path-apps-api-src-modules-batches-application-query-batch-ts">query-batch.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-runs-infrastructure-mongo-run-repository-ts">mongo-run-repository.ts</a><br>Collection · solver_runs</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#wire-result">GET /api/v1/solver-runs/:runId → 200 OK</a></span></div></section><section class="route-file-list" data-route-files="4" hidden><div><b>FE</b><span><a href="#path-apps-web-src-features-timetable-timetablepage-tsx">TimetablePage.tsx</a> · <a href="#path-apps-web-src-features-timetable-downloadcsv-ts">downloadCsv.ts</a></span></div><div><b>API →</b><span><a href="#path-apps-web-src-shared-api-request-ts">request.ts</a> · <a href="#path-apps-web-src-shared-http-fetchclient-ts">fetchClient.ts</a> · <a href="#path-packages-api-contracts-openapi-public-yaml">public.yaml</a></span></div><div><b>BE</b><span><a href="#path-apps-api-src-modules-exports-http-exports-controller-ts">exports.controller.ts</a> · <a href="#path-apps-api-src-modules-exports-application-export-schedule-ts">export-schedule.ts</a> · <a href="#path-apps-api-src-modules-exports-infrastructure-csv-writer-ts">csv-writer.ts</a></span></div><div><b>DB</b><span><a href="#path-apps-api-src-modules-batches-infrastructure-mongo-batch-reader-ts">mongo-batch-reader.ts</a> · <a href="#path-apps-api-src-modules-runs-infrastructure-mongo-run-repository-ts">mongo-run-repository.ts</a><br>Collection · batches, solver_runs</span></div><div><b>← API</b><span><a href="#path-apps-api-src-common-interceptors-envelope-interceptor-ts">envelope.interceptor.ts</a> · <a href="#path-apps-web-src-shared-http-readresponse-ts">readResponse.ts</a> · <a href="#path-apps-web-src-shared-api-parseresponse-ts">parseResponse.ts</a></span></div><div><b>Ví dụ</b><span><a href="#wire-csv">GET /api/v1/exports/runs/:runId?groupBy=room → 200 OK</a></span></div></section><p>Bấm tên tệp để xem đường dẫn đầy đủ trong cây thư mục dự kiến. <code>:batchId</code> là mã đợt, <code>:runId</code> là mã lượt.</p></details>
+        <p class="click-hint">Chọn thao tác để xem ví dụ. Bấm tên thành phần để đọc giải thích bằng tiếng Việt.</p>
+        
+      </details>
       <details class="example-box" id="minh-hoa">
-        <summary>Minh họa 10 bước nghiệp vụ · Trường hợp thành công, trùng ca và hết giờ</summary>
+        <summary>Minh họa 10 bước từ nhập dữ liệu đến xuất lịch</summary>
         <header class="top-intro" id="vi-du">
       <div class="version-pill">VÍ DỤ MINH HỌA · HK01 · 21/12/2026</div>
       <h2>Ví dụ xếp lịch cho hai môn có sinh viên chung</h2>
@@ -2242,7 +2554,7 @@
       <h3>Ranh giới giữa tiền kiểm và giải nền</h3>
       <p><code>POST /internal/v1/snapshots/validate</code> nhận dữ liệu chuẩn hóa, kiểm tra điều kiện cần và trả cận số ca hoặc danh sách vi phạm. <code>POST /internal/v1/schedules/solve-run</code> nhận một bản chụp và một cấu hình lượt. Kết quả gồm trạng thái, lịch nếu có, điểm phạt, thống kê và lý do.</p>
       <p>Lỗi trước khi nhận đợt trả về trong phản hồi tạo. Sau khi nhận đợt, lỗi giải được ghi vào lượt và đọc qua GET. Khi nhận phản hồi công khai, giao diện kiểm tra kiểu nội dung, mã đợt và phiên theo dõi trước khi cập nhật.</p>
-      <p><a href="#dau-trang">↑ Chọn thao tác trên sơ đồ API</a></p><h3 id="wire-examples">Từ sáu dòng đăng ký đến hai dòng CSV</h3>
+      <p><a href="#vi-du-api">↑ Chọn thao tác trên sơ đồ API</a></p><h3 id="wire-examples">Từ sáu dòng đăng ký đến hai dòng CSV</h3>
       <p>Đây là ví dụ hợp đồng để kiểm thử, dùng dữ liệu giả lập. Học kỳ <code>HK01</code> ở phiên bản 6 có hai ca liên tiếp C1 và C2 ngày 21/12/2026. Mỗi ca có hai giám thị, cần hai người mỗi phòng. A101 và B201 có 50 ghế mỗi phòng. A102 là phòng dự phòng.</p>
       <p id="wire-import"><b>01 · Nhập danh mục.</b> Trình duyệt đọc CSV UTF-8, đối chiếu từng mã rồi gửi JSON. Máy chủ kiểm tra phiên bản, ghi trọn bộ và trả số dòng đã nhận. Giao diện lấy <code>catalogVersion</code> mới cho lệnh tạo đợt.</p>
       <pre><code>POST /api/v1/semesters/HK01/enrollments/import
@@ -3298,9 +3610,9 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
       <p class="note" id="project-part-21"><b>Phạm vi tài liệu.</b> Sơ đồ, đặc tả, cây thư mục và kịch bản nghiệm thu mô tả thiết kế. Việc hiện thực ứng dụng, huấn luyện mô hình, đo tải và nghiệm thu trên dữ liệu thật thuộc giai đoạn triển khai. Phân công đích danh giám thị và xuất PDF là phần mở rộng.</p>
     </section></details></section>
       <footer><a href="#dau-trang">↑ Về đầu lưu đồ</a></footer>
-    </main>
-    <aside class="project-side project-side--left" aria-labelledby="project-left-title">
-      <header><h2 id="project-left-title">Đường đi của dữ liệu</h2><p><a href="#dau-trang">↑ Sơ đồ và ví dụ API</a></p></header>
+      <details class="reading-notes" id="ghi-chu"><summary>Ghi chú về kiến trúc và vận hành</summary>
+         <div class="reference-columns">    <aside class="project-side project-side--left" aria-labelledby="project-left-title">
+      <header><h2 id="project-left-title">Đường đi của dữ liệu</h2><p><a href="#dau-trang">↑ Về lưu đồ</a></p></header>
       <section class="guide-list lane-guide">
        <a href="#fe-send" class="fe-tone"><b>FE</b><span><strong>01–05 · Gửi yêu cầu</strong>Kiểm tra dữ liệu trước khi gửi cho máy chủ.</span></a>
        <a href="#http-request" class="api-tone"><b>HTTP</b><span><strong>Gửi đến máy chủ</strong>Địa chỉ, cách gửi và nội dung yêu cầu.</span></a>
@@ -3442,6 +3754,9 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
       </div>
       <p class="side-return"><a href="#dau-trang">↑ Về lưu đồ</a></p>
     </aside>
+</div>
+      </details>
+    </main>
   </div>
   <dialog id="inspectorModal" aria-labelledby="modalHeading">
     <header class="modal-head">
@@ -3552,6 +3867,53 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
         select("#route-error").href=index===1?"#wire-rejected":"#error-routing";
       });
     }
+    // Keep the same step in view when changing the level of detail.
+    const mapPanel=select("#flowchart");
+    const viewButtons=selectAll(".view-switch button");
+    function setChartView(view) {
+      const wide=view==="full";
+      if(document.body.classList.contains("expanded")===wide)return;
+      const top=select(".topbar").getBoundingClientRect().bottom;
+      const hold=mapPanel.getBoundingClientRect().top < top
+        ? selectAll("#flowchart .node").find(n=>n.getBoundingClientRect().bottom>top+12) : null;
+      const before=hold?.getBoundingClientRect().top;
+      document.body.classList.toggle("expanded",wide);
+      for(const b of viewButtons)b.setAttribute("aria-pressed",String(b.dataset.view===view));
+      if(hold)window.scrollBy({top:hold.getBoundingClientRect().top-before,behavior:"instant"});
+    }
+    viewButtons.forEach(b=>b.addEventListener("click",()=>setChartView(b.dataset.view)));
+    const menuLinks=selectAll("#menu a");
+    const anchors=menuLinks.map(link=>document.getElementById(link.hash.substring(1)));
+    function markLocation() {
+      const threshold=select(".topbar").offsetHeight+28;
+      let index=0;
+      for(let k=1;k<anchors.length;k++)
+        if(anchors[k].getBoundingClientRect().top<=threshold)index=k;
+      if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3){
+        const requested=anchors.findIndex(el=>el.id===location.hash.slice(1));
+        index=requested>=2?requested:anchors.length-1;
+      }
+      if(menuLinks[index].hasAttribute("aria-current"))return;
+      for(const link of menuLinks)link.removeAttribute("aria-current");
+      const current=menuLinks[index];
+      current.setAttribute("aria-current","location");
+      const parent=current.parentElement;
+      if(parent.scrollWidth>parent.clientWidth) {
+        const r=current.getBoundingClientRect(),p=parent.getBoundingClientRect();
+        if(r.left<p.left || r.right>p.right) parent.scrollLeft+=r.left-p.left-(p.width-r.width)/2;
+      }
+    }
+    let watchFrame=0;
+    function watchLocation(){
+      if(watchFrame)return;
+      watchFrame=requestAnimationFrame(()=>{watchFrame=0;markLocation()});
+    }
+    window.addEventListener("scroll",watchLocation,{passive:true});
+    window.addEventListener("resize",watchLocation);
+    document.addEventListener("toggle",watchLocation,true);
+    watchLocation();
+
+
     const tree = select("#tree-body");
     const folders = selectAll("#tree-body details");
     const files = selectAll("#tree-body .file");
@@ -3681,7 +4043,12 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
           link.href="#"+id;link.textContent=label;
           bar.append(link);
         }
-        fileHead.before(bar);
+        const samples=document.createElement("details");
+        samples.className="file-notes samples";
+        const note=document.createElement("summary");
+        note.textContent="Yêu cầu và phản hồi API mẫu";
+        samples.append(note,bar);
+        fileHead.before(samples);
       }
       const files=document.createElement("details");
       files.className="file-notes";
@@ -3690,7 +4057,7 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
       files.append(caption);
       fileHead.replaceWith(files);
       for(const a of clone.querySelectorAll("a.file-link")) files.append(a);
-      files.open=true;
+      files.open=false;
       modalBody.replaceChildren(clone,card.querySelector(".back-map").cloneNode(true));
       select("#modalJumpBtn").href="#"+card.id;
       previous.hidden=trail.length===0;
@@ -3859,11 +4226,11 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
       reveal(aliases[id] || id);
     }
     window.addEventListener("hashchange", goToHash);
-    select("#print").addEventListener("click", () => window.print());
+    for(const button of selectAll("#print, #print-small")) button.addEventListener("click", () => window.print());
     let printState;
     window.addEventListener("beforeprint", () => {
       if (printState) return;
-      printState = selectAll(".example-box, .manual, .step details, #tree-body details, #tree-body li, .component").map(el => [el, el.hidden, el.open]);
+      printState = selectAll(".api-example, .example-box, .manual, .step details, #tree-body details, #tree-body li, .component").map(el => [el, el.hidden, el.open]);
       for (const [el] of printState) {
         el.hidden = false;
         if (el.matches("details")) el.open = true;
@@ -3888,83 +4255,23 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
       const wireLabels = document.getElementById("wireLabels");
       const nodes = document.querySelectorAll("#flowchart .node, .flow-title .node");
 
-      /* ==================== 1. TẠO QUANG VIỀN & NÉT ĐỨT CHẬM CHO TỪNG Ô ==================== */
-      function buildNodePerimeter(node) {
-        const isDecision = node.dataset.shape === "decision";
-        const tag = isDecision ? "polygon" : "rect";
-        const svg = document.createElementNS(SVG_NS, "svg");
-        svg.setAttribute("class", "node-perimeter");
-        svg.setAttribute("aria-hidden", "true");
-
-        const layers = isDecision
-          ? ["p-fill", "p-track", "p-dash", "p-glow", "p-beam"]
-          : ["p-track", "p-dash", "p-glow", "p-beam"];
-
-        for (const cls of layers) {
-          const el = document.createElementNS(SVG_NS, tag);
-          el.setAttribute("class", cls);
-          if (cls === "p-glow" || cls === "p-beam") {
-            el.setAttribute("pathLength", "1000");
-          }
-          svg.appendChild(el);
-        }
-        return svg;
-      }
-
-      function syncNodePerimeter(node) {
-        const svg = node._perimeterSvg;
-        if (!svg) return;
-        const w = node.offsetWidth;
-        const h = node.offsetHeight;
-        if (w <= 2 || h <= 2) return;
-
-        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-        const inset = 1.2;
-        const rw = Math.max(2, w - inset * 2);
-        const rh = Math.max(2, h - inset * 2);
-
-        const approxPerimeter = 2 * (rw + rh);
-        const beamSec = Math.max(10, Math.round(approxPerimeter / 80));
-        node.style.setProperty("--beam-dur", `${beamSec}s`);
-
-        if (node.dataset.shape === "decision") {
-          const cut = Math.min(26, Math.round(h * 0.36));
-          const pts = [
-            `${inset},${h / 2}`,
-            `${inset + cut},${inset}`,
-            `${w - inset - cut},${inset}`,
-            `${w - inset},${h / 2}`,
-            `${w - inset - cut},${h - inset}`,
-            `${inset + cut},${h - inset}`
-          ].join(" ");
-          for (const poly of svg.querySelectorAll("polygon")) {
-            poly.setAttribute("points", pts);
-          }
-        } else {
-          const cssRadius = parseFloat(getComputedStyle(node).borderTopLeftRadius) || 13;
-          const rr = Math.max(2, Math.min(cssRadius - inset * 0.5, rw / 2, rh / 2));
-          for (const rect of svg.querySelectorAll("rect")) {
-            rect.setAttribute("x", String(inset));
-            rect.setAttribute("y", String(inset));
-            rect.setAttribute("width", String(rw));
-            rect.setAttribute("height", String(rh));
-            rect.setAttribute("rx", String(rr));
-            rect.setAttribute("ry", String(rr));
-          }
-        }
-      }
-
-      nodes.forEach((node, idx) => {
-        node.style.setProperty("--beam-delay", `${-(idx * 0.85).toFixed(2)}s`);
-        const svg = buildNodePerimeter(node);
-        node._perimeterSvg = svg;
+      const decisions = Array.from(nodes).filter(node=>node.dataset.shape==="decision");
+      for(const node of decisions) {
+        const svg=document.createElementNS(SVG_NS,"svg");
+        svg.setAttribute("class","node-perimeter");
+        svg.setAttribute("aria-hidden","true");
+        const polygon=document.createElementNS(SVG_NS,"polygon");
+        svg.appendChild(polygon);
         node.appendChild(svg);
-        syncNodePerimeter(node);
-      });
-
-      /* ==================== 2. VẼ ĐƯỜNG NỐI LƯU ĐỒ NÉT ĐỨT CHẠY CHẬM ==================== */
+      }
+      function syncNodePerimeter(node) {
+        const svg=node.querySelector(".node-perimeter");
+        const w=node.offsetWidth,h=node.offsetHeight,cut=Math.min(24,h*.33);
+        svg.setAttribute("viewBox","0 0 "+w+" "+h);
+        svg.firstChild.setAttribute("points",[[1,h/2],[cut,1],[w-cut,1],[w-1,h/2],[w-cut,h-1],[cut,h-1]].map(point=>point.join(",")).join(" "));
+      }
       const COLORS = {
-        blue: "#2356c7",
+        blue: "#517ac4",
         sky: "#0369a1",
         amber: "#b76e00",
         teal: "#0d766d",
@@ -4086,6 +4393,7 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
           const wire = wiresSvg.lastElementChild;
           wire.dataset.from=a.id;
           wire.dataset.to=b.id;
+          if(kind.includes("rail")||((a.id==="n-w2"||a.id==="d-rl")&&b.id!=="d-rl"&&b.id!=="n-rl1"))wire.classList.add("secondary");
         };
         const next = (start,end,color,text="",kind="")=>{
           const a=B(start),b=B(end);
@@ -4107,8 +4415,8 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
           const s=B(start), t=B(end);
           if(Math.abs(s.cx-t.cx)<1) return next(start,end,color);
           const points=[[s.cx,s.bottom]];
-          if(Math.abs(s.cx-cx)>1) points.push([s.cx,s.bottom+16],[cx,s.bottom+16]);
-          if(Math.abs(t.cx-cx)>1) points.push([cx,t.top-17],[t.cx,t.top-17]);
+          if(Math.abs(s.cx-cx)>1) points.push([s.cx,s.bottom+22],[cx,s.bottom+22]);
+          if(Math.abs(t.cx-cx)>1) points.push([cx,t.top-22],[t.cx,t.top-22]);
           points.push([t.cx,t.top-2]);
           port(s,t,points,color);
         };
@@ -4121,11 +4429,11 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
         row(["n-15","n-16","n-17","n-18","n-19"],"teal");
         through("n-19","n-20","indigo");
         row(["n-20","n-21","n-22","n-23","n-23b","n-24"],"blue");
-        next("n-24","n-client-out","green",small?"Hiển thị lại":"Màn hình cập nhật theo phản hồi");
+        next("n-24","n-client-out","green","");
         const db=B("n-14"),d=B("d-rl"),a=B("n-rl1"),b=B("n-rl2"),ml=B("n-offline"),gate=B("d-gate");
         const best=B("n-out-rl"),fallback=B("n-out-fb"),read=B("n-worker-out");
-        const pollX=small?5:10,failX=small?17:30;
-        const ackX=small?W-10:W-16, bypassX=small?W-13:W-30;
+        const pollX=small?6:11,failX=small?18:30;
+        const ackX=small?W-10:W-16, bypassX=small?W-13:W-19;
         const pre=B("n-w2");
         const arrowLabel=(str,x,y,cls="")=>{
           const label=document.createElement("span");
@@ -4137,20 +4445,20 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
         };
         const worker=B("n-14a"), api=B("n-04"), hook=B("n-23");
         const back=split?[[hook.left,hook.cy],[pollX,hook.cy],[pollX,api.cy],[api.left-2,api.cy]]
-          :[[hook.left,hook.cy],[pollX,hook.cy],[pollX,api.top-13],[api.cx,api.top-13],[api.cx,api.top-2]];
-        port(hook,api,back,"blue",small?"GET tiến độ":"↻ Đợt còn chạy · Gọi lại API ở ô 04 bằng GET",[pollX,api.cy+.20*(hook.cy-api.cy)],"rail");
-        const service=B("n-12"),filter=B("n-18"), cut=service.bottom+14, ret=filter.top-11;
+          :[[hook.left,hook.cy],[pollX,hook.cy],[pollX,api.bottom+11],[api.cx,api.bottom+11],[api.cx,api.bottom+2]];
+        port(hook,api,back,"blue",small?"Đọc lại":"Kiểm tra lại tiến độ",[pollX,api.cy+.20*(hook.cy-api.cy)],"rail");
+        const service=B("n-12"),filter=B("n-18"), cut=service.bottom+10, ret=filter.top-11;
         port(service,filter,[[service.cx,service.bottom],[service.cx,cut],[failX,cut],[failX,ret],[filter.cx,ret],[filter.cx,filter.top-2]],"rose",
-          small?"Lỗi 422":"422 · Báo lỗi dữ liệu",[failX,cut+(ret-cut)*.45],"rail offline");
+          "Lỗi 422",[failX,cut+(ret-cut)*.45],"rail offline");
         port(db,worker,[[db.right,db.cy],[ackX,db.cy],[ackX,worker.top-18],[worker.cx,worker.top-18],[worker.cx,worker.top-2]],"purple",
-          small?"Chạy nền":"Tạo đợt · Xếp lịch nền sau khi lưu",[ackX,db.cy+.38*(worker.top-db.cy)],"rail");
+          small?"Chạy nền":"Xếp lịch nền",[ackX,db.cy+.38*(worker.top-db.cy)],"rail");
         row(["n-14a","n-14b","n-14c"],"teal");
         next("n-14c","n-w1","teal",small?"Bắt đầu phân ca":"Mỗi lượt chạy một bộ giải");
         next("n-w1","n-w2","teal");
         next("n-w2","d-rl","teal","Có lịch gốc hợp lệ","yes");
         const failureY=pre.bottom+10;
         port(pre,read,[[pre.cx-pre.w*.3,pre.bottom],[pre.cx-pre.w*.3,failureY],[failX,failureY],[failX,read.cy],[read.left-2,read.cy]],"rose");
-        arrowLabel(small?"Thiếu lịch gốc":"Không có lịch gốc · Ghi lượt chưa đạt",failX,(failureY+read.top)/2,"rail offline");
+        arrowLabel("Thiếu lịch gốc",failX,(failureY+read.top)/2,"rail offline");
         if(split){
           next("d-rl","n-rl1","indigo","Có · Thử cải thiện","yes");
         }else{
@@ -4179,21 +4487,22 @@ MODEL_MANIFEST_PATH=/app/registry/model-manifest.json</code></pre>
           const x=fallback.cx-28;
           port(gate,fallback,[[gate.right,gate.cy],[x,gate.cy],[x,fallback.top-2]],"amber","Giữ lịch gốc",[x,(gate.bottom+fallback.top)/2],"no");
         }
-        const merge=read.top-29;
+        const merge=read.top-28;
         if(split){
-          const x=read.left+5;
+          const x=best.left+5;
           port(best,read,[[best.left+best.w*.17,best.bottom],[best.left+best.w*.17,best.bottom+13],[x,best.bottom+13],[x,merge],[read.cx-34,merge],[read.cx-34,read.top-2]],"green");
         }else{
-          port(best,read,[[best.cx,best.bottom],[best.cx,read.top-2]],"green");
+          const targetX=read.cx-Math.min(64,read.w*.28);
+          port(best,read,[[best.cx,best.bottom],[best.cx,merge],[targetX,merge],[targetX,read.top-2]],"green");
         }
-        port(fallback,read,[[fallback.cx,fallback.bottom],[fallback.cx,merge],[read.cx+34,merge],[read.cx+34,read.top-2]],"amber",small?"Ghi kết quả lượt":"Ghi trạng thái và lịch đạt yêu cầu",[cx,merge]);
+        port(fallback,read,[[fallback.cx,fallback.bottom],[fallback.cx,merge],[read.cx+34,merge],[read.cx+34,read.top-2]],"amber","Ghi kết quả",[cx,merge]);
       }
 
       let rafId = 0;
       function scheduleRedraw() {
         cancelAnimationFrame(rafId);
         rafId = requestAnimationFrame(() => {
-          for (const node of nodes) syncNodePerimeter(node);
+          for (const node of decisions) syncNodePerimeter(node);
           renderFlowWires();
         });
       }
