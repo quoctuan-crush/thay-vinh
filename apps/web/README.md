@@ -2,13 +2,13 @@
 
 ## Kết nối hệ thống
 
-Khởi động MongoDB, bộ giải và API theo hướng dẫn ở thư mục gốc. Mở [ExamDesk](http://127.0.0.1:3000/) bằng trình duyệt. Trang gửi yêu cầu đến `/api/v1` trên cùng máy chủ. Nếu mất kết nối, trang báo lỗi và cho phép thử lại.
+Khởi động MongoDB, bộ giải và API theo hướng dẫn ở thư mục gốc. Mở [ExamDesk](http://127.0.0.1:3000/) bằng trình duyệt hoặc mở **Khoi-dong.cmd** để dùng cùng giao diện trong cửa sổ WinForms. Trang gửi yêu cầu đến `/api/v1` trên cùng máy chủ. Nếu mất kết nối, trang báo lỗi và cho phép thử lại.
 
 1. Chọn học kỳ hoặc bấm **+ Học kỳ mới**. Mỗi ngày cần từ 2 đến 6 ca. Điền số giám thị có mặt, số phòng tối đa trong ca và số giám thị cần cho mỗi phòng.
 2. Vào **Danh mục** để thêm phòng, sức chứa, loại phòng và các ca mở cửa. Tải CSV mẫu, chỉnh dữ liệu, chọn tệp rồi kiểm tra phần xem trước. **Lưu danh mục** thay thế toàn bộ môn và đăng ký của học kỳ đã chọn.
 3. Chọn **Xếp lịch**, đánh dấu các thuật toán và nhập các giá trị khởi tạo khác nhau. Mỗi cặp thuật toán và giá trị khởi tạo tạo một lượt. Mở các mục bên dưới để chọn phòng, chỉnh điểm phạt và bật tối ưu khi mô hình sẵn sàng.
 4. Chọn **Bắt đầu xếp lịch**. Có thể yêu cầu hủy khi đợt đang chạy. Đóng trang vẫn giữ công việc trên máy chủ. Mở **Lịch sử** để theo dõi hoặc so sánh lại.
-5. Chọn **Xem lịch** ở lượt thành công của đợt hoàn tất. Mở từng môn để xem phân bổ phòng và các môn có sinh viên chung. Hai nút xuất CSV tải toàn bộ lịch của lượt đã chọn theo môn hoặc theo phòng.
+5. Chọn **Xem lịch** ở lượt thành công của đợt hoàn tất. Mở từng môn để xem phân bổ phòng và các môn có sinh viên chung. Chọn **Theo ca** để nhóm các môn theo ngày, buổi và giờ. Hai nút xuất CSV tải toàn bộ lịch của lượt đã chọn theo môn hoặc theo phòng.
 
 ### Tệp đăng ký
 

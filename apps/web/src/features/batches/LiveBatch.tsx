@@ -1,10 +1,39 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Download, Check, RefreshCw, Trash2 } from 'lucide-react'
+import {
+  ArrowRight,
+  Download,
+  Check,
+  RefreshCw,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Building2,
+  SlidersHorizontal,
+  Star,
+  LibraryBig,
+  Hourglass,
+  CalendarDays,
+} from 'lucide-react'
 import { batchApi, type Plan, type Semester, type ExamRoom, type Summary } from '../../shared/contracts'
 import { connectionError } from '../catalog/Catalog'
 import { ApiError, downloadSchedule, requestId } from '../../shared/http/client'
+import './live-batch.css'
+
 const algorithms: Plan['algorithms'] = ['DSATUR', 'WP', 'FF', 'BF', 'EXACT', 'SA', 'TABU', 'GA', 'ACO']
+const descriptions: Record<Plan['algorithms'][number], string> = {
+  DSATUR: 'Ưu tiên môn bị trùng nhiều ca với các môn đã xếp.',
+  WP: 'Ưu tiên môn có sinh viên chung với nhiều môn khác.',
+  FF: 'Chọn ca phù hợp đầu tiên cho từng môn.',
+  BF: 'Ưu tiên ca còn ít chỗ trống nhưng vẫn đủ sức chứa.',
+  EXACT: 'Duyệt các cách xếp để tìm lịch hợp lệ, tối đa 16 môn.',
+  SA: 'Thử cả bước kém hơn để tìm lịch có điểm phạt thấp.',
+  TABU: 'Tránh lặp lại các thay đổi vừa thử.',
+  GA: 'Kết hợp các lịch tốt để tạo phương án mới.',
+  ACO: 'Ưu tiên cách gán ca từng cho kết quả tốt.',
+}
+const seconds = (ms: number) => (ms / 1000).toLocaleString('vi-VN')
 const labels: Record<string, string> = {
   RL_APPLIED: 'Đã tối ưu',
   BASELINE_KEPT: 'Giữ lịch gốc',
@@ -60,7 +89,8 @@ export function LiveSetup({
   const [seeds, setSeeds] = useState('17, 31')
   const [picked, setPicked] = useState<Plan['algorithms']>(['DSATUR', 'WP'])
   const [selected, setRooms] = useState(rooms.map((r) => r.roomId))
-  const [limitMs, limit] = useState(20000)
+  const [timeLimit, setTimeLimit] = useState('20')
+  const limitMs = Math.round(Number(timeLimit) * 1000)
   const [enabled, enable] = useState(false)
   const [steps, setSteps] = useState(40)
   const [weights, setWeights] = useState([3, 1, 5, 2])
@@ -118,12 +148,35 @@ export function LiveSetup({
     },
   })
   const broken = create.error instanceof ApiError && create.error.status === 409
+  const extra = picked.filter((k) => k !== 'DSATUR' && k !== 'WP')
+  const method = (k: Plan['algorithms'][number]) => {
+    const chosen = picked.includes(k)
+    const tooLarge = k === 'EXACT' && courses > 16
+    return (
+      <button
+        key={k}
+        type="button"
+        aria-label={k}
+        aria-describedby={'method-' + k}
+        aria-pressed={chosen}
+        className="batch-method"
+        disabled={tooLarge && !chosen}
+        onClick={() => setPicked(toggled(picked, k))}
+      >
+        <strong>
+          {k}
+          <span>{chosen && <Check size={13} strokeWidth={2.8} />}</span>
+        </strong>
+        <small id={'method-' + k}>{descriptions[k]}</small>
+      </button>
+    )
+  }
   return (
     <form
-      className="paper setup"
+      className="batch-setup"
       onSubmit={(e) => {
         e.preventDefault()
-        if (fault || busy.current) return
+        if (fault || busy.current || term.activeBatchId) return
         busy.current = true
         create.mutate({
           semesterId: term.semesterId,
@@ -138,77 +191,53 @@ export function LiveSetup({
         })
       }}
     >
-      <div className="card-title">
-        <div>
-          <h2>Tạo đợt xếp lịch</h2>
-          <p>
-            {term.semesterId} · Phiên bản {term.catalogVersion} · {courses} môn · {term.slots.length} ca
-          </p>
+      <fieldset disabled={create.isPending} className="paper setup setup-fields batch-left">
+        <div className="card-title">
+          <h2>Thuật toán xếp lịch</h2>
+          <small>
+            Đã chọn {picked.length}/{algorithms.length}
+          </small>
         </div>
-        <button type="button" className="soft-btn" onClick={catalog}>
-          Danh mục
-        </button>
-      </div>
-      <fieldset disabled={create.isPending} className="setup setup-fields">
-        <strong>Thuật toán xếp ca</strong>
-        <div className="actions algo-list">
-          {algorithms.map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={picked.includes(k)}
-              className={picked.includes(k) ? 'dark-btn' : 'soft-btn'}
-              onClick={() => setPicked(toggled(picked, k))}
-            >
-              {picked.includes(k) && <Check />}
-              {k}
-            </button>
-          ))}
-        </div>
+        <div className="method-grid">{algorithms.slice(0, 2).map(method)}</div>
+        <details className="batch-option">
+          <summary>
+            <span>Thêm 7 thuật toán</span>
+            <small>{extra.length ? extra.join(', ') : 'Tùy chọn'}</small>
+            <ChevronDown size={16} />
+          </summary>
+          <div className="method-grid">{algorithms.slice(2).map(method)}</div>
+        </details>
         <div className="live-fields two">
           <label>
             Giá trị khởi tạo (seed)
             <input value={seeds} onChange={(e) => setSeeds(e.target.value)} placeholder="17, 31" required />
           </label>
           <label>
-            Thời gian tối đa mỗi lượt (ms)
+            Thời gian tối đa mỗi lượt (giây)
             <input
               type="number"
-              min="100"
-              max="60000"
+              min="0.1"
+              step="0.001"
+              max="60"
               required
-              value={limitMs || ''}
-              onChange={(e) => limit(+e.target.value)}
+              value={timeLimit}
+              onChange={(e) => setTimeLimit(e.target.value)}
             />
           </label>
         </div>
-        <details className="select-details">
+        <p className="hint">Mỗi thuật toán chạy một lượt cho mỗi số. Dùng dấu phẩy để tách các số.</p>
+        <details className="batch-option">
           <summary>
-            Phòng thi · Đã chọn {selected.length}/{rooms.length}
+            <SlidersHorizontal size={17} />
+            <span>Điểm phạt và tối ưu lịch</span>
+            <small>Nâng cao</small>
+            <ChevronDown size={16} />
           </summary>
-          <div className="actions">
-            <button
-              type="button"
-              className="textlink"
-              onClick={() => setRooms(selected.length === rooms.length ? [] : rooms.map((r) => r.roomId))}
-            >
-              {selected.length === rooms.length ? 'Bỏ tất cả' : 'Chọn tất cả'}
-            </button>
-            {rooms.map((r) => (
-              <label className="check" key={r.roomId}>
-                <input
-                  type="checkbox"
-                  checked={selected.includes(r.roomId)}
-                  onChange={() => setRooms(toggled(selected, r.roomId))}
-                />
-                {r.roomId} · {r.capacity} ghế
-              </label>
-            ))}
-          </div>
-        </details>
-        <details className="select-details">
-          <summary>Điểm phạt và tối ưu lịch</summary>
           <div className="setup">
+            <p className="hint">
+              Điểm càng cao, hệ thống càng ưu tiên tránh trường hợp đó. Một cặp môn thi liền ca trong cùng
+              ngày sẽ tính cả hai khoản phạt.
+            </p>
             <div className="live-fields two">
               {['Thi liền ca', 'Cùng ngày', 'Tách phòng', 'Tách tòa'].map((w, i) => (
                 <label key={w}>
@@ -231,9 +260,15 @@ export function LiveSetup({
                 checked={enabled && !!model.data?.ready}
                 onChange={(e) => enable(e.target.checked)}
               />
-              Dùng học tăng cường{' '}
-              {model.data?.ready ? '· ' + model.data.version : '· Chưa có mô hình sẵn sàng'}
+              Dùng học tăng cường để giảm điểm phạt
             </label>
+            <small>
+              {model.data?.ready
+                ? 'Mô hình ' +
+                  model.data.version +
+                  ' chỉ thay lịch gốc nếu lịch mới hợp lệ và ít điểm phạt hơn.'
+                : 'Chưa có mô hình sẵn sàng.'}
+            </small>
             {model.error && connectionError(model.error)}
             {enabled && model.data?.ready && (
               <label>
@@ -251,26 +286,99 @@ export function LiveSetup({
           </div>
         </details>
       </fieldset>
-      {!!fault && (
-        <div role="alert" className="fault">
-          {fault}
+      <section className="paper setup batch-right">
+        <div className="card-title">
+          <h2>Đợt thi {term.semesterId}</h2>
+          <button type="button" className="textlink" onClick={catalog} disabled={create.isPending}>
+            <LibraryBig size={15} /> Danh mục
+          </button>
         </div>
-      )}
-      {connectionError(create.error)}
-      {broken && (
-        <button type="button" className="textlink" onClick={() => client.invalidateQueries()}>
-          Cập nhật dữ liệu và trạng thái học kỳ
-        </button>
-      )}
-      <div className="actions">
-        <div className="notice">
-          {picked.length} thuật toán × {numbers.length} giá trị = {n} lượt
+        <p className="hint">
+          {term.name} · Danh mục v{term.catalogVersion}
+        </p>
+        <div className="batch-facts">
+          <span>
+            <CalendarDays size={17} />
+            {courses} môn thi
+          </span>
+          <span>
+            <Hourglass size={16} />
+            {term.slots.length} ca thi
+          </span>
         </div>
-        <button type="submit" className="dark-btn" disabled={!!fault || create.isPending}>
-          {create.isPending ? 'Đang kiểm tra…' : create.isError ? 'Gửi lại yêu cầu' : 'Bắt đầu xếp lịch'}
-          <ArrowRight />
-        </button>
-      </div>
+        <details className="batch-option">
+          <summary>
+            <Building2 size={17} />
+            <span>Phòng thi</span>
+            <small>
+              Đã chọn {selected.length}/{rooms.length}
+            </small>
+            <ChevronDown size={16} />
+          </summary>
+          <fieldset disabled={create.isPending} className="setup-fields">
+            {rooms.length ? (
+              <button
+                type="button"
+                className="textlink"
+                onClick={() => setRooms(selected.length === rooms.length ? [] : rooms.map((r) => r.roomId))}
+              >
+                {selected.length === rooms.length ? 'Bỏ tất cả' : 'Chọn tất cả'}
+              </button>
+            ) : (
+              <small>Chưa có phòng thi trong danh mục.</small>
+            )}
+            <div className="batch-rooms">
+              {rooms.map((r) => (
+                <label className="check" key={r.roomId}>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(r.roomId)}
+                    onChange={() => setRooms(toggled(selected, r.roomId))}
+                  />
+                  <span>
+                    {r.roomId}
+                    {r.lab ? ' · Phòng máy' : ''}
+                  </span>
+                  <small>
+                    {r.capacity} ghế · {r.availableSlotIds.length} ca
+                  </small>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </details>
+        <div className="batch-count" aria-live="polite">
+          <strong>{n} lượt xếp lịch</strong>
+          <span>
+            {picked.length} thuật toán × {numbers.length} giá trị khởi tạo
+          </span>
+        </div>
+        {!!fault && (
+          <div role="alert" className="fault">
+            {fault}
+          </div>
+        )}
+        {create.isError && connectionError(create.error)}
+        {broken && (
+          <button type="button" className="textlink" onClick={() => client.invalidateQueries()}>
+            Cập nhật dữ liệu và trạng thái học kỳ
+          </button>
+        )}
+        {term.activeBatchId ? (
+          <button
+            type="button"
+            className="dark-btn batch-start"
+            onClick={() => follow(term.activeBatchId!)}
+          >
+            Theo dõi đợt đang chạy <ArrowRight />
+          </button>
+        ) : (
+          <button type="submit" className="dark-btn batch-start" disabled={!!fault || create.isPending}>
+            {create.isPending ? 'Đang kiểm tra…' : create.isError ? 'Gửi lại yêu cầu' : 'Bắt đầu xếp lịch'}
+            <ArrowRight />
+          </button>
+        )}
+      </section>
     </form>
   )
 }
@@ -322,6 +430,176 @@ export function useBatchPolling(sid: string, bid: string) {
   return q
 }
 
+type Run = NonNullable<Summary['runs']>[number]
+const perPage = 10
+function RunTable({
+  runs,
+  completed,
+  view,
+  current,
+}: {
+  runs: Run[]
+  completed: boolean
+  view: (id: string) => void
+  current: string
+}) {
+  const [algorithm, setAlgorithm] = useState('')
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(1)
+  // The API already orders all results by validity, slot count, penalty and duration.
+  // Keep the first successful run as the recommendation even when a filter hides it.
+  const best = completed ? runs.find((r) => r.status === 'SUCCEEDED')?.runId : undefined
+  const methods = [...new Set(runs.map((r) => r.algorithm))].sort()
+  const states = [...new Set(runs.map((r) => r.status))].sort()
+  const filtered = runs.filter(
+    (r) => (!algorithm || r.algorithm === algorithm) && (!status || r.status === status),
+  )
+  const pages = Math.max(1, Math.ceil(filtered.length / perPage))
+  const visiblePage = Math.min(page, pages)
+  const offset = (visiblePage - 1) * perPage
+  return (
+    <div className="run-list">
+      {(runs.length > perPage || states.length > 1 || !!algorithm || !!status) && (
+        <div className="run-filter">
+          <strong>
+            {filtered.length}/{runs.length} lượt
+          </strong>
+          <select
+            aria-label="Lọc theo thuật toán"
+            value={algorithm}
+            onChange={(e) => {
+              setAlgorithm(e.target.value)
+              setPage(1)
+            }}
+          >
+            <option value="">Mọi thuật toán</option>
+            {methods.map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Lọc theo trạng thái"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value)
+              setPage(1)
+            }}
+          >
+            <option value="">Mọi trạng thái</option>
+            {status && !states.includes(status) && <option value={status}>{pretty(status)}</option>}
+            {states.map((s) => (
+              <option key={s} value={s}>
+                {pretty(s)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {!filtered.length && (
+        <p className="hint">
+          Không có lượt phù hợp.{' '}
+          <button
+            type="button"
+            className="textlink"
+            onClick={() => {
+              setStatus('')
+              setAlgorithm('')
+              setPage(1)
+            }}
+          >
+            Xóa bộ lọc
+          </button>
+        </p>
+      )}
+      {!!filtered.length && (
+        <div className="run-table-head" aria-hidden="true">
+          <span>Thuật toán</span>
+          <span>Số ca</span>
+          <span>Điểm phạt</span>
+          <span>Thời gian</span>
+          <span>Kết quả</span>
+          <span />
+        </div>
+      )}
+      {filtered.slice(offset, offset + perPage).map((r) => {
+        const recommended = r.runId === best
+        const valid = r.status === 'SUCCEEDED'
+        const improvement = r.optimization === 'RL_APPLIED'
+        return (
+          <div className={'run-row run-entry' + (recommended ? ' recommended' : '')} key={r.runId}>
+            <div className="run-method">
+              <b>{r.algorithm}</b>
+              <small>Giá trị khởi tạo {r.seed}</small>
+            </div>
+            <div className="run-stat">
+              <small>Số ca</small>
+              <b>{r.slotsUsed ?? '—'}</b>
+            </div>
+            <div className="run-stat">
+              <small>Điểm phạt</small>
+              <b>{r.finalPenalty ?? '—'}</b>
+              {improvement && <small>Gốc {r.baselinePenalty}</small>}
+            </div>
+            <div className="run-stat">
+              <small>Thời gian</small>
+              {r.elapsedMs != null
+                ? r.elapsedMs < 1000
+                  ? r.elapsedMs + ' ms'
+                  : seconds(r.elapsedMs) + ' s'
+                : '—'}
+            </div>
+            <div className="run-result">
+              {recommended ? (
+                <strong className="best-run">
+                  <Star size={13} fill="currentColor" /> Đề xuất
+                </strong>
+              ) : (
+                <strong>{pretty(r.status)}</strong>
+              )}
+              {improvement && <small>{pretty(r.optimization!)}</small>}
+              {r.reason &&
+                !['BASELINE', 'RL_DISABLED', 'STRICT_IMPROVEMENT', 'USER_CANCELLED'].includes(r.reason) && (
+                  <small title={r.reason}>{pretty(r.reason)}</small>
+                )}
+            </div>
+            {completed && valid && (
+              <button
+                className={'open-run ' + (recommended ? 'dark-btn' : 'soft-btn')}
+                aria-current={current === r.runId || undefined}
+                onClick={() => view(r.runId)}
+              >
+                Xem lịch
+                <ArrowRight />
+              </button>
+            )}
+          </div>
+        )
+      })}
+      {pages > 1 && (
+        <nav className="actions run-pages" aria-label="Phân trang kết quả">
+          <button
+            className="soft-btn"
+            aria-label="Trang trước"
+            disabled={visiblePage === 1}
+            onClick={() => setPage(visiblePage - 1)}
+          >
+            <ChevronLeft />
+          </button>
+          Trang {visiblePage}/{pages}
+          <button
+            className="soft-btn"
+            aria-label="Trang sau"
+            disabled={visiblePage === pages}
+            onClick={() => setPage(visiblePage + 1)}
+          >
+            <ChevronRight />
+          </button>
+        </nav>
+      )}
+    </div>
+  )
+}
+
 export function Compare({
   query,
   view,
@@ -352,15 +630,16 @@ export function Compare({
   if (!b) return <div className="paper">Đang tải tiến độ…</div>
   const active = ongoing(b.status)
   const runs = b.runs
+  const succeeded = runs.filter((r) => r.status === 'SUCCEEDED').length
   return (
-    <section className="paper setup">
+    <section className="paper setup comparison">
       <div className="card-title">
         <div>
-          <h2>
+          <h2 aria-live="polite">
             {pretty(b.status)} · {b.runsFinished}/{b.runsTotal} lượt
           </h2>
           <p>
-            {created(b)} · {b.semesterId}
+            {b.semesterId} · {created(b)} · {succeeded} lượt hợp lệ
           </p>
         </div>
         {active ? (
@@ -379,58 +658,38 @@ export function Compare({
           </button>
         )}
       </div>
-      <progress className="batch-meter" max={b.runsTotal} value={b.runsFinished} />
+      {active && (
+        <progress
+          className="batch-meter"
+          aria-label="Tiến độ xếp lịch"
+          max={b.runsTotal}
+          value={b.runsFinished}
+        />
+      )}
       {connectionError(cancel.error)}
       <p className="hint">
-        Ưu tiên ít ca thi, sau đó đến điểm phạt thấp và thời gian chạy ngắn. Chỉ chọn lịch hợp lệ khi đợt đã
-        hoàn tất.
+        {active
+          ? 'Bạn có thể theo dõi tiến độ trong Lịch sử. Khi đợt hoàn tất, hãy chọn một lịch hợp lệ.'
+          : b.status === 'CANCELLED'
+            ? 'Đã dừng các lượt chưa hoàn tất. Bạn có thể tạo đợt mới để xuất lịch.'
+            : b.status === 'FAILED'
+              ? 'Chưa có lịch hợp lệ. Xem lý do từng lượt, kiểm tra ca, phòng và thời gian chạy.'
+              : 'Ưu tiên lịch dùng ít ca nhất. Nếu bằng nhau, chọn lịch có điểm phạt thấp hơn, rồi đến thời gian chạy ngắn hơn.'}
       </p>
-      {runs.map((r, i) => (
-        <div className="run-row" key={r.runId}>
-          <div>
-            <b>
-              {i + 1}. {r.algorithm}
-            </b>
-            <small>
-              Khởi tạo {r.seed} · {pretty(r.status)}
-            </small>
-          </div>
-          <div>
-            {r.status === 'SUCCEEDED' ? (
-              <>
-                <b>
-                  {r.slotsUsed} ca · {r.finalPenalty} điểm
-                </b>
-                <small>
-                  Gốc {r.baselinePenalty} điểm · {r.elapsedMs ?? '—'} ms
-                </small>
-              </>
-            ) : (
-              <small>{r.elapsedMs ?? '—'} ms</small>
-            )}
-          </div>
-          <small>
-            {pretty(r.optimization || '')}
-            {r.reason && <small title={r.reason}>{pretty(r.reason)}</small>}
-          </small>
-          {b.status === 'COMPLETED' && r.status === 'SUCCEEDED' && (
-            <button
-              className={'open-run ' + (current === r.runId ? 'soft-btn' : 'dark-btn')}
-              onClick={() => view(r.runId)}
-            >
-              Xem lịch
-              <ArrowRight />
-            </button>
-          )}
-        </div>
-      ))}
+      <RunTable
+        key={b.batchId}
+        runs={runs}
+        completed={b.status === 'COMPLETED'}
+        view={view}
+        current={current}
+      />
       <details className="select-details">
         <summary>Cấu hình và mã đợt</summary>
         {b.config && (
           <div className="setup">
             <p>
-              {b.config.algorithms.join(', ')} · Tối đa {b.config.limitMs} ms mỗi lượt · Danh mục v
-              {b.config.catalogVersion}
+              {b.config.algorithms.join(', ')} · Tối đa {seconds(b.config.limitMs)} giây mỗi lượt · Danh mục
+              v{b.config.catalogVersion}
             </p>
             <p>Phòng thi · {b.config.roomIds.join(', ')}</p>
             <p>Giá trị khởi tạo · {b.config.seeds.join(', ')}</p>

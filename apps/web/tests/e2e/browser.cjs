@@ -68,6 +68,10 @@ async function e2e() {
     await page.locator('.exam-table button.line').first().waitFor()
     assert.equal(await page.locator('.exam-table button.line').count(), 2)
     await check('poll + select result')
+    await click('Theo ca')
+    assert.equal(await page.locator('.calendar-subject').count(), 2)
+    await check('calendar')
+    await click('Danh sách')
     for (const group of ['room', 'course']) {
       const dl = page.waitForEvent('download')
       await page.locator('.export-' + group).click()

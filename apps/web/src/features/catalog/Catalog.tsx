@@ -10,7 +10,7 @@ import {
   type Slot,
   type Enrollment,
 } from '../../shared/contracts'
-import { message } from '../../shared/http/client'
+import { ApiError, message } from '../../shared/http/client'
 import { shortDate, localISO, offset } from '../../shared/exams'
 import { parseEnrollments, template, type Upload } from './importRegistrations'
 export type CatalogProps = {
@@ -446,6 +446,18 @@ export function Catalog({ term, rooms, courses, enrollments, setup, notify, chan
         </section>
       )}
       {connectionError(op.error)}
+      {op.error instanceof ApiError && op.error.status === 409 && (
+        <button
+          className="soft-btn"
+          onClick={async () => {
+            if (!confirm('Tải lại danh mục sẽ bỏ phần đang sửa. Tiếp tục?')) return
+            op.reset()
+            await qc.invalidateQueries({ queryKey: ['semesters'] })
+          }}
+        >
+          Tải lại danh mục
+        </button>
+      )}
       <div className="live-grid">
         <section className="paper setup">
           <div className="card-title">

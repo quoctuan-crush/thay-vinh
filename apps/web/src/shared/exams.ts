@@ -27,6 +27,7 @@ export type Batch = {
   slots: number
   made: string
   liveRooms?: Room[]
+  liveSlots?: { slotId: string; date: string; time: string }[]
   dates?: string[]
   runId?: string
 }

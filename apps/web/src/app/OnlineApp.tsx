@@ -21,8 +21,11 @@ import {
   Star,
   Clock3,
   Menu,
+  RefreshCw,
+  PanelLeft,
 } from 'lucide-react'
-import { Mark, Modal, Avatar, Details } from './App'
+import { ApiError } from '../shared/http/client'
+import { Mark, Modal, Details } from './App'
 import { Catalog, NewSemester, connectionError } from '../features/catalog/Catalog'
 import {
   Compare,
@@ -230,7 +233,7 @@ export default function OnlineApp() {
   const [query, search] = useState('')
   const [id, setId] = useState('')
   const [toast, notify] = useState('')
-  const [name, rename] = useState(() => local('name') || 'Quốc Tuấn')
+  const [compact, setCompact] = useState(() => local('compact') === 'true')
   const [less, reduce] = useState(() => local('less') === 'true')
   const [favs, starred] = useState(() => local('favs').split('|').filter(Boolean))
   const [intro, begin] = useState(!less && !matchMedia('(prefers-reduced-motion:reduce)').matches)
@@ -255,7 +258,12 @@ export default function OnlineApp() {
     window.addEventListener('keydown', action)
     return () => window.removeEventListener('keydown', action)
   }, [popup])
+  // Do not replace a form's original catalog version when a different client saves.
+  const editing = page === 'catalog' || page === 'create' || page === 'new'
+  const live = !editing && !popup
   const semesters = useQuery({
+    refetchOnWindowFocus: live,
+    refetchInterval: live ? 6000 : false,
     queryKey: ['semesters'],
     queryFn: ({ signal }) => catalogApi.semesters(signal),
   })
@@ -273,6 +281,8 @@ export default function OnlineApp() {
     queryFn: ({ signal }) => catalogApi.rooms(sid, signal),
   })
   const history = useInfiniteQuery({
+    refetchOnWindowFocus: live,
+    refetchInterval: live ? (page === 'history' ? 3500 : 6500) : false,
     queryKey: ['history', sid],
     enabled: !!sid,
     initialPageParam: '',
@@ -281,9 +291,47 @@ export default function OnlineApp() {
   })
   const items = history.data?.pages.flatMap((p) => p.items) ?? []
   const bid = selected.bid || term?.activeBatchId || items[0]?.batchId || ''
-  const progress = useBatchPolling(sid, bid)
+  const progress = useBatchPolling(sid, editing ? '' : bid)
   const batch = progress.data
-  const active = !!batch && ongoing(batch.status)
+  const active = !!term?.activeBatchId || (!!batch && ongoing(batch.status))
+  const trackedId = term?.activeBatchId || bid
+  useEffect(() => {
+    if (!(progress.error instanceof ApiError) || progress.error.status !== 404) return
+    select(blank)
+    show(null)
+    qc.invalidateQueries({ queryKey: ['history', sid] })
+    qc.invalidateQueries({ queryKey: ['semesters'] })
+    notify('Đợt này vừa được xóa. Đã cập nhật lịch sử.')
+  }, [progress.error, sid, qc])
+
+  // A short batch may finish while the other window has an older run open.
+  // Preserve explicit selections, but offer a direct link to the newer result.
+  const freshBatch = items[0]?.batchId
+  // Recheck a selected batch when a different window removes it from the loaded history.
+  const checkSelection =
+    live && !!selected.bid && !!history.data && !items.some((b) => b.batchId === selected.bid)
+  useEffect(() => {
+    if (checkSelection) qc.invalidateQueries({ queryKey: ['batch', sid, selected.bid] })
+  }, [checkSelection, sid, selected.bid, qc])
+  const newer =
+    !!selected.bid &&
+    freshBatch &&
+    freshBatch !== selected.bid &&
+    items.some((b) => b.batchId === selected.bid)
+  const refresh = async () => {
+    await Promise.all([semesters.refetch(), ...(sid ? [history.refetch()] : [])])
+    if (bid && !editing) await qc.invalidateQueries({ queryKey: ['batch', sid, bid] })
+    if (!qc.getQueryState(['semesters'])?.error && !qc.getQueryState(['history', sid])?.error)
+      notify('Đã cập nhật dữ liệu')
+  }
+  useEffect(() => {
+    const resume = () => {
+      if (!editing) qc.invalidateQueries()
+      else notify('Đã kết nối lại. Biểu mẫu vẫn giữ dữ liệu bạn đang nhập.')
+    }
+    window.addEventListener('examdesk:connected', resume)
+    return () => window.removeEventListener('examdesk:connected', resume)
+  }, [editing, qc])
   const pick =
     batch?.status === 'COMPLETED' ? batch.runs.find((r) => r.status === 'SUCCEEDED')?.runId : undefined
   const rid = selected.rid || pick || ''
@@ -311,7 +359,7 @@ export default function OnlineApp() {
   const current = pages.findIndex(([p]) => p === page)
   const title =
     page === 'home'
-      ? 'Xin chào, ' + name + '!'
+      ? 'Tổng quan kỳ thi'
       : page === 'create'
         ? 'Xếp lịch thi'
         : page === 'compare'
@@ -409,10 +457,10 @@ export default function OnlineApp() {
       </button>
     ))
   const fail =
-    semesters.error ||
+    (!semesters.data && semesters.error) ||
     catalog.error ||
     roomsQuery.error ||
-    (page !== 'create' && page !== 'catalog' && history.error) ||
+    (!history.data && !editing && history.error) ||
     remove.error
   const reload = () => {
     remove.reset()
@@ -441,11 +489,12 @@ export default function OnlineApp() {
       <section className="paper">Đang tải danh mục…</section>
     ) : page === 'catalog' ? (
       <Catalog
+        key={sid + '/' + term.catalogVersion}
         {...{ term, rooms: sourceRooms, courses, enrollments, setup: start, change: switchTo, notify }}
       />
     ) : page === 'create' ? (
       <LiveSetup
-        key={term.catalogVersion}
+        key={sid + '/' + term.catalogVersion}
         term={term}
         rooms={sourceRooms}
         courses={courses.length}
@@ -489,6 +538,7 @@ export default function OnlineApp() {
       <Usage batch={view} open={openRoom} />
     ) : (
       <Overview
+        key={rid}
         batch={view}
         {...{
           schedule,
@@ -500,7 +550,11 @@ export default function OnlineApp() {
       />
     )
   return (
-    <div className={'shell online' + (intro ? ' intro' : '') + (less ? ' no-motion' : '')}>
+    <div
+      className={
+        'shell online' + (compact ? ' compact' : '') + (intro ? ' intro' : '') + (less ? ' no-motion' : '')
+      }
+    >
       {intro && (
         <div className="splash" aria-hidden="true">
           <div>
@@ -513,6 +567,7 @@ export default function OnlineApp() {
         <aside>
           <button className="brand" title="ExamDesk" aria-label="Về tổng quan" onClick={() => go('home')}>
             <Mark />
+            <span>ExamDesk</span>
           </button>
           <nav className="rail" aria-label="Điều hướng">
             <div className="tabs-main" style={{ '--tab': Math.max(0, current) } as CSSProperties}>
@@ -537,8 +592,17 @@ export default function OnlineApp() {
               <span>Thêm</span>
             </button>
           </nav>
-          <button className="profile" aria-label="Hồ sơ" onClick={() => show('settings')}>
-            <Avatar />
+          <button
+            className="rail-toggle"
+            title={compact ? 'Hiện tên mục' : 'Thu gọn thanh bên'}
+            aria-label={compact ? 'Hiện tên mục' : 'Thu gọn thanh bên'}
+            onClick={() => {
+              setCompact(!compact)
+              save('compact', String(!compact))
+            }}
+          >
+            <PanelLeft size={17} />
+            <span>Thu gọn</span>
           </button>
         </aside>
         <main>
@@ -550,7 +614,9 @@ export default function OnlineApp() {
               <h1>{title}</h1>
               <p>
                 {term?.name || 'ExamDesk'}
-                {view && looking ? ' · ' + view.name : ''}
+                {view && looking
+                  ? ' · ' + result.data?.run.algorithm + ' · Giá trị khởi tạo ' + result.data?.run.seed
+                  : ''}
               </p>
             </div>
             <div className="header-actions">
@@ -571,9 +637,13 @@ export default function OnlineApp() {
                 <Bell />
                 {active && <i />}
               </button>
-              <button className="main-add dark-btn" aria-label="Xếp lịch" onClick={start}>
-                <Plus />
-                <span>Xếp lịch</span>
+              <button
+                className="main-add dark-btn"
+                aria-label={page === 'create' ? 'Về tổng quan' : active ? 'Theo dõi đợt' : 'Xếp lịch'}
+                onClick={page === 'create' ? () => go('home') : start}
+              >
+                {page === 'create' ? <LayoutGrid /> : active ? <Clock3 /> : <Plus />}
+                <span>{page === 'create' ? 'Tổng quan' : active ? 'Theo dõi đợt' : 'Xếp lịch'}</span>
               </button>
             </div>
           </header>
@@ -593,15 +663,58 @@ export default function OnlineApp() {
             <button className="textlink" onClick={() => go('new')}>
               + Học kỳ mới
             </button>
-            {bid && page !== 'compare' && (
-              <button className="soft-btn track" onClick={() => follow(bid)}>
+            {!editing && (
+              <button
+                title="Cập nhật từ máy chủ"
+                className="refresh-link"
+                aria-label="Cập nhật dữ liệu"
+                onClick={refresh}
+              >
+                <RefreshCw size={15} />
+              </button>
+            )}
+            {trackedId && !editing && (page !== 'compare' || trackedId !== bid) && (
+              <button
+                className={'soft-btn track' + (active ? ' tracking' : '')}
+                onClick={() => follow(trackedId)}
+              >
                 {active
-                  ? 'Đang xếp lịch · ' + batch?.runsFinished + '/' + batch?.runsTotal
+                  ? batch?.batchId === trackedId && ongoing(batch.status)
+                    ? 'Đang xếp · ' + batch.runsFinished + '/' + batch.runsTotal
+                    : 'Theo dõi đợt mới'
                   : 'So sánh lượt'}
                 <ArrowUpRight />
               </button>
             )}
           </div>
+          {((semesters.error && semesters.data) || (history.error && history.data)) && !editing && (
+            <div className="data-note" role="status">
+              Mất kết nối. Đang hiển thị dữ liệu lần đọc trước.
+              <button className="textlink" onClick={refresh}>
+                Thử lại
+              </button>
+            </div>
+          )}
+          {newer && !active && (looking || page === 'compare') && (
+            <div className="data-note">
+              Bạn đang xem đợt trước.
+              <button className="textlink" onClick={() => follow(freshBatch)}>
+                Mở đợt mới nhất <ChevronRight />
+              </button>
+            </div>
+          )}
+          {view &&
+            result.data &&
+            looking &&
+            term &&
+            result.data.run.snapshot.catalogVersion !== term.catalogVersion && (
+              <div className="data-note">
+                Danh mục đã thay đổi sau khi tạo lịch này.
+                <button className="textlink" onClick={start}>
+                  Xếp lại <ChevronRight />
+                </button>
+              </div>
+            )}
           <div className="view" key={page + sid + revision}>
             {fail ? (
               <section className="paper setup">
@@ -753,17 +866,16 @@ export default function OnlineApp() {
               onSubmit={(e) => {
                 e.preventDefault()
                 const vals = new FormData(e.currentTarget)
-                const n = String(vals.get('name')).trim() || name
-                rename(n)
-                save('name', n)
+                setCompact(vals.has('compact'))
+                save('compact', String(vals.has('compact')))
                 reduce(vals.has('less'))
                 save('less', String(vals.has('less')))
                 show(null)
               }}
             >
-              <label>
-                Tên hiển thị
-                <input name="name" defaultValue={name} required maxLength={28} />
+              <label className="check">
+                <input name="compact" type="checkbox" defaultChecked={compact} />
+                Thu gọn thanh bên trên máy tính
               </label>
               <label className="check">
                 <input type="checkbox" name="less" defaultChecked={less} />

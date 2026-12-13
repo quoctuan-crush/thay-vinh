@@ -209,6 +209,7 @@ export function toBatch(run: SolverResult): Batch {
     slots: snap.slots.length,
     made: dates[0],
     liveRooms: asRooms(snap.rooms),
+    liveSlots: snap.slots,
     runId: run.runId,
   }
 }

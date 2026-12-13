@@ -2,5 +2,5 @@
 setlocal
 cd /d "%~dp0"
 chcp 65001 >nul
-node run.cjs
+node apps\desktop\build.cjs
 if errorlevel 1 pause

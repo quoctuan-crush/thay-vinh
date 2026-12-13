@@ -4,15 +4,21 @@
 
 ## Chạy trên Windows
 
-1. Mở **Khoi-dong.cmd** từ thư mục dự án và giữ cửa sổ đó mở. Lần đầu, chương trình sẽ cài gói npm và biên dịch nếu máy chưa có bản dựng.
-2. Mở [ExamDesk](http://127.0.0.1:3000). Có thể kiểm tra kết nối tại [trang trạng thái](http://127.0.0.1:3000/api/v1/health) và thử 21 thao tác API tại [Swagger](http://127.0.0.1:3000/docs).
-3. Để dừng, chạy **Dung.cmd** trong cùng thư mục hoặc nhấn Ctrl+C trong cửa sổ chạy. Dữ liệu được giữ tại `.runtime/` của từng bản dự án. Chỉ chạy một bản dùng bộ cổng mặc định mỗi lần.
+1. Mở **Khoi-dong.cmd** để dùng cửa sổ [WinForms](apps/desktop/README.md). Lần đầu chương trình tải gói WebView2 từ Microsoft qua NuGet, biên dịch C# và chuẩn bị các dịch vụ. Máy cần có kết nối mạng ở lần cài đặt đầu.
+2. Bấm **Mở bản web** dưới cửa sổ hoặc truy cập [ExamDesk](http://127.0.0.1:3000). Web và WinForms dùng cùng máy chủ. Khi chỉ cần bản web và máy chủ chưa chạy, mở **Khoi-dong-web.cmd** và giữ cửa sổ lệnh mở. Xem [trạng thái](http://127.0.0.1:3000/api/v1/health) và [21 thao tác API](http://127.0.0.1:3000/docs).
+3. Đóng WinForms vẫn giữ dịch vụ để tiếp tục xếp lịch và sử dụng bản web. Chạy **Dung.cmd** từ thư mục đã khởi động dịch vụ khi muốn dừng tất cả. Cơ sở dữ liệu được giữ tại `.runtime/` của thư mục đó.
+
+### Sử dụng song song
+
+Hai cửa sổ đọc chung danh mục, đợt và kết quả. Trang Tổng quan và Lịch sử cập nhật sau vài giây, nút mũi tên tròn bên cạnh học kỳ cho phép cập nhật ngay. Màn hình chỉnh sửa giữ nguyên dữ liệu đang nhập. Nếu cửa sổ khác đã đổi danh mục, máy chủ đối chiếu phiên bản khi lưu và yêu cầu đọc lại nếu cần.
+
+Mỗi học kỳ có tối đa một đợt đang chạy. Bên trong đợt, mặc định hai lượt có thể chạy đồng thời. Cấu hình máy chủ cho phép từ một đến tám lượt. Đổi số cửa sổ không làm tăng số tiến trình xếp lịch. Tùy chọn giao diện và học kỳ đang chọn được lưu riêng ở mỗi trình duyệt.
 
 Mở riêng `giao-dien-xep-lich-thi.html` từ ổ đĩa sẽ vào chế độ minh họa ngoại tuyến, có dữ liệu trình duyệt và mẫu CSV riêng. Dùng địa chỉ HTTP ở trên để xếp lịch theo đăng ký cá nhân và lưu vào MongoDB.
 
 ### Cài trên máy mới
 
-Cần Node.js 22.12+ hoặc 24, npm, Python 3.12+ và chương trình `mongod` của MongoDB 7 trở lên. Trong PowerShell ở thư mục gốc, tạo môi trường Python một lần.
+WinForms cần Windows x64, .NET Framework 4.7.2 trở lên và WebView2 Runtime. Để chạy các dịch vụ, cần Node.js 22.12+ hoặc 24, npm, Python 3.12+ và chương trình `mongod` của MongoDB 7 trở lên. Trong PowerShell ở thư mục gốc, tạo môi trường Python một lần.
 
 ```powershell
 python -m venv .venv
@@ -29,7 +35,7 @@ Học kỳ **HK01** có hai môn, năm sinh viên, sáu lượt đăng ký, ba p
 1. Chọn **Xếp lịch**. Giữ DSATUR và WP, hai giá trị khởi tạo 17 và 31. Bốn tổ hợp tạo bốn lượt. Có thể bật **Dùng học tăng cường** ở phần điểm phạt.
 2. Bấm **Bắt đầu xếp lịch**. Khi đợt hoàn tất, chọn **Xem lịch** của một lượt hợp lệ. Bấm vào môn Toán để thấy một sinh viên chung với Lập trình Web.
 3. Đối chiếu lịch. SV02 thi cả hai môn nên hai môn phải ở hai ca khác nhau. Mỗi môn có ba chỗ. Hai ca liền nhau cùng ngày khiến điểm phạt là 3 + 1 = **4** với trọng số mặc định.
-4. Bấm **Theo môn** hoặc **Theo phòng**. Mỗi tệp chứa toàn bộ lịch đã chọn. Tổng sĩ số hoặc số chỗ đã phân phải bằng sáu.
+4. Trong **Lịch thi**, chọn **Danh sách** hoặc **Theo ca** để xem lịch. Bấm **Theo môn** hoặc **Theo phòng**. Mỗi tệp chứa toàn bộ lịch đã chọn. Tổng sĩ số hoặc số chỗ đã phân phải bằng sáu.
 5. Vào **Lịch sử** để xem đợt đã đóng, theo dõi đợt đang chạy hoặc yêu cầu hủy. Đóng tab không dừng tiến trình. Đợt bị hủy giữ lịch sử và khóa chức năng xuất của đợt đó.
 
 ### Nhập dữ liệu riêng

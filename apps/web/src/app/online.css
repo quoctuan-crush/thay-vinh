@@ -264,3 +264,253 @@
     width: 100%;
   }
 }
+
+/* More space for the timetable while keeping the original ExamDesk palette. */
+.online .brand span,
+.online .rail-toggle {
+  display: none;
+}
+.online .refresh-link {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffffb0;
+  color: var(--green);
+  margin-left: -6px;
+}
+.online .refresh-link:hover {
+  background: var(--paper);
+}
+.online .term-controls .tracking {
+  background: var(--soft);
+  color: var(--green);
+  font-weight: 650;
+}
+.online .data-note {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  background: #f9f4e5;
+  color: #6a531c;
+  padding: 11px 16px;
+  border-radius: 14px;
+  margin: 0 0 var(--gap);
+  font-size: 13px;
+}
+.online .data-note .textlink {
+  color: inherit;
+  font-weight: 680;
+}
+.online .data-note svg {
+  width: 16px;
+  height: 16px;
+}
+.online .pop small {
+  max-width: 115px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.online .greeting p {
+  overflow-wrap: anywhere;
+}
+.online .card-title p,
+.online .stat-note {
+  color: #595e59;
+}
+.online .rail {
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+@media (min-width: 1040px) {
+  .online {
+    --pad: clamp(22px, 2.25vw, 42px);
+    --gap: clamp(15px, 1.22vw, 22px);
+  }
+  .online:not(.compact) .workspace {
+    grid-template-columns: clamp(160px, 13.5vw, 200px) minmax(0, 1fr);
+    gap: clamp(21px, 2vw, 34px);
+  }
+  .online main {
+    padding-top: 22px;
+  }
+  .online header {
+    margin-bottom: 17px;
+  }
+  .online .header-actions {
+    flex-shrink: 0;
+  }
+  .online .greeting h1 {
+    font-size: clamp(25px, 2vw, 34px);
+  }
+  .online .searchbtn {
+    width: clamp(225px, 22vw, 350px);
+  }
+  .online aside {
+    padding: 26px 0 18px;
+    gap: 21px;
+  }
+  .online:not(.compact) .brand {
+    display: flex;
+    gap: 9px;
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 3px;
+  }
+  .online:not(.compact) .brand .mark {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  .online:not(.compact) .brand span {
+    display: block;
+    color: var(--green);
+    font-size: 21px;
+    font-weight: 760;
+    letter-spacing: -0.05em;
+  }
+  .online:not(.compact) .rail {
+    border-radius: 26px;
+    padding: 10px;
+    gap: 36px;
+    min-height: 0;
+  }
+  .online:not(.compact) :is(.tabs-main, .rail-foot) {
+    width: 100%;
+    gap: 5px;
+    --move: 51px;
+  }
+  .online:not(.compact) .indicator {
+    width: 100%;
+    border-radius: 16px;
+    height: 46px;
+    background: #173f32;
+  }
+  .online:not(.compact) .rail button:not(.mobile-menu),
+  .online .rail-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 15px;
+    font-size: 13px;
+    font-weight: 590;
+    width: 100%;
+    height: 46px;
+    flex-shrink: 0;
+    border-radius: 16px;
+  }
+  .online:not(.compact) .rail button span {
+    position: static;
+    opacity: 1;
+    transform: none;
+    color: inherit;
+    background: none;
+    padding: 0;
+    font-size: 13px;
+  }
+  .online .rail button svg {
+    width: 19px;
+    height: 19px;
+  }
+  .online .rail-toggle {
+    color: #4c554e;
+    height: 33px;
+    justify-content: center;
+    font-size: 12px;
+  }
+  .online .rail-toggle:hover {
+    background: #ffffff9e;
+  }
+  .online.compact .rail-toggle span {
+    display: none;
+  }
+  .online .paper.metric {
+    min-height: 130px;
+    padding: 20px 22px;
+    gap: 18px;
+  }
+  .online .stat-value > b {
+    font-size: clamp(30px, 2.55vw, 41px);
+  }
+  .online .stat-value {
+    gap: 8px;
+    flex-wrap: wrap;
+    row-gap: 3px;
+  }
+  .online .stat-heading {
+    font-size: 15px;
+  }
+  .online .graph,
+  .online .donut-card {
+    height: clamp(308px, 23vw, 365px);
+  }
+  .online .stat-note {
+    font-size: 12px;
+  }
+  .online .donut-content {
+    gap: 8px;
+  }
+  .online .legend {
+    min-width: 100px;
+    flex-basis: 105px;
+  }
+  .online .legend button {
+    gap: 7px;
+    font-size: 12px;
+  }
+  .online .stat-badge {
+    padding: 4px 6px;
+  }
+  .online .card-title .textlink {
+    color: var(--green);
+  }
+  .online .quick-rooms {
+    gap: 10px;
+  }
+}
+@media (min-width: 1040px) and (max-width: 1240px) {
+  .online .paper.metric {
+    padding: 17px;
+  }
+  .online .stat-note {
+    display: none;
+  }
+  .online .donut-card .textlink {
+    font-size: 0;
+    gap: 0;
+  }
+  .online .donut-card {
+    padding-inline: 16px;
+  }
+}
+@media (max-height: 685px) and (min-width: 1040px) {
+  .online aside {
+    padding-block: 12px;
+    gap: 9px;
+  }
+  .online:not(.compact) :is(.tabs-main, .rail-foot) {
+    gap: 1px;
+    --move: 47px;
+  }
+  .online:not(.compact) .rail {
+    gap: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .online .term-controls {
+    gap: 8px;
+  }
+  .online .term-controls .refresh-link {
+    margin-left: 0;
+  }
+  .online .weekday {
+    font-size: 11px;
+  }
+  .online .term-controls .selectbox select {
+    max-width: 116px;
+  }
+}

@@ -3,6 +3,16 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  winforms:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Compile the WinForms client
+        run: node apps/desktop/build.cjs --build
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -38,7 +48,9 @@ jobs:
           node tests/integration/http.mjs
           npm install --prefix "$RUNNER_TEMP/ui" --no-audit --no-fund playwright@1.56.1
           "$RUNNER_TEMP/ui/node_modules/.bin/playwright" install --with-deps chromium
-          PLAYWRIGHT_PATH="$RUNNER_TEMP/ui/node_modules/playwright" npm --prefix apps/web run test:e2e
+          export PLAYWRIGHT_PATH="$RUNNER_TEMP/ui/node_modules/playwright"
+          npm --prefix apps/web run test:e2e
+          npm --prefix apps/web run test:parallel
       - name: Stop local stack
         if: always() && env.INTERNAL_TOKEN != ''
         run: docker compose -f infra/compose.yaml down

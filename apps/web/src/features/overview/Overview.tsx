@@ -64,73 +64,91 @@ function Distribution({ batch, schedule }: Pick<Props, 'batch' | 'schedule'>) {
   const [shift, setShift] = useState('all')
   const [hover, setHover] = useState<number | null>(null)
   const [page, setPage] = useState(0)
-  const n = Math.min(7, batch.dayCount - page * 7)
+  const bySlot = batch.dayCount === 1 && batch.liveSlots?.length ? batch.liveSlots : undefined
+  const n = bySlot?.length ?? Math.min(7, batch.dayCount - page * 7)
   const items = Array.from({ length: n }, (_, i) => {
-    const date = examDate(batch, page * 7 + i)
+    const date = bySlot?.[i]?.date ?? examDate(batch, page * 7 + i)
     const exams = batch.exams.filter(
-      (e) => e.date === date && (shift === 'all' || (shift === 'am' ? morning(e) : !morning(e))),
+      (e) =>
+        e.date === date &&
+        (!bySlot || e.group === bySlot[i].slotId) &&
+        (shift === 'all' || (shift === 'am' ? morning(e) : !morning(e))),
     )
     return { date, exams, cnt: exams.length, w: day(date).getDay() }
   })
   const max = Math.max(...items.map((x) => x.cnt))
-  const top = Math.max(4, Math.ceil((max + 1) / 4) * 4)
+  const ticks = bySlot && max < 3 ? max + 1 : 4
+  const top = Math.max(ticks, Math.ceil((max + 1) / ticks) * ticks)
   const active = hover != null && items[hover] ? hover : items.findIndex((x) => x.cnt === max)
   const total = items.reduce((sum, d) => sum + d.cnt, 0)
   return (
     <section className="paper graph enter" style={ease(3)}>
       <div className="card-title">
         <div>
-          <h2>Phân bố lịch thi</h2>
+          <h2>{bySlot ? 'Môn thi theo ca' : 'Phân bố lịch thi'}</h2>
           <p>
-            {total} môn thi · {shortDate(items[0].date)} – {shortDate(items[n - 1].date)}
+            {total} môn thi · {shortDate(items[0].date)}
+            {!bySlot && ' – ' + shortDate(items[n - 1].date)}
           </p>
         </div>
-        <div className="controls">
-          {batch.dayCount > 7 && (
-            <button
-              className="selectbox swap"
-              onClick={() => setPage((page + 1) % Math.ceil(batch.dayCount / 7))}
-            >
-              Tuần {page + 1}
-              <ChevronRight size={14} />
-            </button>
-          )}
-          <label className="selectbox">
-            <CalendarDays size={15} />
-            <select
-              aria-label="Lọc lịch theo buổi"
-              value={shift}
-              onChange={(e) => setShift(e.target.value)}
-            >
-              <option value="all">Cả ngày</option>
-              <option value="am">Buổi sáng</option>
-              <option value="pm">Buổi chiều</option>
-            </select>
-            <ChevronDown size={15} />
-          </label>
-        </div>
+        {bySlot ? (
+          <button className="textlink" onClick={() => schedule()}>
+            Xem lịch <ArrowUpRight size={15} />
+          </button>
+        ) : (
+          <div className="controls">
+            {batch.dayCount > 7 && (
+              <button
+                className="selectbox swap"
+                onClick={() => setPage((page + 1) % Math.ceil(batch.dayCount / 7))}
+              >
+                Tuần {page + 1}
+                <ChevronRight size={14} />
+              </button>
+            )}
+            <label className="selectbox">
+              <CalendarDays size={15} />
+              <select
+                aria-label="Lọc lịch theo buổi"
+                value={shift}
+                onChange={(e) => setShift(e.target.value)}
+              >
+                <option value="all">Cả ngày</option>
+                <option value="am">Buổi sáng</option>
+                <option value="pm">Buổi chiều</option>
+              </select>
+              <ChevronDown size={15} />
+            </label>
+          </div>
+        )}
       </div>
       <div className="plot">
         <div className="gridlines">
-          {[4, 3, 2, 1, 0].map((k) => (
-            <span key={k} style={{ top: (4 - k) * 25 + '%' }}>
-              <i>{(top * k) / 4}</i>
+          {Array.from({ length: ticks + 1 }, (_, i) => ticks - i).map((k) => (
+            <span key={k} style={{ top: ((ticks - k) * 100) / ticks + '%' }}>
+              <i>{(top * k) / ticks}</i>
             </span>
           ))}
         </div>
         <div className="bars" onMouseLeave={() => setHover(null)}>
           {items.map(({ date, w, cnt, exams }, i) => {
             const show = i === active
-            const title = daysLong[w] + ', ' + shortDate(date)
+            const title = bySlot
+              ? bySlot[i].time + ' · ' + bySlot[i].slotId
+              : daysLong[w] + ', ' + shortDate(date)
             return (
               <button
-                key={date}
+                key={bySlot?.[i].slotId ?? date}
                 className={'column' + (show ? ' highlight' : '')}
                 aria-label={title + ' · ' + cnt + ' môn. Xem lịch'}
                 onMouseEnter={() => setHover(i)}
                 onFocus={() => setHover(i)}
                 onBlur={() => setHover(null)}
-                onClick={() => schedule('date:' + date + ':' + shift)}
+                onClick={() =>
+                  schedule(
+                    bySlot ? 'clock:' + bySlot[i].time.replace(':', '.') : 'date:' + date + ':' + shift,
+                  )
+                }
               >
                 <span className="pillar" style={{ height: Math.max(1.2, (100 * cnt) / top) + '%' }}>
                   <span className="bar" style={{ '--b': i } as CSSProperties} />
@@ -141,12 +159,12 @@ function Distribution({ batch, schedule }: Pick<Props, 'batch' | 'schedule'>) {
                         {cnt} môn thi
                       </strong>
                       <small>
-                        {shortDate(date)} · {formatNum(attendees(exams))} lượt
+                        {bySlot?.[i].slotId ?? shortDate(date)} · {formatNum(attendees(exams))} lượt
                       </small>
                     </span>
                   )}
                 </span>
-                <span className="weekday">{weekdays[w]}</span>
+                <span className="weekday">{bySlot?.[i].time ?? weekdays[w]}</span>
               </button>
             )
           })}
@@ -243,8 +261,8 @@ export default function Overview({ batch, schedule, goRooms, openRoom, openExam,
       icon: BookOpen,
       label: 'Môn thi',
       value: exams.length,
-      badge: batch.dayCount + ' ngày',
-      note: 'trong đợt này',
+      badge: batch.runId ? new Set(exams.map((e) => e.group)).size + ' ca thi' : batch.dayCount + ' ngày',
+      note: batch.runId ? 'trong ' + new Set(exams.map((e) => e.date)).size + ' ngày' : 'trong đợt này',
     },
     {
       icon: Users,
@@ -255,10 +273,10 @@ export default function Overview({ batch, schedule, goRooms, openRoom, openExam,
     },
     {
       icon: Building2,
-      label: 'Phòng thi',
+      label: batch.runId ? 'Phòng đã dùng' : 'Phòng thi',
       value: allocated,
       badge: Math.round((allocated / Math.max(1, rooms.length)) * 100) + '%',
-      note: 'số phòng đã dùng',
+      note: batch.runId ? 'trên ' + rooms.length + ' phòng' : 'số phòng đã dùng',
     },
   ]
   return (
@@ -277,7 +295,7 @@ export default function Overview({ batch, schedule, goRooms, openRoom, openExam,
             </span>
             {label}
             <span className="dots">
-              <Ellipsis size={18} />
+              {batch.runId ? <ArrowUpRight size={16} /> : <Ellipsis size={18} />}
             </span>
           </span>
           <span className="stat-value">
@@ -289,7 +307,7 @@ export default function Overview({ batch, schedule, goRooms, openRoom, openExam,
           </span>
         </button>
       ))}
-      <Distribution batch={batch} schedule={schedule} />
+      <Distribution key={batch.runId} batch={batch} schedule={schedule} />
       <Donut batch={batch} schedule={schedule} stats={stats} />
       <div className="bottom-row">
         <section className="paper upcoming enter" style={ease(5)}>
