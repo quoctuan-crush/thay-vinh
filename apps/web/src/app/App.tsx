@@ -83,7 +83,7 @@ function loadData(): Data {
   } catch {}
   return { batches: [demo()], current: 1, favs: [], name: 'Quốc Tuấn', lessMotion: false, read: 0 }
 }
-function Mark() {
+export function Mark() {
   return (
     <svg viewBox="0 0 56 56" className="mark" fill="currentColor" aria-hidden="true">
       {Array.from({ length: 24 }, (_, i) => (
@@ -97,7 +97,7 @@ function Mark() {
     </svg>
   )
 }
-function Avatar() {
+export function Avatar() {
   return (
     <svg className="avatar" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <circle cx="24" cy="24" r="24" fill="#cbdbdb" />
@@ -112,7 +112,15 @@ function Avatar() {
     </svg>
   )
 }
-function Modal({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
+export function Modal({
+  title,
+  children,
+  close,
+}: {
+  title: string
+  children: ReactNode
+  close: () => void
+}) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const el = ref.current!
@@ -143,7 +151,7 @@ function Modal({ title, children, close }: { title: string; children: ReactNode;
     </dialog>
   )
 }
-function Details({ items }: { items: Array<[string, ReactNode]> }) {
+export function Details({ items }: { items: Array<[string, ReactNode]> }) {
   return (
     <dl className="detail-list">
       {items.map(([name, value]) => (
@@ -415,7 +423,7 @@ export default function App() {
           </div>
           <footer>
             <span>
-              ExamDesk <i /> {demoLabel ? 'Dữ liệu minh họa' : 'Lịch thử trên thiết bị'}
+              ExamDesk <i /> {demoLabel ? 'Ngoại tuyến · Dữ liệu mẫu' : 'Ngoại tuyến · Lịch thử'}
             </span>
             <button onClick={() => setPopup('help')}>
               Hướng dẫn <ArrowUpRight size={13} />
@@ -641,8 +649,9 @@ export default function App() {
                 đang hiển thị.
               </p>
               <p className="hint">
-                Đây là bản giao diện chạy trên thiết bị. Chưa kết nối máy chủ, chưa đối chiếu từng sinh viên
-                hay giám thị. Chỉ dùng dữ liệu mẫu để thử.
+                Bạn đang mở tệp ngoại tuyến. Chạy hệ thống theo hướng dẫn ở thư mục gốc rồi mở{' '}
+                <a href="http://127.0.0.1:3000/">bản kết nối máy chủ</a> để kiểm tra đăng ký từng sinh viên
+                và số giám thị. Chỉ dùng dữ liệu mẫu ở chế độ này.
               </p>
               <button
                 className="soft-btn"

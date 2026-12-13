@@ -1,0 +1,30 @@
+{
+  "name": "@examdesk/api",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "dev": "tsx watch src/main.ts",
+    "test": "node --test test/*.test.cjs",
+    "contracts": "npm run build && node dist/openapi.js ../../packages/api-contracts/openapi/public.json && openapi-typescript ../../packages/api-contracts/openapi/public.json -o ../../packages/api-contracts/src/generated/public.ts && openapi-typescript ../../packages/api-contracts/openapi/internal.json -o ../../packages/api-contracts/src/generated/internal.ts"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "express": "^5.1.0",
+    "mongoose": "^8.19.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.2.0",
+    "@nestjs/swagger": "^11.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.17.0",
+    "@types/express": "^5.0.3",
+    "typescript": "~5.8.3",
+    "tsx": "^4.20.0",
+    "openapi-typescript": "^7.10.0"
+  }
+}

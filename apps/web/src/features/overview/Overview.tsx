@@ -17,10 +17,14 @@ import {
   day,
   daysLong,
   formatNum,
-  forms,
+  morning,
+  displayTime,
+  examDate,
+  categoryNames,
+  allocations,
   hues,
   offset,
-  rooms,
+  rooms as demoRooms,
   shortDate,
   times,
   weekdays,
@@ -62,9 +66,9 @@ function Distribution({ batch, schedule }: Pick<Props, 'batch' | 'schedule'>) {
   const [page, setPage] = useState(0)
   const n = Math.min(7, batch.dayCount - page * 7)
   const items = Array.from({ length: n }, (_, i) => {
-    const date = offset(batch.start, page * 7 + i)
+    const date = examDate(batch, page * 7 + i)
     const exams = batch.exams.filter(
-      (e) => e.date === date && (shift === 'all' || (shift === 'am' ? e.slot < 2 : e.slot >= 2)),
+      (e) => e.date === date && (shift === 'all' || (shift === 'am' ? morning(e) : !morning(e))),
     )
     return { date, exams, cnt: exams.length, w: day(date).getDay() }
   })
@@ -83,7 +87,10 @@ function Distribution({ batch, schedule }: Pick<Props, 'batch' | 'schedule'>) {
         </div>
         <div className="controls">
           {batch.dayCount > 7 && (
-            <button className="selectbox swap" onClick={() => setPage(1 - page)}>
+            <button
+              className="selectbox swap"
+              onClick={() => setPage((page + 1) % Math.ceil(batch.dayCount / 7))}
+            >
               Tuần {page + 1}
               <ChevronRight size={14} />
             </button>
@@ -151,12 +158,13 @@ function Distribution({ batch, schedule }: Pick<Props, 'batch' | 'schedule'>) {
 function Donut({ batch, schedule, stats }: Pick<Props, 'batch' | 'schedule' | 'stats'>) {
   const [active, focus] = useState(-1)
   const total = batch.exams.length
+  const forms = categoryNames(batch)
   const segments = forms.map((_, i) => batch.exams.filter((e) => e.form === i).length)
   let prev = 0
   return (
     <section className="paper donut-card enter" style={ease(4)}>
       <div className="card-title">
-        <h2>Hình thức thi</h2>
+        <h2>{batch.runId ? 'Số phòng mỗi môn' : 'Hình thức thi'}</h2>
         <button className="textlink" onClick={() => stats(3)}>
           Chi tiết <ArrowUpRight size={15} />
         </button>
@@ -225,10 +233,11 @@ function Donut({ batch, schedule, stats }: Pick<Props, 'batch' | 'schedule' | 's
 
 export default function Overview({ batch, schedule, goRooms, openRoom, openExam, stats }: Props) {
   const exams = batch.exams
+  const rooms = batch.liveRooms ?? demoRooms
   const now = Date.now()
-  const upcoming = exams.filter((e) => Date.parse(e.date + 'T' + times[e.slot] + ':00+07:00') >= now)
+  const upcoming = exams.filter((e) => Date.parse(e.date + 'T' + displayTime(e) + ':00+07:00') >= now)
   const preview = upcoming.length ? upcoming.slice(0, 3) : exams.slice(-3)
-  const allocated = new Set(exams.map((e) => e.room)).size
+  const allocated = new Set(exams.flatMap((e) => allocations(e).map((r) => r.roomId))).size
   const metrics = [
     {
       icon: BookOpen,
@@ -248,7 +257,7 @@ export default function Overview({ batch, schedule, goRooms, openRoom, openExam,
       icon: Building2,
       label: 'Phòng thi',
       value: allocated,
-      badge: Math.round((allocated / rooms.length) * 100) + '%',
+      badge: Math.round((allocated / Math.max(1, rooms.length)) * 100) + '%',
       note: 'số phòng đã dùng',
     },
   ]
@@ -305,11 +314,13 @@ export default function Overview({ batch, schedule, goRooms, openRoom, openExam,
                 </span>
                 <span className="inline">
                   <Clock3 />
-                  {times[e.slot]}
+                  {displayTime(e)}
                 </span>
                 <span className="inline place">
                   <MapPin />
-                  {e.room}
+                  {e.allocations?.length && e.allocations.length > 1
+                    ? e.allocations.length + ' phòng'
+                    : e.room}
                 </span>
                 <ChevronRight className="faded" size={16} />
               </button>
@@ -324,7 +335,7 @@ export default function Overview({ batch, schedule, goRooms, openRoom, openExam,
             </button>
           </div>
           <div className="quick-rooms">
-            {[rooms[0], rooms[3], rooms[6]].map((r) => (
+            {(batch.liveRooms ? rooms.slice(0, 3) : [rooms[0], rooms[3], rooms[6]]).map((r) => (
               <button key={r.id} onClick={() => openRoom(r.id)}>
                 <span className="art">
                   <CampusArt variant={r.art} />

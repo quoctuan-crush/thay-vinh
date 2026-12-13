@@ -5,6 +5,10 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 
 const notices = [
   'react',
+  'zod',
+  '@tanstack/react-query',
+  '@tanstack/query-core',
+  'react-hook-form',
   'react-dom',
   'scheduler',
   'lucide-react',
@@ -14,6 +18,8 @@ const notices = [
   .join('\n\n')
 export default defineConfig({
   base: './',
+  server: { proxy: { '/api': 'http://127.0.0.1:3000' } },
+  preview: { proxy: { '/api': 'http://127.0.0.1:3000' } },
   plugins: [
     react(),
     viteSingleFile(),

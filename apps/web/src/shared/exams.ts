@@ -15,6 +15,8 @@ export type Exam = {
   date: string
   slot: number
   room: string
+  clock?: string
+  allocations?: Array<{ roomId: string; building: string; allocated: number; capacity: number }>
 }
 export type Batch = {
   id: number
@@ -24,7 +26,16 @@ export type Batch = {
   dayCount: number
   slots: number
   made: string
+  liveRooms?: Room[]
+  dates?: string[]
+  runId?: string
 }
+export const displayTime = (e: Exam) => e.clock ?? times[e.slot]
+export const morning = (e: Exam) => (e.clock ? e.clock < '12:00' : e.slot < 2)
+export const examDate = (batch: Batch, i: number) => batch.dates?.[i] ?? offset(batch.start, i)
+export const allocations = (e: Exam) => e.allocations ?? [{ roomId: e.room, allocated: e.count }]
+export const categoryNames = (batch: Batch) =>
+  batch.runId ? ['1 phòng', '2 phòng', '3 phòng', '4+ phòng'] : forms
 
 const blocks = ['A', 'B', 'C', 'D', 'E', 'F']
 export const rooms: Room[] = blocks.flatMap((block, b) =>
@@ -64,7 +75,8 @@ export const normalize = (str: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
     .trim()
-export const occupied = (exams: Exam[], id: string) => exams.filter((e) => e.room === id)
+export const occupied = (exams: Exam[], id: string) =>
+  exams.filter((e) => allocations(e).some((r) => r.roomId === id))
 export const attendees = (exams: Exam[]) => exams.reduce((sum, e) => sum + e.count, 0)
 export const compareExam = (a: Exam, b: Exam) =>
   a.date.localeCompare(b.date) || a.slot - b.slot || a.room.localeCompare(b.room)

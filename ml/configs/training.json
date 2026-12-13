@@ -1,0 +1,12 @@
+{
+  "seed": 17,
+  "episodes": 96,
+  "batchSize": 24,
+  "bufferSize": 1500,
+  "learningRate": 0.003,
+  "discount": 0.92,
+  "targetInterval": 40,
+  "steps": 4,
+  "valEvery": 24,
+  "variants": [17, 31, 43]
+}

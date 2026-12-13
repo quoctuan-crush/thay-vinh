@@ -7,7 +7,10 @@ import {
   offset,
   normalize,
   times,
-  forms,
+  examDate,
+  morning,
+  displayTime,
+  categoryNames,
   hues,
   csv,
   fullDate,
@@ -19,22 +22,25 @@ export function Schedule({
   batch,
   filter,
   open,
+  extra,
 }: {
   batch: Batch
   filter: string
+  extra?: React.ReactNode
   open: (e: Exam) => void
 }) {
+  const forms = categoryNames(batch)
   const [tag, v, w] = filter.split(':')
   const [date, setDate] = useState(tag === 'date' ? v : '')
   const [form, setForm] = useState(tag === 'form' ? v : '')
   const [shift, setShift] = useState(w || 'all')
   const [query, setQuery] = useState('')
-  const dates = Array.from({ length: batch.dayCount }, (_, i) => offset(batch.start, i))
+  const dates = Array.from({ length: batch.dayCount }, (_, i) => examDate(batch, i))
   const rows = batch.exams.filter(
     (e) =>
       (!date || e.date === date) &&
       (!form || String(e.form) === form) &&
-      (shift === 'all' || (shift === 'am' ? e.slot < 2 : e.slot >= 2)) &&
+      (shift === 'all' || (shift === 'am' ? morning(e) : !morning(e))) &&
       normalize([e.name, e.id, e.group, e.room].join(' ')).includes(normalize(query)),
   )
   const clear = () => {
@@ -52,10 +58,12 @@ export function Schedule({
             {rows.length} môn · {formatNum(attendees(rows))} lượt dự thi
           </p>
         </div>
-        <button className="dark-btn" disabled={!rows.length} onClick={() => csv(rows)}>
-          <Download />
-          Xuất CSV
-        </button>
+        {extra ?? (
+          <button className="dark-btn" disabled={!rows.length} onClick={() => csv(rows)}>
+            <Download />
+            Xuất CSV
+          </button>
+        )}
       </div>
       <div className="days-strip">
         <button onClick={() => setDate('')} className={!date ? 'on' : ''}>
@@ -73,15 +81,19 @@ export function Schedule({
           <Search size={16} />
           <input
             aria-label="Tìm trong lịch"
-            placeholder="Môn, mã lớp hoặc phòng"
+            placeholder="Môn, ca hoặc phòng"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
         <label className="selectbox">
-          <select aria-label="Hình thức thi" value={form} onChange={(e) => setForm(e.target.value)}>
-            <option value="">Mọi hình thức</option>
+          <select
+            aria-label={batch.runId ? 'Số phòng' : 'Hình thức thi'}
+            value={form}
+            onChange={(e) => setForm(e.target.value)}
+          >
+            <option value="">{batch.runId ? 'Mọi số phòng' : 'Mọi hình thức'}</option>
             {forms.map((s, i) => (
               <option value={i} key={s}>
                 {s}
@@ -111,7 +123,7 @@ export function Schedule({
           <span>Giờ thi</span>
           <span>Phòng</span>
           <span>Sĩ số</span>
-          <span>Hình thức</span>
+          <span>{batch.runId ? 'Số phòng' : 'Hình thức'}</span>
           <span />
         </div>
         {rows.map((e) => (
@@ -123,8 +135,12 @@ export function Schedule({
               </small>
             </span>
             <span>{fullDate(e.date)}</span>
-            <span>{times[e.slot]}</span>
-            <span className="room-code">{e.room}</span>
+            <span>{displayTime(e)}</span>
+            <span className="room-code" title={e.room}>
+              {e.allocations && e.allocations.length > 1
+                ? e.allocations[0].roomId + ' +' + (e.allocations.length - 1)
+                : e.room}
+            </span>
             <span>{e.count}</span>
             <span className="form-label">
               <i style={{ background: hues[e.form] }} />

@@ -1,40 +1,51 @@
 # ExamDesk · Giao diện xếp lịch thi
 
-Mở `giao-dien-xep-lich-thi.html` tại thư mục gốc của dự án để dùng bản đã đóng gói. Toàn bộ phông chữ, biểu tượng, hình minh họa và mã ứng dụng có sẵn trong tệp. Có thể dùng ngoại tuyến.
+## Kết nối hệ thống
 
-## Chạy mã nguồn
+Khởi động MongoDB, bộ giải và API theo hướng dẫn ở thư mục gốc. Mở [ExamDesk](http://127.0.0.1:3000/) bằng trình duyệt. Trang gửi yêu cầu đến `/api/v1` trên cùng máy chủ. Nếu mất kết nối, trang báo lỗi và cho phép thử lại.
 
-Mở terminal tại `apps/web/` với Node.js 22.12+ hoặc 24 và npm.
+1. Chọn học kỳ hoặc bấm **+ Học kỳ mới**. Mỗi ngày cần từ 2 đến 6 ca. Điền số giám thị có mặt, số phòng tối đa trong ca và số giám thị cần cho mỗi phòng.
+2. Vào **Danh mục** để thêm phòng, sức chứa, loại phòng và các ca mở cửa. Tải CSV mẫu, chỉnh dữ liệu, chọn tệp rồi kiểm tra phần xem trước. **Lưu danh mục** thay thế toàn bộ môn và đăng ký của học kỳ đã chọn.
+3. Chọn **Xếp lịch**, đánh dấu các thuật toán và nhập các giá trị khởi tạo khác nhau. Mỗi cặp thuật toán và giá trị khởi tạo tạo một lượt. Mở các mục bên dưới để chọn phòng, chỉnh điểm phạt và bật tối ưu khi mô hình sẵn sàng.
+4. Chọn **Bắt đầu xếp lịch**. Có thể yêu cầu hủy khi đợt đang chạy. Đóng trang vẫn giữ công việc trên máy chủ. Mở **Lịch sử** để theo dõi hoặc so sánh lại.
+5. Chọn **Xem lịch** ở lượt thành công của đợt hoàn tất. Mở từng môn để xem phân bổ phòng và các môn có sinh viên chung. Hai nút xuất CSV tải toàn bộ lịch của lượt đã chọn theo môn hoặc theo phòng.
+
+### Tệp đăng ký
+
+Dùng CSV UTF-8, dấu phẩy hoặc dấu chấm phẩy. Mỗi dòng là một cặp sinh viên và môn. Sinh viên có thể đăng ký nhiều môn. Với cùng mã môn, các dòng phải thống nhất tên, ca được phép và yêu cầu phòng máy.
+
+```csv
+ma_sv,ma_mon,ten_mon,ca_cho_phep,phong_may
+SV01,MATH,Toán,,0
+SV02,MATH,Toán,,0
+SV02,WEB,Lập trình Web,C1|C2,1
+```
+
+Cột ca để trống cho phép mọi ca hiện có, hoặc dùng dấu `|` để ngăn các mã ca. Giá trị `1` ở cột cuối yêu cầu phòng máy. Dùng đúng mã ca đã khai báo trong học kỳ. Cũng có thể dùng tệp chỉ gồm ba cột đầu nếu mọi môn thi được ở tất cả các ca và không yêu cầu phòng máy.
+
+## Chạy giao diện khi phát triển
+
+Mở terminal ở `apps/web` với Node.js 22.12+ hoặc 24 và npm.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-`npm run build` kiểm tra kiểu TypeScript rồi tạo một tệp độc lập ở `dist/index.html`. Có thể sao chép tệp này ra thư mục gốc và đổi tên thành `giao-dien-xep-lich-thi.html`.
+Vite chuyển tiếp `/api` tới `http://127.0.0.1:3000`. Chạy `npm run build` để kiểm tra TypeScript rồi đóng gói vào `dist/index.html`. NestJS phục vụ thư mục này.
 
-## Dùng thử
+### Kiểm thử trình duyệt
 
-1. Trên Tổng quan, chọn ngày trong biểu đồ cột hoặc hình thức trong biểu đồ vòng để mở lịch đã lọc.
-2. Dùng Ctrl + K để tìm môn, lớp và phòng. Trong Phòng thi, chọn ngôi sao để lưu một phòng.
-3. Chọn Xếp lịch. Có thể giữ 42 môn minh họa hoặc tải tệp mẫu rồi chọn CSV riêng. Tệp UTF-8 có hàng tiêu đề `ma_mon,ten_mon,lop,si_so,hinh_thuc,so_phut`. Mỗi dòng tương ứng một môn có mã riêng, thuộc một lớp. Tối đa 300 môn và 500 KB.
-4. Chọn ngày bắt đầu, số ngày liên tiếp và số ca mỗi ngày. Xem kết quả trước khi lưu. Chọn Lịch sử để mở lại các đợt đã lưu.
-5. Xuất CSV tải các dòng đang hiển thị. Tệp kết quả có thêm ngày, ca và phòng nên khác mẫu nhập.
+Dùng cơ sở dữ liệu kiểm thử riêng. Mỗi lần chạy tạo một học kỳ có tiền tố `UITEST-` cùng dữ liệu và kết quả để kiểm tra lại. Cài Playwright và Chromium hoặc đặt `PLAYWRIGHT_PATH` trỏ tới module Playwright có sẵn và `CHROME_PATH` trỏ tới Chrome. Đặt `WEB_URL` theo địa chỉ hệ thống đang chạy, mặc định là `http://127.0.0.1:3000`. Chạy `npm run test:e2e` để kiểm tra nhập liệu, xử lý dòng trùng, tạo và theo dõi đợt, tải hai tệp CSV, xem môn có sinh viên chung và điều hướng trên hai cỡ màn hình.
 
-## Cấu trúc
+## Bản thử ngoại tuyến
 
-- `src/app/` chứa khung điều hướng, hộp thoại và các kiểu hiển thị.
-- `src/features/overview/` chứa bảng tổng quan và thống kê sử dụng phòng.
-- `src/features/timetable/` chứa bảng lịch, bộ lọc và nút xuất.
-- `src/features/rooms/` chứa thư viện phòng và sáu minh họa tòa nhà vẽ bằng SVG.
-- `src/features/batches/` chứa biểu mẫu nhập CSV, thiết lập và xem trước đợt.
-- `src/features/history/` cho phép chọn lại lịch cũ.
-- `src/shared/exams.ts` chứa dữ liệu mẫu, xếp lịch thử, kiểm tra ràng buộc và xuất CSV.
+Mở trực tiếp `giao-dien-xep-lich-thi.html` hoặc `dist/index.html` qua `file://` để xem bản minh họa, có nhãn **Ngoại tuyến**. Bản này dùng dữ liệu trình duyệt, bộ xếp thử theo lớp và tệp riêng gồm các cột `ma_mon,ten_mon,lop,si_so,hinh_thuc,so_phut`. Chỉ dùng dữ liệu mẫu. Bản thử chưa xét đăng ký cá nhân, giám thị hay ca đóng phòng. Dữ liệu thử lưu cục bộ trong khóa `examdesk-local:1` và tách biệt với lịch trên máy chủ.
 
-## Phạm vi
+## Mã nguồn
 
-Bản frontend React chạy tại trình duyệt, dùng localStorage. Các trình duyệt và địa chỉ mở tệp khác nhau có thể dùng vùng lưu khác nhau. Chỉ nên thử với dữ liệu minh họa. Để xóa dữ liệu, xóa khóa `examdesk-local:1` trong bộ nhớ cục bộ của trang.
-
-Bộ xếp thử ưu tiên môn thực hành và lớp đông, sau đó lần lượt tìm ngày, ca và phòng còn phù hợp. Kiểm tra trùng lớp, trùng phòng, sức chứa và phòng máy. Mỗi lớp được coi là một nhóm sinh viên. Bản thử chưa xét danh sách đăng ký cá nhân, công tác giám thị, phòng đóng hay phòng dùng chung. Đợt dài hơn bảy ngày có thể chuyển tuần trên biểu đồ. Nếu quá trình tìm chỗ thất bại, người dùng có thể đổi cấu hình. Đó không phải kết luận bài toán vô nghiệm.
-
-Thiết kế hệ thống đầy đủ nằm ở `luong-xep-lich-thi.html`. Giao diện mẫu chưa gọi NestJS, MongoDB hay bộ giải Python. Các thông báo giấy phép phông chữ, biểu tượng và thư viện được đóng kèm bản HTML.
+- `src/app/OnlineApp.tsx` điều phối học kỳ, lượt đang xem, bộ nhớ đệm truy vấn và điều hướng. `App.tsx` chứa bản minh họa và các thành phần dùng chung.
+- `src/features/catalog/` quản lý học kỳ, ca, phòng và nhập đăng ký.
+- `src/features/batches/LiveBatch.tsx` cấu hình đợt, theo dõi tiến độ, hủy, so sánh và xuất CSV.
+- `src/features/overview/`, `rooms/` và `timetable/` hiển thị biểu đồ, phòng và lịch thi.
+- `src/shared/contracts.ts` kiểm tra dữ liệu trả về và chuyển kết quả sang dạng hiển thị. `src/shared/http/client.ts` gửi yêu cầu, đọc lỗi kèm mã tra cứu, kiểm tra phản hồi và tải tệp.

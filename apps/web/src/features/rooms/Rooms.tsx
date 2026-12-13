@@ -17,7 +17,9 @@ export function Rooms({
   open,
   favs,
   star,
+  liveRooms,
 }: {
+  liveRooms?: typeof rooms
   exams: Exam[]
   open: (id: string) => void
   favs: string[]
@@ -26,7 +28,7 @@ export function Rooms({
   const [type, setType] = useState(0)
   const [block, setBlock] = useState('')
   const [sort, setSort] = useState('a')
-  const list = roomFirst.filter(
+  const list = (liveRooms ?? roomFirst).filter(
     (r) =>
       (!block || r.block === block) &&
       (!type || (type === 1 ? !r.lab : type === 2 ? r.lab : favs.includes(r.id))),
@@ -48,7 +50,7 @@ export function Rooms({
             <MapPin size={15} />
             <select aria-label="Lọc tòa nhà" value={block} onChange={(e) => setBlock(e.target.value)}>
               <option value="">Tất cả tòa</option>
-              {['A', 'B', 'C', 'D', 'E', 'F'].map((b) => (
+              {[...new Set((liveRooms ?? rooms).map((r) => r.block))].map((b) => (
                 <option value={b} key={b}>
                   Tòa {b}
                 </option>
@@ -83,7 +85,8 @@ export function Rooms({
               <span className="tile-body">
                 <b>Phòng {r.id}</b>
                 <small>
-                  Tòa {r.block} · Tầng {r.id[1]}
+                  Tòa {r.block}
+                  {!liveRooms && ' · Tầng ' + r.id[1]}
                 </small>
                 <span className="tile-meta">
                   <span className="inline">
