@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { mongo } from 'mongoose'
 import { z } from 'zod'
 import { Database, hash, makeId, Session } from '../../database/mongo'
-import { Batch, Config, historyQuery, Run, Snapshot } from '../../domain'
+import { Batch, Config, historyQuery, lecturerKey, Run, Snapshot } from '../../domain'
 import { busy, changed, problem } from '../../common/http'
 import { CatalogRepository } from '../catalog/catalog.repository'
 import { SolverClient } from '../../integrations/scheduler-ai/client'
@@ -236,8 +236,10 @@ export class BatchService {
   }
   async neighbors(id: string, courseId: string) {
     const { s } = await this.details(id)
-    if (!s.courses.some((c) => c.courseId === courseId))
-      problem(404, 'COURSE_NOT_FOUND', 'Không có môn này trong bản chụp.')
+    const course = s.courses.find((c) => c.courseId === courseId)
+    if (!course) problem(404, 'COURSE_NOT_FOUND', 'Không có môn này trong bản chụp.')
+    const lecturer = lecturerKey(course.lecturer)
+    const conflicts = new Set(course.conflictIds)
     const students = new Set(s.enrollments.filter((e) => e.courseId === courseId).map((e) => e.studentId))
     const counts = new Map<string, number>()
     for (const e of s.enrollments)
@@ -245,9 +247,22 @@ export class BatchService {
         counts.set(e.courseId, (counts.get(e.courseId) || 0) + 1)
     return {
       courseId,
-      neighbors: s.courses
-        .filter((c) => counts.has(c.courseId))
-        .map((c) => ({ courseId: c.courseId, name: c.name, sharedStudents: counts.get(c.courseId) })),
+      neighbors: s.courses.flatMap((c) => {
+        if (c.courseId === courseId) return []
+        const sharedStudents = counts.get(c.courseId) ?? 0
+        const sameLecturer = lecturer && lecturerKey(c.lecturer) === lecturer
+        const explicitConflict = conflicts.has(c.courseId) || c.conflictIds?.includes(courseId)
+        if (!sharedStudents && !sameLecturer && !explicitConflict) return []
+        return [
+          {
+            courseId: c.courseId,
+            name: c.name,
+            sharedStudents,
+            ...(sameLecturer && { sameLecturer: true }),
+            ...(explicitConflict && { explicitConflict: true }),
+          },
+        ]
+      }),
     }
   }
 }

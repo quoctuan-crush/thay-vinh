@@ -403,6 +403,12 @@ export default function App() {
               </button>
             </div>
           </header>
+          <div className="offline-link">
+            <span>Bản thử ngoại tuyến</span>
+            <a href="http://127.0.0.1:3000/">
+              Mở ExamDesk để nhập môn, tải DIMACS và dùng RL <ArrowUpRight size={14} />
+            </a>
+          </div>
           <div className="view" key={page + batch.id + filter + revision}>
             {page === 'home' && (
               <Overview {...{ batch, schedule, openRoom, openExam, stats }} goRooms={() => go('rooms')} />

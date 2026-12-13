@@ -122,9 +122,9 @@ export function Schedule({
       (!form || String(e.form) === form) &&
       (shift === 'all' || (shift === 'am' ? morning(e) : !morning(e))) &&
       (!search ||
-        normalize([e.name, e.id, e.group, e.room, batch.runId ? displayTime(e) : ''].join(' ')).includes(
-          search,
-        )),
+        normalize(
+          [e.name, e.id, e.group, e.room, e.lecturer, batch.runId ? displayTime(e) : ''].join(' '),
+        ).includes(search)),
   )
   const clear = () => {
     setDate('')
@@ -235,6 +235,7 @@ export function Schedule({
                 <strong>{e.name}</strong>
                 <small>
                   {e.id} · {e.group}
+                  {e.lecturer ? ' · ' + e.lecturer : ''}
                 </small>
               </span>
               <span>{fullDate(e.date)}</span>

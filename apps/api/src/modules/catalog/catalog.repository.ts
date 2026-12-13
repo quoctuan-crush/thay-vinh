@@ -175,9 +175,29 @@ export class CatalogRepository {
       const documents: Course[] = courses.map((c, i) => {
         const allowedSlotIds = c.allowedSlotIds ?? [...ids]
         checkAllowed(ids, allowedSlotIds, c.courseId)
-        const enrolled = counts.get(c.courseId)!
+        const row = { courseId: c.courseId, row: i + 1 }
+        const conflicts = new Set<string>()
+        for (const other of c.conflictIds ?? []) {
+          const detail = { ...row, field: 'conflictIds', conflictId: other }
+          if (other === c.courseId) invalid('Môn thi không thể xung đột với chính nó.', detail)
+          if (!counts.has(other)) invalid('Không tìm thấy môn xung đột trong danh sách.', detail)
+          if (conflicts.has(other)) invalid('Mã môn xung đột bị lặp.', detail)
+          conflicts.add(other)
+        }
+        const registered = counts.get(c.courseId)!
+        if (registered && c.enrolled !== undefined && c.enrolled !== registered)
+          invalid('Sĩ số khai báo khác số sinh viên đăng ký.', {
+            ...row,
+            field: 'enrolled',
+            registered,
+            enrolled: c.enrolled,
+          })
+        const enrolled = registered || c.enrolled
         if (!enrolled)
-          invalid('Môn chưa có sinh viên đăng ký.', { field: 'courses', courseId: c.courseId, row: i + 1 })
+          invalid('Cần nhập sĩ số hoặc danh sách sinh viên đăng ký cho môn thi.', {
+            ...row,
+            field: 'enrolled',
+          })
         return { ...c, allowedSlotIds, enrolled }
       })
       await this.storage.enrollments.deleteMany({ semesterId }, { session })
@@ -186,10 +206,11 @@ export class CatalogRepository {
         documents.map((c) => ({ ...c, semesterId })),
         { session },
       )
-      await this.storage.enrollments.insertMany(
-        enrollments.map((e) => ({ ...e, semesterId })),
-        { session },
-      )
+      if (enrollments.length)
+        await this.storage.enrollments.insertMany(
+          enrollments.map((e) => ({ ...e, semesterId })),
+          { session },
+        )
       return {
         semesterId,
         catalogVersion: catalogVersion + 1,

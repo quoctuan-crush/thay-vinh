@@ -47,6 +47,15 @@ namespace ExamDesk
                 using (var file = File.Create(Path.Combine(folder, "home.png")))
                     await Web.CoreWebView2.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, file);
                 Console.WriteLine(folder);
+                await Web.CoreWebView2.ExecuteScriptAsync("document.querySelector('.main-add').click()");
+                await WaitFor("document.querySelectorAll('.source-card').length === 2", 10);
+                await Web.CoreWebView2.ExecuteScriptAsync("document.querySelector('.source-card').click()");
+                await WaitFor("!!document.querySelector('a[download=\"xung-dot.col\"]')", 10);
+                await Web.CoreWebView2.ExecuteScriptAsync("document.querySelector('a[download=\"xung-dot.col\"]').click()");
+                for (int i=0; i<60 && (download == null || !File.Exists(download)); i++) await Task.Delay(200);
+                if (download == null || !File.Exists(download) || !File.ReadAllText(download).Contains("p edge 2 1"))
+                    throw new Exception("Missing DIMACS sample");
+                Console.WriteLine("PASS native DIMACS sample");
                 await Web.CoreWebView2.ExecuteScriptAsync("document.querySelector('button[aria-label=\"Lịch thi\"]').click()");
                 await WaitFor("!!document.querySelector('.export-room')", 15);
                 await Web.CoreWebView2.ExecuteScriptAsync("Array.from(document.querySelectorAll('button')).find(b=>b.textContent.trim()==='Theo ca')?.click()");

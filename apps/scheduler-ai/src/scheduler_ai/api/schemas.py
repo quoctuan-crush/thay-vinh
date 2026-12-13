@@ -18,6 +18,9 @@ class Course(Payload):
     fixedSlotId: Code | None = None
     requireLab: bool = False
     enrolled: Positive | None = None
+    lecturer: str | None = Field(default=None, min_length=1, max_length=160)
+    conflictIds: list[Code] | None = Field(default=None, max_length=9999)
+    durationMinutes: int | None = Field(default=None, ge=1, le=600)
 
 
 class Enrollment(Payload):

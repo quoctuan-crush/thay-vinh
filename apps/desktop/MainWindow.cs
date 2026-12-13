@@ -202,7 +202,7 @@ namespace ExamDesk
                         Web.Focus();
                         health.Start();
                     };
-                    core.DownloadStarting += SaveCsv;
+                    core.DownloadStarting += SaveDataFile;
                     configured = true;
                 }
                 SetStatus(state);
@@ -237,13 +237,15 @@ namespace ExamDesk
 
         internal virtual string ChooseTarget(string suggested)
         {
+            bool dimacs = String.Equals(Path.GetExtension(suggested), ".col", StringComparison.OrdinalIgnoreCase);
             using (var dialog = new SaveFileDialog {
-                Title = "Lưu tệp CSV", Filter = "CSV (*.csv)|*.csv",
-                FileName = suggested, DefaultExt = "csv", AddExtension = true, OverwritePrompt = true
+                Title = dimacs ? "Lưu tệp DIMACS" : "Lưu tệp CSV",
+                Filter = dimacs ? "DIMACS (*.col)|*.col" : "CSV (*.csv)|*.csv",
+                FileName = suggested, DefaultExt = dimacs ? "col" : "csv", AddExtension = true, OverwritePrompt = true
             }) return dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
         }
 
-        private void SaveCsv(object sender, CoreWebView2DownloadStartingEventArgs e)
+        private void SaveDataFile(object sender, CoreWebView2DownloadStartingEventArgs e)
         {
             var deferral = e.GetDeferral();
             e.Handled = true;
@@ -251,12 +253,14 @@ namespace ExamDesk
             BeginInvoke(new Action(delegate {
                 try {
                     string file = Path.GetFileName(e.ResultFilePath);
-                    if (!String.Equals(Path.GetExtension(file), ".csv", StringComparison.OrdinalIgnoreCase)) {
+                    string extension = Path.GetExtension(file);
+                    if (!String.Equals(extension, ".csv", StringComparison.OrdinalIgnoreCase) &&
+                        !String.Equals(extension, ".col", StringComparison.OrdinalIgnoreCase)) {
                         e.Cancel = true;
                         return;
                     }
                     string target = ChooseTarget(file);
-                    if (String.IsNullOrEmpty(target) || !String.Equals(Path.GetExtension(target), ".csv", StringComparison.OrdinalIgnoreCase))
+                    if (String.IsNullOrEmpty(target) || !String.Equals(Path.GetExtension(target), extension, StringComparison.OrdinalIgnoreCase))
                         e.Cancel = true;
                     else e.ResultFilePath = target;
                 }

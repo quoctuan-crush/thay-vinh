@@ -1464,6 +1464,29 @@
                                 "minLength": 1,
                                 "maxLength": 160
                               },
+                              "enrolled": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1000000
+                              },
+                              "lecturer": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "durationMinutes": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 600
+                              },
+                              "conflictIds": {
+                                "maxItems": 9999,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+                                }
+                              },
                               "allowedSlotIds": {
                                 "minItems": 1,
                                 "type": "array",
@@ -1475,15 +1498,13 @@
                               "requireLab": {
                                 "default": false,
                                 "type": "boolean"
-                              },
-                              "enrolled": {
-                                "type": "number"
                               }
                             },
                             "required": [
                               "courseId",
                               "name",
-                              "enrolled"
+                              "enrolled",
+                              "allowedSlotIds"
                             ],
                             "additionalProperties": false
                           }
@@ -1590,6 +1611,29 @@
                           "minLength": 1,
                           "maxLength": 160
                         },
+                        "enrolled": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000000
+                        },
+                        "lecturer": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "durationMinutes": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 600
+                        },
+                        "conflictIds": {
+                          "maxItems": 9999,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+                          }
+                        },
                         "allowedSlotIds": {
                           "minItems": 1,
                           "type": "array",
@@ -1611,7 +1655,6 @@
                     }
                   },
                   "enrollments": {
-                    "minItems": 1,
                     "type": "array",
                     "items": {
                       "type": "object",
@@ -3028,6 +3071,29 @@
                                     "minLength": 1,
                                     "maxLength": 160
                                   },
+                                  "enrolled": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1000000
+                                  },
+                                  "lecturer": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "durationMinutes": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 600
+                                  },
+                                  "conflictIds": {
+                                    "maxItems": 9999,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$"
+                                    }
+                                  },
                                   "allowedSlotIds": {
                                     "minItems": 1,
                                     "type": "array",
@@ -3039,15 +3105,13 @@
                                   "requireLab": {
                                     "default": false,
                                     "type": "boolean"
-                                  },
-                                  "enrolled": {
-                                    "type": "number"
                                   }
                                 },
                                 "required": [
                                   "courseId",
                                   "name",
-                                  "enrolled"
+                                  "enrolled",
+                                  "allowedSlotIds"
                                 ],
                                 "additionalProperties": false
                               }
@@ -3163,6 +3227,14 @@
                               },
                               "sharedStudents": {
                                 "type": "number"
+                              },
+                              "sameLecturer": {
+                                "type": "boolean",
+                                "const": true
+                              },
+                              "explicitConflict": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, FileUp, Save, Trash2, PencilLine, CalendarDays, ChevronRight } from 'lucide-react'
+import { Plus, Save, ArrowLeft, Trash2, PencilLine, CalendarDays, ChevronRight } from 'lucide-react'
 import {
   catalogApi,
   type Semester,
@@ -12,13 +12,14 @@ import {
 } from '../../shared/contracts'
 import { ApiError, message } from '../../shared/http/client'
 import { shortDate, localISO, offset } from '../../shared/exams'
-import { parseEnrollments, template, type Upload } from './importRegistrations'
+import { resourceIssue } from './resourceCheck'
 export type CatalogProps = {
   term: Semester
   rooms: ExamRoom[]
   courses: Course[]
   enrollments: Enrollment[]
   change: (s: string) => void
+  back?: () => void
   setup: () => void
   notify: (s: string) => void
 }
@@ -273,115 +274,7 @@ function RoomForm({
     </form>
   )
 }
-function Importer({
-  term,
-  courses,
-  enrollments,
-  save,
-  pending,
-}: {
-  term: Semester
-  courses: Course[]
-  enrollments: Enrollment[]
-  save: (u: Upload) => void
-  pending: boolean
-}) {
-  const [stage, set] = useState<Upload>(),
-    [fault, error] = useState(''),
-    [busy, read] = useState(false)
-  async function choose(file: File) {
-    set(undefined)
-    error('')
-    read(true)
-    try {
-      if (file.size > 15 * 1024 * 1024) throw Error('Tệp vượt giới hạn 15 MiB.')
-      const raw = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
-      set(parseEnrollments(raw, term.slots))
-    } catch (e) {
-      error(e instanceof TypeError ? 'Không đọc được tệp. Hãy dùng CSV mã hóa UTF-8.' : message(e))
-    } finally {
-      read(false)
-    }
-  }
-  const preview = stage?.courses ?? courses
-  return (
-    <section className="paper setup" id="catalog-import">
-      <div className="card-title">
-        <h2>Môn thi và đăng ký</h2>
-        <a
-          download="dang-ky-thi.csv"
-          href={'data:text/csv;charset=utf-8,' + encodeURIComponent('\uFEFF' + template)}
-        >
-          Tải CSV mẫu
-        </a>
-      </div>
-      <p className="hint">
-        Mỗi dòng là một sinh viên đăng ký một môn. Để trống cột ca nếu môn có thể thi mọi ca. Dùng dấu | khi
-        cho phép nhiều ca. Ghi 1 nếu môn yêu cầu phòng máy.
-      </p>
-      <div className="actions">
-        <label className="soft-btn">
-          <FileUp />
-          {busy ? 'Đang đọc…' : 'Chọn CSV đăng ký'}
-          <input
-            className="file-field"
-            type="file"
-            accept=".csv,text/csv"
-            disabled={busy || pending}
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              if (f) choose(f)
-              e.target.value = ''
-            }}
-          />
-        </label>
-        {stage && (
-          <>
-            <button className="dark-btn" disabled={pending} onClick={() => save(stage)}>
-              Lưu danh mục
-            </button>
-            <button className="textlink" onClick={() => set(undefined)}>
-              Bỏ tệp
-            </button>
-          </>
-        )}
-      </div>
-      {fault && (
-        <p role="alert" className="fault">
-          {fault}
-        </p>
-      )}
-      {stage && (
-        <p className="notice">
-          Xem trước. Khi lưu, toàn bộ môn và đăng ký của {term.semesterId} sẽ được thay bằng dữ liệu trong
-          tệp.
-        </p>
-      )}
-      <strong>
-        {preview.length} môn · {(stage?.enrollments ?? enrollments).length} lượt đăng ký
-      </strong>
-      <div className="catalog-list">
-        {preview.map((c) => (
-          <div className="catalog-row" key={c.courseId}>
-            <span>
-              <b>{c.name}</b>
-              <small>
-                {c.courseId}
-                {c.requireLab ? ' · Phòng máy' : ''}
-              </small>
-            </span>
-            <span>
-              {c.allowedSlotIds.length === term.slots.length ? 'Tất cả ca' : c.allowedSlotIds.join(', ')}
-            </span>
-            <b>{stage ? stage.totals.get(c.courseId) : c.enrolled} SV</b>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-export function Catalog({ term, rooms, courses, enrollments, setup, notify, change }: CatalogProps) {
+export function Catalog({ term, rooms, courses, back, setup, notify, change }: CatalogProps) {
   const [editing, edit] = useState(false)
   const [room, setRoom] = useState<ExamRoom | null>()
   const qc = useQueryClient()
@@ -397,6 +290,7 @@ export function Catalog({ term, rooms, courses, enrollments, setup, notify, chan
     },
   })
   const sid = term.semesterId
+  const problem = back ? resourceIssue(courses, rooms, term) : ''
   return (
     <div className="live-stack">
       {editing ? (
@@ -507,24 +401,58 @@ export function Catalog({ term, rooms, courses, enrollments, setup, notify, chan
             ))}
           </div>
         </section>
-        <Importer
-          key={term.catalogVersion}
-          {...{ term, courses, enrollments }}
-          pending={op.isPending}
-          save={({ courses, enrollments }) =>
-            op.mutate(() =>
-              catalogApi.save(sid, { catalogVersion: term.catalogVersion, courses, enrollments }),
-            )
-          }
-        />
+        <section className="paper setup">
+          <div className="card-title">
+            <h2>{courses.length} môn thi</h2>
+            {back && (
+              <button className="textlink" onClick={back}>
+                <ArrowLeft size={15} />
+                Dữ liệu môn thi
+              </button>
+            )}
+          </div>
+          {!courses.length && (
+            <p className="hint">Chọn Thiết lập xếp lịch để tải tệp DIMACS, CSV hoặc nhập từng môn.</p>
+          )}
+          <div className="catalog-list">
+            {courses.map((c) => (
+              <div className="catalog-row" key={c.courseId}>
+                <span>
+                  <b>
+                    {c.courseId} · {c.name}
+                  </b>
+                  <small>
+                    {c.lecturer || 'Chưa phân công'}
+                    {c.durationMinutes ? ' · ' + c.durationMinutes + ' phút' : ''}
+                    {c.requireLab ? ' · Phòng máy' : ''}
+                  </small>
+                </span>
+                <small>
+                  {c.allowedSlotIds.length === term.slots.length
+                    ? 'Tất cả ca'
+                    : c.allowedSlotIds.join(', ')}
+                </small>
+                <b>{c.enrolled} SV</b>
+              </div>
+            ))}
+          </div>
+          {back && (
+            <p className="hint">Nếu thêm ca, hãy cập nhật các môn và phòng được phép dùng ca mới.</p>
+          )}
+          {back && problem && (
+            <div className="fault" role="alert">
+              {problem}
+            </div>
+          )}
+          <button
+            className="dark-btn"
+            disabled={op.isPending || editing || room !== undefined || !!problem}
+            onClick={setup}
+          >
+            {back ? 'Tiếp tục chọn thuật toán' : 'Thiết lập xếp lịch'} <ChevronRight />
+          </button>
+        </section>
       </div>
-      <button
-        className="dark-btn"
-        disabled={op.isPending || !courses.length || !rooms.length}
-        onClick={setup}
-      >
-        Thiết lập xếp lịch <ChevronRight />
-      </button>
     </div>
   )
 }

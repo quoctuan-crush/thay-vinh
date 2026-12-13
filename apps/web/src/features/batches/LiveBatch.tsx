@@ -16,15 +16,23 @@ import {
   Hourglass,
   CalendarDays,
 } from 'lucide-react'
-import { batchApi, type Plan, type Semester, type ExamRoom, type Summary } from '../../shared/contracts'
+import {
+  batchApi,
+  type Plan,
+  type Semester,
+  type Course,
+  type ExamRoom,
+  type Summary,
+} from '../../shared/contracts'
+import { resourceIssue } from '../catalog/resourceCheck'
 import { connectionError } from '../catalog/Catalog'
 import { ApiError, downloadSchedule, requestId } from '../../shared/http/client'
 import './live-batch.css'
 
 const algorithms: Plan['algorithms'] = ['DSATUR', 'WP', 'FF', 'BF', 'EXACT', 'SA', 'TABU', 'GA', 'ACO']
 const descriptions: Record<Plan['algorithms'][number], string> = {
-  DSATUR: 'Ưu tiên môn bị trùng nhiều ca với các môn đã xếp.',
-  WP: 'Ưu tiên môn có sinh viên chung với nhiều môn khác.',
+  DSATUR: 'Ưu tiên môn có nhiều ca bị loại do các môn đã xếp.',
+  WP: 'Ưu tiên môn xung đột với nhiều môn khác.',
   FF: 'Chọn ca phù hợp đầu tiên cho từng môn.',
   BF: 'Ưu tiên ca còn ít chỗ trống nhưng vẫn đủ sức chứa.',
   EXACT: 'Duyệt các cách xếp để tìm lịch hợp lệ, tối đa 16 môn.',
@@ -82,7 +90,7 @@ export function LiveSetup({
 }: {
   term: Semester
   rooms: ExamRoom[]
-  courses: number
+  courses: Course[]
   follow: (id: string) => void
   catalog: () => void
 }) {
@@ -106,8 +114,8 @@ export function LiveSetup({
   const parsed = numbers.map(Number)
   const n = picked.length * numbers.length
   const fault =
-    !courses || !rooms.length
-      ? 'Cần nhập môn thi, đăng ký và phòng thi trước khi xếp lịch.'
+    !courses.length || !rooms.length
+      ? 'Cần nhập môn và phòng thi trước khi xếp lịch.'
       : !selected.length
         ? 'Chọn ít nhất một phòng.'
         : !picked.length
@@ -118,7 +126,13 @@ export function LiveSetup({
               ? 'Các giá trị khởi tạo phải khác nhau.'
               : n > 240
                 ? 'Mỗi đợt tối đa 240 lượt.'
-                : ''
+                : enabled && !model.data?.ready
+                  ? 'Mô hình chưa sẵn sàng. Hãy tắt RL hoặc thử lại.'
+                  : resourceIssue(
+                      courses,
+                      rooms.filter((r) => selected.includes(r.roomId)),
+                      term,
+                    )
   const create = useMutation({
     mutationFn: (p: Plan) => {
       const body = JSON.stringify(p)
@@ -151,7 +165,7 @@ export function LiveSetup({
   const extra = picked.filter((k) => k !== 'DSATUR' && k !== 'WP')
   const method = (k: Plan['algorithms'][number]) => {
     const chosen = picked.includes(k)
-    const tooLarge = k === 'EXACT' && courses > 16
+    const tooLarge = k === 'EXACT' && courses.length > 16
     return (
       <button
         key={k}
@@ -207,6 +221,36 @@ export function LiveSetup({
           </summary>
           <div className="method-grid">{algorithms.slice(2).map(method)}</div>
         </details>
+        <div className="rl-choice">
+          <div>
+            <strong>Học tăng cường (RL)</strong>
+            <small>
+              {model.isPending
+                ? 'Đang kiểm tra mô hình…'
+                : model.data?.ready
+                  ? 'Chỉ giữ lịch mới khi hợp lệ và ít điểm phạt hơn.'
+                  : 'Mô hình chưa sẵn sàng. Bạn vẫn có thể xếp lịch khi tắt RL.'}
+            </small>
+          </div>
+          <div className="rl-toggle" role="group" aria-label="Học tăng cường">
+            <button type="button" aria-pressed={!enabled} onClick={() => enable(false)}>
+              Không áp dụng
+            </button>
+            <button
+              type="button"
+              aria-pressed={enabled}
+              disabled={!model.data?.ready}
+              onClick={() => enable(true)}
+            >
+              Áp dụng RL
+            </button>
+          </div>
+        </div>
+        {model.isError && (
+          <button type="button" className="textlink" onClick={() => model.refetch()}>
+            Kiểm tra lại mô hình
+          </button>
+        )}
         <div className="live-fields two">
           <label>
             Giá trị khởi tạo (seed)
@@ -229,7 +273,7 @@ export function LiveSetup({
         <details className="batch-option">
           <summary>
             <SlidersHorizontal size={17} />
-            <span>Điểm phạt và tối ưu lịch</span>
+            <span>Điểm phạt và giới hạn tối ưu</span>
             <small>Nâng cao</small>
             <ChevronDown size={16} />
           </summary>
@@ -253,26 +297,9 @@ export function LiveSetup({
                 </label>
               ))}
             </div>
-            <label className="check">
-              <input
-                type="checkbox"
-                disabled={!model.data?.ready}
-                checked={enabled && !!model.data?.ready}
-                onChange={(e) => enable(e.target.checked)}
-              />
-              Dùng học tăng cường để giảm điểm phạt
-            </label>
-            <small>
-              {model.data?.ready
-                ? 'Mô hình ' +
-                  model.data.version +
-                  ' chỉ thay lịch gốc nếu lịch mới hợp lệ và ít điểm phạt hơn.'
-                : 'Chưa có mô hình sẵn sàng.'}
-            </small>
-            {model.error && connectionError(model.error)}
             {enabled && model.data?.ready && (
               <label>
-                Số bước tối đa
+                Số bước RL tối đa
                 <input
                   type="number"
                   value={steps}
@@ -290,7 +317,7 @@ export function LiveSetup({
         <div className="card-title">
           <h2>Đợt thi {term.semesterId}</h2>
           <button type="button" className="textlink" onClick={catalog} disabled={create.isPending}>
-            <LibraryBig size={15} /> Danh mục
+            <LibraryBig size={15} /> Ca và phòng
           </button>
         </div>
         <p className="hint">
@@ -299,7 +326,7 @@ export function LiveSetup({
         <div className="batch-facts">
           <span>
             <CalendarDays size={17} />
-            {courses} môn thi
+            {courses.length} môn thi
           </span>
           <span>
             <Hourglass size={16} />
@@ -350,7 +377,7 @@ export function LiveSetup({
         <div className="batch-count" aria-live="polite">
           <strong>{n} lượt xếp lịch</strong>
           <span>
-            {picked.length} thuật toán × {numbers.length} giá trị khởi tạo
+            {picked.length} thuật toán × {numbers.length} giá trị khởi tạo · {enabled ? 'Bật RL' : 'Tắt RL'}
           </span>
         </div>
         {!!fault && (
@@ -695,7 +722,7 @@ export function Compare({
             <p>Giá trị khởi tạo · {b.config.seeds.join(', ')}</p>
             <p>
               Trọng số phạt · {b.config.weights.join(' / ')} ·{' '}
-              {b.config.enableRl ? 'Đã yêu cầu tối ưu bằng mô hình' : 'Không dùng mô hình'}
+              {b.config.enableRl ? 'Đã bật học tăng cường (RL)' : 'Đã tắt RL'}
             </p>
           </div>
         )}

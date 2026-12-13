@@ -810,10 +810,13 @@ export interface operations {
                             courses: {
                                 courseId: string;
                                 name: string;
-                                allowedSlotIds?: string[];
+                                enrolled: number;
+                                lecturer?: string;
+                                durationMinutes?: number;
+                                conflictIds?: string[];
+                                allowedSlotIds: string[];
                                 /** @default false */
                                 requireLab: boolean;
-                                enrolled: number;
                             }[];
                             enrollments: {
                                 studentId: string;
@@ -847,6 +850,10 @@ export interface operations {
                     courses: {
                         courseId: string;
                         name: string;
+                        enrolled?: number;
+                        lecturer?: string;
+                        durationMinutes?: number;
+                        conflictIds?: string[];
                         allowedSlotIds?: string[];
                         /** @default false */
                         requireLab?: boolean;
@@ -1305,10 +1312,13 @@ export interface operations {
                                 courses: {
                                     courseId: string;
                                     name: string;
-                                    allowedSlotIds?: string[];
+                                    enrolled: number;
+                                    lecturer?: string;
+                                    durationMinutes?: number;
+                                    conflictIds?: string[];
+                                    allowedSlotIds: string[];
                                     /** @default false */
                                     requireLab: boolean;
-                                    enrolled: number;
                                 }[];
                                 weights: number[];
                             };
@@ -1350,6 +1360,10 @@ export interface operations {
                                 courseId: string;
                                 name: string;
                                 sharedStudents: number;
+                                /** @constant */
+                                sameLecturer?: true;
+                                /** @constant */
+                                explicitConflict?: true;
                             }[];
                         };
                         meta: {

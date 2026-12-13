@@ -895,3 +895,22 @@ footer i {
   border-radius: 50%;
   background: currentColor;
 }
+
+.offline-link,
+.offline-link a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+}
+.offline-link {
+  margin-bottom: var(--gap);
+  color: var(--muted);
+}
+.offline-link a {
+  color: var(--green);
+  gap: 4px;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}

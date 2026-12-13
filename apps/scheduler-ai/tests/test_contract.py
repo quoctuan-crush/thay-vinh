@@ -103,6 +103,52 @@ class ContractTest(unittest.TestCase):
         self.assertEqual([3,3],[r["rooms"][0]["allocated"] for r in result["schedule"]])
         self.assertEqual(result["schedule"],result["baselineSchedule"])
 
+    def test_course_fields_reach_engine(self):
+        body = payload()
+        snap = body["snapshot"]
+        snap["enrollments"] = []
+        a, b = snap["courses"]
+        a.update(enrolled=20, lecturer="Anh", durationMinutes=361)
+        b.update(enrolled=30, lecturer="ANH")
+        status, response = request(VALIDATE, dict(snapshot=snap))
+        self.assertEqual(200, status)
+        self.assertEqual(1, response["edges"])
+        status, result = request(SOLVE, body)
+        self.assertEqual(200, status)
+        self.assertEqual({"MATH": "C2", "WEB": "C1"}, {r["courseId"]: r["slotId"] for r in result["schedule"]})
+        self.assertEqual(0, result["finalPenalty"])
+        a["durationMinutes"] = 601
+        self.assertEqual(422, request(SOLVE, body)[0])
+
+    def test_rl_cannot_improve_by_breaking_a_graph_edge(self):
+        body = payload()
+        snap = body["snapshot"]
+        snap["enrollments"] = []
+        a, b = snap["courses"]
+        a.update(enrolled=30, conflictIds=["WEB"])
+        b.update(enrolled=30)
+        for slot in snap["slots"]:
+            slot.update(maxRooms=2, invigilators=4)
+        snap["rooms"] = [
+            dict(roomId=rid, building="A", capacity=n, availableSlotIds=[slot])
+            for slot, n, ids in [("C1", 30, ("A1", "A2")), ("C2", 15, ("A3", "A4"))]
+            for rid in ids
+        ]
+        base = request(SOLVE, {**body, "enableRl": False})[1]
+        self.assertEqual(5, base["finalPenalty"])
+        proposal = deepcopy(base["schedule"])
+        for row, rid in zip(proposal, ["A1", "A2"]):
+            row.update(slotId="C1", rooms=[dict(roomId=rid, building="A", allocated=30, capacity=30)])
+        model = dict(ready=True, version="unit", sha256="test", reason="READY")
+        fake = dict(optimization="RL_APPLIED", reason="IMPROVED", schedule=proposal, modelVersion="unit", finalPenalty=0)
+        with patch("scheduler_ai.application.solve_run.model_status", return_value=model), \
+                patch("scheduler_ai.application.solve_run.optimize", return_value=fake):
+            status, result = request(SOLVE, body)
+        self.assertEqual(200, status)
+        self.assertEqual("INVALID_IMPROVEMENT", result["reason"])
+        self.assertEqual("BASELINE_KEPT", result["optimization"])
+        self.assertEqual(base["schedule"], result["schedule"])
+
     def test_unknown_algorithm_does_not_echo_sensitive_input(self):
         body=payload()
         body["algorithm"]="unknown"

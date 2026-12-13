@@ -16,7 +16,7 @@ Giao diện không đồng bộ nội dung biểu mẫu đang gõ, bộ lọc ho
 | Thành phần | Vai trò |
 | --- | --- |
 | [Program.cs](Program.cs) | Quản lý phiên bản cửa sổ đang mở theo cổng API. |
-| [MainWindow.cs](MainWindow.cs) | Cửa sổ C# WinForms, thanh trạng thái, mở trình duyệt, kết nối lại và hộp thoại lưu CSV. WebView2 hiển thị ứng dụng React. |
+| [MainWindow.cs](MainWindow.cs) | Cửa sổ C# WinForms, thanh trạng thái, mở trình duyệt, kết nối lại và hộp thoại lưu CSV và DIMACS. WebView2 hiển thị ứng dụng React. |
 | [LocalServer.cs](LocalServer.cs) | Kiểm tra API bằng HTTP bất đồng bộ. Tự khởi động bộ dịch vụ khi cần. |
 | [React](../web/src/app/OnlineApp.tsx) | Một bộ màn hình cho WebView2 và trình duyệt. Máy chủ cung cấp tệp đã đóng gói trong apps/web/dist. |
 | [NestJS](../api/src/) | Quản lý dữ liệu trên MongoDB, kiểm tra điều kiện, giữ khóa học kỳ và cấp lượt cho worker. |
@@ -32,7 +32,7 @@ node apps/desktop/build.cjs --build
 
 Lần đầu, trình dựng lấy Microsoft.Web.WebView2 phiên bản 1.0.2903.40 từ NuGet, kiểm tra SHA-256 rồi giải nén ở `.runtime/winbuild`. Ứng dụng, các thư viện và giấy phép được đặt trong `.runtime/desktop`. Giữ vị trí thư mục này để cửa sổ tìm được run.cjs. Sau khi chỉnh React, chạy `npm.cmd --prefix apps/web run build` rồi mở lại cửa sổ. Sau khi chỉnh C#, đóng cửa sổ trước khi biên dịch lại.
 
-Khi muốn chạy bài kiểm tra trên dữ liệu mẫu, dùng máy chủ thử nghiệm có HK01 và ít nhất một đợt hoàn tất ở đầu lịch sử. Chọn đúng cổng của máy chủ đó trong biến API_PORT. Bài thử mở WebView2 ẩn, kiểm tra chế độ theo ca và tải hai CSV. Nó thay thao tác chọn đường dẫn bằng một thư mục tạm.
+Khi muốn chạy bài kiểm tra trên dữ liệu mẫu, dùng máy chủ thử nghiệm có HK01 và ít nhất một đợt hoàn tất ở đầu lịch sử. Chọn đúng cổng của máy chủ đó trong biến API_PORT. Bài thử mở WebView2 ẩn, kiểm tra hai cách nhập, tải mẫu DIMACS, kiểm tra chế độ theo ca và tải hai CSV. Nó thay thao tác chọn đường dẫn bằng một thư mục tạm.
 
 ```powershell
 node apps/desktop/build.cjs --test

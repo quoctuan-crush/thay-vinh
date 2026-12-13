@@ -26,6 +26,9 @@ const courseSchema = z.object({
   allowedSlotIds: arr,
   requireLab: z.boolean().optional(),
   enrolled: count.optional(),
+  lecturer: id.optional(),
+  durationMinutes: count.optional(),
+  conflictIds: arr.optional(),
 })
 const semesterSchema = z.object({
   semesterId: id,
@@ -154,7 +157,15 @@ export const batchApi = {
       runPath(rid) + '/neighbors?courseId=' + part(cid),
       z.object({
         courseId: id,
-        neighbors: z.array(z.object({ courseId: id, name: z.string(), sharedStudents: count })),
+        neighbors: z.array(
+          z.object({
+            courseId: id,
+            name: z.string(),
+            sharedStudents: count,
+            sameLecturer: z.boolean().optional(),
+            explicitConflict: z.boolean().optional(),
+          }),
+        ),
       }),
       { signal },
     ),
@@ -192,7 +203,8 @@ export function toBatch(run: SolverResult): Batch {
       clock,
       group: row.slotId,
       date: row.date,
-      minutes: 0,
+      minutes: course.durationMinutes ?? 0,
+      lecturer: course.lecturer,
       count: row.enrolled,
       room: row.rooms.map((r) => r.roomId).join(', '),
       allocations: row.rooms,

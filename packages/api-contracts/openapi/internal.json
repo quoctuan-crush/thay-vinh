@@ -98,11 +98,41 @@
             ],
             "title": "Allowedslotids"
           },
+          "conflictIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 9999,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflictids"
+          },
           "courseId": {
             "maxLength": 64,
             "minLength": 1,
             "title": "Courseid",
             "type": "string"
+          },
+          "durationMinutes": {
+            "anyOf": [
+              {
+                "maximum": 600.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Durationminutes"
           },
           "enrolled": {
             "anyOf": [
@@ -128,6 +158,19 @@
               }
             ],
             "title": "Fixedslotid"
+          },
+          "lecturer": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lecturer"
           },
           "name": {
             "title": "Name",

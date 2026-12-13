@@ -12,7 +12,7 @@ const str = z.string(),
 const sem = d.semesterInput
   .omit({ rooms: true })
   .extend({ catalogVersion: num, activeBatchId: id.nullable() })
-const course = d.catalogInput.shape.courses.element.extend({ enrolled: num })
+const course = d.storedCourse
 const model = z.object({
   reason: str.optional(),
   ready: z.boolean(),
@@ -180,7 +180,15 @@ export function contract(): OpenAPIObject {
     'getNeighbors',
     z.object({
       courseId: d.code,
-      neighbors: z.array(z.object({ courseId: d.code, name: str, sharedStudents: num })),
+      neighbors: z.array(
+        z.object({
+          courseId: d.code,
+          name: str,
+          sharedStudents: num,
+          sameLecturer: z.literal(true).optional(),
+          explicitConflict: z.literal(true).optional(),
+        }),
+      ),
     }),
     undefined,
     200,

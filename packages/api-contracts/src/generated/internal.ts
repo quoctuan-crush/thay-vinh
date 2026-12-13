@@ -94,12 +94,18 @@ export interface components {
         Course: {
             /** Allowedslotids */
             allowedSlotIds?: string[] | null;
+            /** Conflictids */
+            conflictIds?: string[] | null;
             /** Courseid */
             courseId: string;
+            /** Durationminutes */
+            durationMinutes?: number | null;
             /** Enrolled */
             enrolled?: number | null;
             /** Fixedslotid */
             fixedSlotId?: string | null;
+            /** Lecturer */
+            lecturer?: string | null;
             /** Name */
             name: string;
             /**

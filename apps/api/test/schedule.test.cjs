@@ -56,6 +56,46 @@ test('Chỉ cộng một lần cho mỗi cặp môn và mỗi sinh viên', () =>
   assert.equal(assess(snapshot, plan), 4)
   assert.equal(assess(snapshot, candidate), 1)
 })
+test('Trùng giảng viên hoặc có cạnh xung đột chỉ cấm trùng ca, không phát sinh điểm phạt sinh viên', () => {
+  const simultaneous = structuredClone(plan)
+  simultaneous[1].slotId = 'C1'
+  const countsOnly = { ...snapshot, enrollments: [] }
+  assert.equal(assess(countsOnly, simultaneous), 0)
+  for (const [first, second] of [
+    [{ lecturer: 'Nguyễn Vũ' }, { lecturer: '  NGUYỄN   vũ '.normalize('NFD') }],
+    [{ conflictIds: ['WEB'] }, {}],
+    [{}, { conflictIds: ['MATH'] }],
+    [{ conflictIds: ['WEB'] }, { conflictIds: ['MATH'] }],
+  ]) {
+    const courses = [
+      { ...snapshot.courses[0], ...first },
+      { ...snapshot.courses[1], ...second },
+    ]
+    const s = { ...countsOnly, courses }
+    assert.throws(() => assess(s, simultaneous), /INVALID_UPSTREAM_RESPONSE/)
+    assert.equal(assess(s, plan), 0)
+    assert.equal(assess({ ...snapshot, courses }, plan), 4)
+  }
+})
+test('Môn thi được kết thúc đúng đầu ca sau hoặc nửa đêm và không được vượt quá', () => {
+  const s = structuredClone(snapshot)
+  s.slots[0].time = '21:00'
+  s.slots[1].time = '22:30'
+  s.slots[2].date = '2026-12-22'
+  s.slots[2].time = '08:00'
+  for (const c of s.courses) c.durationMinutes = 90
+  assert.equal(assess(s, plan), 4)
+  for (const c of s.courses) {
+    c.durationMinutes = 91
+    assert.throws(() => assess(s, plan), /INVALID_UPSTREAM_RESPONSE/)
+    c.durationMinutes = 90
+  }
+  s.courses[0].lecturer = 'Hà, An'
+  const csv = toCsv(s, { status: 'SUCCEEDED', schedule: plan }, 'course').split('\r\n')
+  assert.match(csv[0], /,lecturer,durationMinutes$/)
+  assert.match(csv[1], /,"Hà, An",90$/)
+  assert.match(csv[2], /,,90$/)
+})
 for (const [name, mutate] of Object.entries({
   'thi trùng ca': (_, p) => (p[1].slotId = 'C1'),
   'thiếu môn': (_, p) => p.pop(),

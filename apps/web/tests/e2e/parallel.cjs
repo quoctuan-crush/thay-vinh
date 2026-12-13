@@ -28,22 +28,28 @@ async function prepare(page) {
   await page.getByRole('button', { name: 'Sửa A101' }).waitFor()
   const rows = ['ma_sv,ma_mon,ten_mon']
   for (let i = 1; i <= students; i++) rows.push('S' + i + ',M1,Toán', 'S' + i + ',M2,Lập trình Web')
+  await click(page, 'Xếp lịch')
+  await click(page, 'Tải tệp DIMACS / CSV')
   await page.locator('#catalog-import input[type=file]').setInputFiles({
     name: 'parallel.csv',
     mimeType: 'text/csv',
     buffer: Buffer.from(rows.join('\n')),
   })
-  await click(page, 'Lưu danh mục')
-  await page.getByRole('button', { name: 'Lưu danh mục' }).waitFor({ state: 'hidden' })
+  await click(page, 'Xem trước dữ liệu')
   await page
     .locator('#catalog-import')
     .getByText(/2 môn.*lượt đăng ký/)
     .waitFor()
+  await click(page, 'Lưu và tiếp tục')
+  await page.getByRole('button', { name: 'Tiếp tục chọn thuật toán' }).waitFor()
+  await click(page, 'Về tổng quan')
   assert.equal(await term(page).inputValue(), semesterId)
 }
 
 async function start(page, total) {
   await click(page, 'Xếp lịch')
+  await click(page, 'Dùng danh mục đã lưu')
+  await click(page, 'Tiếp tục chọn thuật toán')
   if (total === 200) {
     const seed = page.getByPlaceholder('17, 31')
     await seed.fill(Array.from({ length: 100 }, (_, i) => i).join(','))

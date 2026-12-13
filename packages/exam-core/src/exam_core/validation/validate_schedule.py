@@ -15,7 +15,7 @@ def verify(p, schedule):
         if row["date"] != p.slots[sid]["date"] or row["enrolled"] != p.sizes[cid]:
             raise ValueError("Sai ngày hoặc sĩ số.")
         if any(assigned.get(c) == sid for c in p.adj[cid]):
-            raise ValueError("Sinh viên bị trùng ca.")
+            raise ValueError("Hai môn xung đột bị xếp cùng ca.")
         assigned[cid] = sid
         count = 0
         for part in row["rooms"]:

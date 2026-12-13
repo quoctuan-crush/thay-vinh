@@ -1,13 +1,22 @@
 import { z } from 'zod'
-import { Batch, Run, Snapshot, Schedule, schedule } from '../../domain'
+import { Batch, lecturerKey, Run, Snapshot, Schedule, schedule } from '../../domain'
 function ensure(v: unknown): asserts v {
   if (!v) throw new Error('INVALID_UPSTREAM_RESPONSE')
 }
-// Recompute counts from enrollments, not from solver-supplied scores.
+function minutes(time: string) {
+  const [hour, minute] = time.split(':').map(Number)
+  return hour * 60 + minute
+}
+// Recompute penalties from the snapshot. Only real enrollments contribute student penalties.
 export function assess(s: Snapshot, plan: Schedule) {
   const subjects = new Map(s.courses.map((c) => [c.courseId, c]))
   const open = new Map(s.rooms.map((r) => [r.roomId, r]))
-  const slots = new Map(s.slots.map((t, index) => [t.slotId, { ...t, index, used: new Set<string>() }]))
+  const slots = new Map(
+    s.slots.map((t, index) => [
+      t.slotId,
+      { ...t, index, used: new Set<string>(), lecturers: new Set<string>() },
+    ]),
+  )
   const assignment = new Map<string, string>()
   const factors = [0, 0, 0, 0]
   ensure(plan.length === subjects.size)
@@ -22,6 +31,16 @@ export function assess(s: Snapshot, plan: Schedule) {
         course.allowedSlotIds.includes(row.slotId) &&
         !assignment.has(row.courseId),
     )
+    if (course.durationMinutes !== undefined) {
+      const next = s.slots[slot.index + 1]
+      const end = next?.date === slot.date ? minutes(next.time) : 24 * 60
+      ensure(minutes(slot.time) + course.durationMinutes <= end)
+    }
+    const lecturer = lecturerKey(course.lecturer)
+    if (lecturer) {
+      ensure(!slot.lecturers.has(lecturer))
+      slot.lecturers.add(lecturer)
+    }
     assignment.set(row.courseId, row.slotId)
     let allocated = 0
     for (const r of row.rooms) {
@@ -49,6 +68,9 @@ export function assess(s: Snapshot, plan: Schedule) {
     factors[2] += row.rooms.length - 1
     factors[3] += new Set(row.rooms.map((r) => r.building)).size - 1
   }
+  for (const course of s.courses)
+    for (const other of course.conflictIds ?? [])
+      ensure(assignment.has(other) && assignment.get(other) !== assignment.get(course.courseId))
   const byStudent = new Map<string, Set<number>>()
   for (const e of s.enrollments) {
     const slot = slots.get(assignment.get(e.courseId)!)!

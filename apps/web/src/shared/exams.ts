@@ -11,6 +11,7 @@ export type Exam = {
   group: string
   count: number
   form: number
+  lecturer?: string
   minutes: number
   date: string
   slot: number

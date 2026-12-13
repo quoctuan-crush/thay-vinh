@@ -1,6 +1,8 @@
 from collections import defaultdict
 from math import ceil
 
+from .conflicts import lecturer_key
+
 
 def precheck(p):
     """Chỉ kết luận bất khả thi từ điều kiện cần, không hứa có nghiệm."""
@@ -13,9 +15,16 @@ def precheck(p):
             slot = options[0]
             for other in fixed[slot]:
                 if other in p.adj[c]:
+                    shared = p.adj[c][other]
+                    if shared:
+                        message = "Hai môn có sinh viên chung bị buộc cùng ca."
+                    elif lecturer_key(p.courses[c]) and lecturer_key(p.courses[c]) == lecturer_key(p.courses[other]):
+                        message = "Hai môn cùng giảng viên bị buộc cùng ca."
+                    else:
+                        message = "Hai môn đã khai báo xung đột bị buộc cùng ca."
                     raise InvalidSnapshot(
-                        "SHARED_FIXED_SLOT", "Hai môn có sinh viên chung bị buộc cùng ca.",
-                        slotId=slot, courseIds=sorted([c, other]), sharedStudents=p.adj[c][other]
+                        "SHARED_FIXED_SLOT", message, slotId=slot,
+                        courseIds=sorted([c, other]), sharedStudents=shared
                     )
             fixed[slot].append(c)
 

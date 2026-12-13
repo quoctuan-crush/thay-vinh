@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { ApiError } from '../shared/http/client'
 import { Mark, Modal, Details } from './App'
+import { CourseIntake } from '../features/catalog/CourseIntake'
 import { Catalog, NewSemester, connectionError } from '../features/catalog/Catalog'
 import {
   Compare,
@@ -102,12 +103,16 @@ function Intro({
   go: (p: Page) => void
   active: boolean
 }) {
+  const total = courses.reduce((n, c) => n + (c.enrolled ?? 0), 0)
   const cards = [
     { title: 'Môn thi', value: courses.length, badge: term.slots.length + ' ca', icon: BookOpen },
     {
       title: 'Lượt đăng ký',
-      value: enrollments.length,
-      badge: new Set(enrollments.map((x) => x.studentId)).size + ' sinh viên',
+      value: total,
+      badge:
+        total !== enrollments.length
+          ? 'Theo sĩ số môn'
+          : new Set(enrollments.map((x) => x.studentId)).size + ' sinh viên',
       icon: Users,
     },
     {
@@ -165,11 +170,8 @@ function Intro({
               </div>
             ))}
           </div>
-          <button
-            className="dark-btn"
-            onClick={() => go(active ? 'compare' : ready ? 'create' : 'catalog')}
-          >
-            {active ? 'Theo dõi tiến độ' : ready ? 'Thiết lập xếp lịch' : 'Bổ sung dữ liệu'}
+          <button className="dark-btn" onClick={() => go(active ? 'compare' : 'create')}>
+            {active ? 'Theo dõi tiến độ' : 'Thiết lập xếp lịch'}
             <ChevronRight />
           </button>
         </section>
@@ -207,16 +209,24 @@ function Neighbors({ run, exam }: { run: string; exam: Exam }) {
   })
   return (
     <>
-      <p className="cap">Môn có sinh viên chung</p>
+      <p className="cap">Môn phải thi khác ca</p>
       {connectionError(q.error)}
       {q.isPending && <p>Đang đọc…</p>}
-      {q.data?.neighbors.length === 0 && <p>Không có môn nào cùng sinh viên.</p>}
+      {q.data?.neighbors.length === 0 && <p>Chưa ghi nhận môn xung đột.</p>}
       {q.data?.neighbors.map((n) => (
         <div key={n.courseId} className="catalog-row">
           <span>
             {n.name} · {n.courseId}
           </span>
-          <b>{n.sharedStudents} SV</b>
+          <b>
+            {[
+              n.sharedStudents ? n.sharedStudents + ' SV' : '',
+              n.sameLecturer ? 'Cùng giảng viên' : '',
+              n.explicitConflict ? 'Đã khai báo' : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </b>
         </div>
       ))}
     </>
@@ -227,6 +237,12 @@ export default function OnlineApp() {
   const [termKey, setTerm] = useState(() => local('term'))
   const [selection, select] = useState(blank)
   const [page, setPage] = useState<Page>('home')
+  const [draft, protect] = useState<'ready' | 'unsaved' | 'saving'>('ready')
+  const [step, setStep] = useState(1)
+  const jump = (n: number) => {
+    setStep(n)
+    window.scrollTo(0, 0)
+  }
   const [filter, setFilter] = useState('')
   const [revision, advance] = useState(0)
   const [popup, show] = useState<Dialog>(null)
@@ -368,24 +384,31 @@ export default function OnlineApp() {
             ? 'Học kỳ mới'
             : pages[current]?.[1]
   const go = (p: Page, f = '') => {
+    if (draft === 'saving') {
+      notify('Đang lưu danh sách môn thi.')
+      return false
+    }
+    if (draft === 'unsaved' && !confirm('Rời trang sẽ bỏ thay đổi chưa lưu trong danh sách môn. Tiếp tục?'))
+      return false
     begin(false)
     setPage(p)
+    setStep(1)
     setFilter(f)
     advance((v) => v + 1)
     show(null)
     window.scrollTo(0, 0)
+    return true
   }
   const switchTo = (key: string) => {
+    if (!go('catalog')) return
     setTerm(key)
     save('term', key)
     select(blank)
-    go('catalog')
     qc.invalidateQueries({ queryKey: ['semesters'] })
     qc.invalidateQueries({ queryKey: ['history', key] })
   }
   const follow = (batchId: string) => {
-    select({ ...blank, sid, bid: batchId })
-    go('compare')
+    if (go('compare')) select({ ...blank, sid, bid: batchId })
   }
   const start = () => {
     if (!term) go('new')
@@ -421,7 +444,9 @@ export default function OnlineApp() {
   const exam = exams.find((e) => e.id === id)
   const room = rooms.find((r) => r.id === id)
   const key = normalize(query)
-  const matches = exams.filter((e) => normalize([e.name, e.id, e.room, e.group].join(' ')).includes(key))
+  const matches = exams.filter((e) =>
+    normalize([e.name, e.id, e.room, e.group, e.lecturer].join(' ')).includes(key),
+  )
   const titles = {
     settings: 'Cài đặt',
     alerts: 'Đợt gần đây',
@@ -493,14 +518,49 @@ export default function OnlineApp() {
         {...{ term, rooms: sourceRooms, courses, enrollments, setup: start, change: switchTo, notify }}
       />
     ) : page === 'create' ? (
-      <LiveSetup
-        key={sid + '/' + term.catalogVersion}
-        term={term}
-        rooms={sourceRooms}
-        courses={courses.length}
-        follow={follow}
-        catalog={() => go('catalog')}
-      />
+      <div className="live-stack">
+        <ol className="flow-steps" aria-label="Các bước xếp lịch">
+          {['Dữ liệu môn thi', 'Ca và phòng', 'Thuật toán & RL'].map((name, i) => (
+            <li key={name} aria-current={step === i + 1 ? 'step' : undefined}>
+              <button disabled={step <= i + 1} onClick={() => jump(i + 1)}>
+                <span>{step > i + 1 ? <Check size={16} /> : i + 1}</span>
+                {name}
+              </button>
+            </li>
+          ))}
+        </ol>
+        {step === 1 ? (
+          <CourseIntake
+            key={sid + '/' + term.catalogVersion}
+            {...{ term, courses, enrollments }}
+            protect={protect}
+            next={() => jump(2)}
+          />
+        ) : step === 2 ? (
+          <Catalog
+            key={sid + '/' + term.catalogVersion}
+            {...{
+              term,
+              rooms: sourceRooms,
+              courses,
+              enrollments,
+              setup: () => jump(3),
+              change: switchTo,
+              notify,
+            }}
+            back={() => jump(1)}
+          />
+        ) : (
+          <LiveSetup
+            key={sid + '/' + term.catalogVersion}
+            term={term}
+            rooms={sourceRooms}
+            courses={courses}
+            follow={follow}
+            catalog={() => jump(2)}
+          />
+        )}
+      </div>
     ) : page === 'history' ? (
       <OnlineHistory
         items={items}
@@ -779,7 +839,9 @@ export default function OnlineApp() {
                 items={[
                   ['Mã môn', exam.id],
                   ['Ca thi', exam.group],
-                  ['Số đăng ký', exam.count],
+                  ['Số sinh viên', exam.count],
+                  ['Giảng viên', exam.lecturer || 'Chưa phân công'],
+                  ['Thời lượng', exam.minutes ? exam.minutes + ' phút' : 'Theo ca'],
                   ...exam.allocations!.map(
                     (r) =>
                       [
@@ -833,7 +895,7 @@ export default function OnlineApp() {
                   )
                 ) : (
                   courses
-                    .filter((c) => normalize(c.name + ' ' + c.courseId).includes(key))
+                    .filter((c) => normalize([c.name, c.courseId, c.lecturer].join(' ')).includes(key))
                     .map((c) => (
                       <button className="quick-result" key={c.courseId} onClick={() => go('catalog')}>
                         {c.courseId} · {c.name}
@@ -888,12 +950,12 @@ export default function OnlineApp() {
           {popup === 'help' && (
             <div className="help">
               <p>
-                <b>1. Danh mục.</b> Tạo học kỳ, thêm phòng và nhập CSV đăng ký. Mỗi dòng ghép một sinh viên
-                với một môn. Thay đổi danh mục không sửa các lịch đã lưu.
+                <b>1. Dữ liệu môn thi.</b> Chọn Xếp lịch để tải CSV, DIMACS hoặc nhập từng môn. Xem trước,
+                bổ sung sĩ số rồi lưu. Bạn cũng có thể dùng lại danh mục đã lưu.
               </p>
               <p>
-                <b>2. Xếp lịch.</b> Chọn thuật toán, giá trị khởi tạo và các phòng được dùng. Theo dõi số
-                lượt đã chốt. Đóng trang chỉ dừng theo dõi trên máy này.
+                <b>2. Xếp lịch.</b> Kiểm tra ca, phòng và số giám thị. Chọn thuật toán, bật hoặc tắt học
+                tăng cường (RL), sau đó bấm Bắt đầu xếp lịch.
               </p>
               <p>
                 <b>3. So sánh.</b> Mở lượt thành công sau khi đợt hoàn tất, kiểm tra ngày thi, số chỗ từng

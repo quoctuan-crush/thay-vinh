@@ -38,6 +38,7 @@ jobs:
           python -m unittest discover -s packages/rl-policy/tests
           python -m unittest discover -s apps/scheduler-ai/tests
           npm --prefix apps/api test
+          node --experimental-strip-types --test apps/web/tests/dataFiles.test.ts
           npm --prefix apps/web run build
       - name: Prepare local stack
         run: |
@@ -45,11 +46,15 @@ jobs:
       - name: Check API and browser
         run: |
           docker compose -f infra/compose.yaml up -d --wait --build --wait-timeout 180
+          export WEB_URL=http://127.0.0.1:3000
+          export API_BASE_URL="$WEB_URL/api/v1"
           node tests/integration/http.mjs
+          node --experimental-strip-types tests/integration/course-setup.mjs
           npm install --prefix "$RUNNER_TEMP/ui" --no-audit --no-fund playwright@1.56.1
           "$RUNNER_TEMP/ui/node_modules/.bin/playwright" install --with-deps chromium
           export PLAYWRIGHT_PATH="$RUNNER_TEMP/ui/node_modules/playwright"
           npm --prefix apps/web run test:e2e
+          node apps/web/tests/e2e/intake.cjs
           npm --prefix apps/web run test:parallel
       - name: Stop local stack
         if: always() && env.INTERNAL_TOKEN != ''

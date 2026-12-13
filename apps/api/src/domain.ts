@@ -46,14 +46,21 @@ export const editSemester = z.strictObject({
 const course = z.strictObject({
   courseId: code,
   name,
+  enrolled: positive.optional(),
+  lecturer: name.optional(),
+  durationMinutes: z.number().int().min(1).max(600).optional(),
+  conflictIds: z.array(code).max(9999).optional(),
   allowedSlotIds: codes.optional(),
   requireLab: z.boolean().default(false),
 })
+export const storedCourse = course.extend({ enrolled: positive, allowedSlotIds: codes })
+export const lecturerKey = (lecturer?: string) =>
+  lecturer?.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase() ?? ''
 const enrollment = z.strictObject({ studentId: code, courseId: code })
 export const catalogInput = z.strictObject({
   catalogVersion: positive,
   courses: z.array(course).min(1).max(10000),
-  enrollments: z.array(enrollment).min(1),
+  enrollments: z.array(enrollment),
 })
 export const algorithms = ['WP', 'DSATUR', 'FF', 'BF', 'EXACT', 'TABU', 'SA', 'GA', 'ACO'] as const
 export const batchInput = z
@@ -88,7 +95,7 @@ export type Semester =
     ? Omit<T, 'rooms'> & { catalogVersion: number; activeBatchId: string | null }
     : never
 export type Room = z.infer<typeof roomInput>
-export type Course = Required<z.infer<typeof course>> & { enrolled: number }
+export type Course = z.infer<typeof storedCourse>
 export type Enrollment = z.infer<typeof enrollment>
 export type Config = z.infer<typeof batchInput>
 export type Catalog = z.infer<typeof catalogInput>
