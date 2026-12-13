@@ -48,17 +48,19 @@ function prepare() {
     ])
   }
   if (hash(zip) !== archiveHash) throw Error('Gói WebView2 không khớp mã SHA-256.')
-  invoke(
-    'powershell.exe',
-    [
-      '-NoLogo',
-      '-NoProfile',
-      '-NonInteractive',
-      '-Command',
-      "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath 'wv.zip' -DestinationPath 'sdk' -Force",
-    ],
-    tmp,
-  )
+  // Extract only the assets we use. Windows PowerShell and PowerShell 7 ship
+  // different Expand-Archive modules on some Windows build hosts.
+  fs.mkdirSync(sdk, { recursive: true })
+  invoke(path.join(process.env.WINDIR, 'System32', 'tar.exe'), [
+    '-xf',
+    zip,
+    '-C',
+    sdk,
+    ...dlls.map((dll) => 'lib/net462/' + dll),
+    'runtimes/win-x64/native/WebView2Loader.dll',
+    'LICENSE.txt',
+    'NOTICE.txt',
+  ])
   for (const dll of dlls) fs.copyFileSync(path.join(sdk, 'lib', 'net462', dll), dest(dll))
   fs.copyFileSync(
     path.join(sdk, 'runtimes', 'win-x64', 'native', 'WebView2Loader.dll'),
