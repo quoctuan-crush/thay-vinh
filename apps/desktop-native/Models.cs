@@ -6,16 +6,6 @@ using System.Linq;
 namespace ExamDesk
 {
     // Names match the solver and persisted MongoDB snapshots. No transport-specific DTOs.
-    internal sealed class Term
-    {
-        public string semesterId, name;
-        public bool hasLegacy;
-        public override string ToString()
-        {
-            return semesterId + "   ·   " + name;
-        }
-    }
-
     internal sealed class Slot
     {
         public string slotId, date, time;
@@ -60,18 +50,18 @@ namespace ExamDesk
 
     internal sealed class Catalog
     {
-        public string semesterId, name;
-        public int catalogVersion = 1, invigilatorsPerRoom = 2;
+        public int invigilatorsPerRoom = 2;
         public Slot[] slots = new Slot[0];
         public Room[] rooms = new Room[0];
         public Course[] courses = new Course[0];
         public Registration[] enrollments = new Registration[0];
-        public object Snapshot(Config config)
+        public object Snapshot(Config config, string runId)
         {
             return new
             {
-                semesterId,
-                catalogVersion,
+                // Only the shared solver schema needs these keys. The native dataset belongs to this run.
+                semesterId = runId,
+                catalogVersion = 1,
                 invigilatorsPerRoom,
                 slots,
                 rooms,
@@ -81,13 +71,9 @@ namespace ExamDesk
             };
         }
 
-        public static Catalog Fresh(string id, string title, bool sample)
+        public static Catalog Fresh(bool sample)
         {
-            var data = new Catalog
-            {
-                semesterId = id,
-                name = title
-            };
+            var data = new Catalog();
             var date = DateTime.Today.AddDays(7);
             data.slots = Enumerable.Range(0, sample ? 4 : 2).Select(i => new Slot { slotId = "C" + (i + 1), date = date.AddDays(i / 2).ToString("yyyy-MM-dd"), time = i % 2 == 0 ? "07:30" : "13:30", maxRooms = 3, invigilators = 6 }).ToArray();
             if (!sample)
@@ -171,8 +157,6 @@ namespace ExamDesk
 
     internal sealed class Config
     {
-        public string semesterId;
-        public int catalogVersion;
         public string[] roomIds, algorithms =
         {
             "DSATUR",
@@ -194,8 +178,6 @@ namespace ExamDesk
         };
         public void Use(Catalog c)
         {
-            semesterId = c.semesterId;
-            catalogVersion = c.catalogVersion;
             roomIds = c.rooms.Select(r => r.roomId).ToArray();
         }
     }
@@ -233,7 +215,7 @@ namespace ExamDesk
 
     internal sealed class HistoryItem
     {
-        public string id, semesterId, createdAt, status;
+        public string id, createdAt, status;
         public int runsTotal, succeeded;
     }
 
@@ -245,7 +227,6 @@ namespace ExamDesk
         public Config config;
         public Run[] runs;
         public InputRow[] rows;
-        public Term[] semesters;
         public HistoryItem[] items;
     }
 

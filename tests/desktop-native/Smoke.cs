@@ -13,7 +13,15 @@ namespace ExamDesk
     {
         internal async Task Exercise(string dir)
         {
-            await WaitFor(() => !busy && current != null, 60000);
+            await Task.Delay(270);
+            Assert(opening.Visible && !root.Visible, "Native startup animation");
+            SavePreview(dir, "00-opening");
+            await Task.Delay(660);
+            SavePreview(dir, "00-logo");
+            await WaitFor(() => !busy && root.Visible && !opening.Visible, 60000);
+            Assert(opening.PaintedFrames > 3 &&
+                !File.ReadAllBytes(Path.Combine(dir, "00-opening.png")).SequenceEqual(File.ReadAllBytes(Path.Combine(dir, "00-logo.png"))),
+                "Animated logo rendered");
             Assert(ready, "storage init: " + inputHint.Text);
             Assert(mongoPid > 0, "test requires private MongoDB");
             Assert(!GetType().Assembly.GetReferencedAssemblies().Any(a => a.Name.Contains("WebView")), "No embedded browser");
@@ -23,35 +31,32 @@ namespace ExamDesk
                 opened++;
             };
             SavePreview(dir, "00-welcome");
-            Assert(section < 0 && emptySubjects.Visible && emptyRooms.Visible && next.Text.Contains("Thêm môn"), "Empty overview");
-            emptySubjects.Controls.OfType<EntryChoice>().Single(c => c.Text == "Nhập từng môn").PerformClick();
-            Assert(section == 0 && courses.RowCount == 1 && courses.IsCurrentCellInEditMode, "Manual entry from overview");
-            courses.EndEdit();
-            navigation[0].PerformClick();
-            Assert(section < 0 && subjectList.RowCount == 1 && next.Text.Contains("Thêm phòng"), "Unfinished input retained");
-            ((EntryChoice)emptyRooms).PerformClick();
-            Assert(section == 2 && rooms.RowCount == 1, "Room entry from overview");
-            rooms.EndEdit();
-            brand.PerformClick();
-            sample.PerformClick();
-            Assert(courses.RowCount == 6 && slots.RowCount == 4 && rooms.RowCount == 3, "Sample input");
-            SavePreview(dir, "01-input");
-            Assert(subjectList.RowCount == 6 && slotList.RowCount == 4 && tiles[0].Code == "A101", "Dashboard uses selected semester");
-            tiles[2].PerformClick();
-            Assert(section == 2 && rooms.CurrentCell.RowIndex == 2, "Room tile opens the correct row");
-            navigation[0].PerformClick();
-            summary[0].PerformClick();
-            Assert(section == 0 && courses.Visible && courses.RowCount == 6, "Metric opens editor");
-            SavePreview(dir, "05-courses");
-            navigation[2].PerformClick();
-            Assert(section == 1 && slots.Visible, "Slot navigation");
-            navigation[0].PerformClick();
-            Assert(navigation[0].Active, "Dashboard navigation");
+            Assert(section == Home && !current.Configured && Sheets().All(s => s.RowCount == 0), "No initial data");
+            Assert(summary.All(t => t.Value == "∞") && !navigation[3].Visible, "Placeholders before run");
             var originalSize = ClientSize;
             ClientSize = new Size(Ui.U(972), Ui.U(597));
             await Task.Delay(80);
-            Assert(next.Visible && next.Width >= Ui.U(185) && import.Width >= Ui.U(165), "Compact layout primary controls");
             SavePreview(dir, "04-compact");
+            ClientSize = originalSize;
+            setup.PerformClick();
+            Assert(section == Sources && import.Visible && manual.Visible && sample.Visible, "Source options");
+            SavePreview(dir, "01-sources");
+            sample.PerformClick();
+            Assert(courses.RowCount == 6 && slots.RowCount == 4 && rooms.RowCount == 3, "Sample input");
+            SavePreview(dir, "01-input");
+            tabs[2].PerformClick();
+            Assert(section == 2 && rooms.Visible, "Room tab");
+            tabs[1].PerformClick();
+            Assert(section == 1 && slots.Visible, "Slot tab");
+            tabs[0].PerformClick();
+            Assert(section == 0 && courses.Visible, "Course tab");
+            navigation[0].PerformClick();
+            Assert(summary.All(t => t.Value == "∞") && navigation[0].Active, "No unrun sample on dashboard");
+            setup.PerformClick();
+            Assert(section == 0 && courses.RowCount == 6, "Continue editing");
+            ClientSize = new Size(Ui.U(972), Ui.U(597));
+            await Task.Delay(80);
+            SavePreview(dir, "05-compact-data");
             ClientSize = originalSize;
             var keyMessage = new Message();
             Assert(ProcessCmdKey(ref keyMessage, Keys.Control | Keys.Enter), "Ctrl+Enter for the input step");
@@ -91,9 +96,11 @@ namespace ExamDesk
             Assert(page == 2 && meter.Value == 4 && resultTable.RowCount == 6 && variants.Items.Count == 4, "Results and progress: " + runMessage.Text);
             Assert(opened == 0 && pendingSave == null, "No advanced dialog, history saved");
             SavePreview(dir, "03-results");
-            Assert(start.Parent == null && export.Visible && !sample.Visible, "Only export is primary on results");
+            Assert(primary == export && root.Contains(export) && !root.Contains(sample) && !root.Contains(start), "Only export is primary on results");
             navigation[0].PerformClick();
-            navigation[5].PerformClick();
+            Assert(summary.Select(t => t.Value).SequenceEqual(new[] { "6", "3", "3" }), "Dashboard counts actual scheduled courses, slots and rooms");
+            SavePreview(dir, "08-outcome");
+            navigation[3].PerformClick();
             Assert(page == 2 && activeRun.Valid() && resultTable.RowCount == 6, "Reopen current timetable via navigation");
             ClientSize = new Size(Ui.U(972), Ui.U(597));
             await Task.Delay(80);
@@ -117,11 +124,36 @@ namespace ExamDesk
             Assert(File.ReadAllLines(Path.Combine(dir, "phong.csv")).Length == 1 + activeRun.schedule.Sum(e => e.rooms.Length), "Room export includes all exams");
             var historyRows = (await Python.Call("storage", new { action = "history" })).items;
             Assert(historyRows.Length == 1 && historyRows[0].succeeded == 4, "Stored history");
-            var old = await Python.Call("storage", new { action = "load", historyRows[0].id });
-            DisplayResults(old.catalog, old.runs, true);
-            Assert(resultTable.RowCount == 6 && result.enrollments.Length == 202, "Reloaded result and roster");
+            reset.PerformClick();
+            Assert(section == Sources && page == 0 && Sheets().All(s => s.RowCount == 0), "Clean independent run");
+            Assert(summary.All(t => t.Value == "∞") && activeRun == null, "Cleared last result");
+            using (var choose = new Timer { Interval = 120 })
+            {
+                choose.Tick += delegate
+                {
+                    var window = Application.OpenForms.Cast<Form>().FirstOrDefault(f => f.Text == "Lịch sử xếp lịch");
+                    if (window == null || !window.Visible) return;
+                    choose.Stop();
+                    window.AcceptButton.PerformClick();
+                };
+                choose.Start();
+                history.PerformClick();
+                await WaitFor(() => !busy, 30000);
+            }
+            Assert(page == 2 && resultTable.RowCount == 6 && result.enrollments.Length == 202, "Reloaded result and roster");
+            Assert(fromHistory && summary[0].Value == "6" && summary[1].Value == "3", "Opened history updates overview");
             back.PerformClick();
-            Assert(page == 0, "Back from history");
+            Assert(page == 0 && section == Sources && !current.Configured, "History did not overwrite input");
+            manual.PerformClick();
+            Assert(section == 0 && courses.RowCount == 1 && courses.IsCurrentCellInEditMode, "Manual entry");
+            courses.EndEdit();
+            navigation[0].PerformClick();
+            Assert(summary.All(t => t.Value == "∞"), "New input clears historical outcome");
+            navigation[1].PerformClick();
+            Assert(courses.RowCount == 1, "Unfinished input retained");
+            Populate(null);
+            ShowSection(Sources);
+            sample.PerformClick();
             courses.Rows[1].Cells["enrolled"].Value = "0";
             Assert(courses.Rows[1].Cells["enrolled"].ErrorText != "", "Inline invalid count");
             next.PerformClick();
@@ -179,13 +211,9 @@ namespace ExamDesk
             back.PerformClick();
             Assert(page == 0 && courses.CurrentRow.Index == 0, "Return to marked row");
             courses.Rows[0].Cells["enrolled"].Value = "12";
-            back.PerformClick();
-            await WaitFor(() => !busy);
-            Assert(!current.Dirty, "Save draft");
-            string id = current.Term.semesterId;
-            UseSample();
-            SetTerm(drafts[id].Term, null);
-            Assert(courses.RowCount == 2 && Cell(courses.Rows[0], "courseId") == "DB", "Retained course grid after switching semesters");
+            navigation[0].PerformClick();
+            navigation[1].PerformClick();
+            Assert(courses.RowCount == 2 && Cell(courses.Rows[0], "courseId") == "DB", "Retained edited data");
             bool correctLine = false;
             using (var revise = new Timer
             {
@@ -213,6 +241,15 @@ namespace ExamDesk
             ((TextBox)courses.EditingControl).Text = "28";
             courses.EndEdit();
             Assert(Cell(courses.Rows[1], "enrolled") == "28", "Manual headcount changed");
+            Populate(null);
+            ShowSection(Sources);
+            await Work(() => ImportFiles(new[] { csvPath, graphPath }));
+            Assert(current.Configured && section == 0 && courses.RowCount == 2 && rooms.RowCount == 0 &&
+                slots.RowCount == 2 && summary.All(tile => tile.Value == "∞"), "Standalone file input has no room or result carryover");
+            next.PerformClick();
+            Assert(section == 2 && rooms.RowCount == 1, "Guide to missing room");
+            Assert(!current.Options.enableRl && current.Options.algorithms.SequenceEqual(new[] { "DSATUR", "WP" }),
+                "Defaults on new file input");
         }
 
         void SavePreview(string dir, string name)
@@ -220,7 +257,7 @@ namespace ExamDesk
             Refresh();
             using (var bitmap = new Bitmap(ClientSize.Width, ClientSize.Height))
             {
-                Controls[0].DrawToBitmap(bitmap, new Rectangle(Point.Empty, ClientSize));
+                (opening.Visible ? (Control)opening : root).DrawToBitmap(bitmap, new Rectangle(Point.Empty, ClientSize));
                 bitmap.Save(Path.Combine(dir, name + ".png"));
             }
         }
@@ -247,8 +284,7 @@ namespace ExamDesk
 
         internal void CloseTest()
         {
-            foreach (var item in drafts.Values)
-                item.Dirty = false;
+            current.Dirty = false;
             pendingSave = null;
             Close();
         }

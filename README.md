@@ -4,9 +4,11 @@
 
 ## Mở trên Windows
 
-1. Mở **[Khoi-dong.cmd](Khoi-dong.cmd)**. Chọn **Dùng dữ liệu mẫu** hoặc nhập môn từ CSV, DIMACS và bảng chỉnh sửa. Trên **Tổng quan**, chọn thẻ **Môn thi**, **Ca thi** hoặc **Phòng thi** để sửa dữ liệu. Khi đủ cả ba, bấm **Tiếp tục**.
+1. Mở **[Khoi-dong.cmd](Khoi-dong.cmd)**. Chọn **Thiết lập** rồi **Dùng dữ liệu mẫu**, tải CSV/DIMACS hoặc nhập thủ công. Trong **Danh mục**, kiểm tra các thẻ **Môn thi**, **Ca thi**, **Phòng thi** và bấm **Tiếp tục**.
 2. Kiểm tra số môn, ca, phòng rồi bấm **Bắt đầu xếp lịch**. Các tùy chọn riêng nằm trong **Nâng cao**. Dùng **Esc** để hủy.
 3. Xem lịch theo ca, tìm theo tên, lọc môn hoặc phòng. **Xuất CSV** lưu toàn bộ lượt được chọn. **Lịch sử** mở riêng và giữ nguyên dữ liệu đang soạn.
+
+Mỗi lần mở, **Tổng quan** hiển thị **∞** cho đến khi bạn xếp được lịch hoặc mở một kết quả trong **Lịch sử**. Nút **Lần chạy mới** đưa bạn về bước chọn dữ liệu và giữ nguyên lịch sử.
 
 Cần Windows x64, .NET Framework 4.8, Python 3.11 trở lên và MongoDB. Cài thư viện Python một lần trong thư mục dự án nếu chưa có.
 
@@ -27,7 +29,7 @@ python -m pip install -r apps/desktop-native/requirements.txt
 | [Cầu nối tiến trình](apps/desktop-native/Python.cs) | Chạy Python nền, gửi một yêu cầu JSON UTF-8 qua stdin và đọc các sự kiện JSON từ stdout. |
 | [Đọc tệp](apps/desktop-native/python/intake.py) | Kiểm tra từng dòng CSV, DIMACS và dữ liệu nhập tay. |
 | [Bộ giải](apps/desktop-native/python/solve.py) | Gọi trực tiếp chín thuật toán và RL có sẵn. Tối đa hai lượt chạy đồng thời trong cùng tiến trình. |
-| [Lưu trữ](apps/desktop-native/python/storage.py) | Dùng PyMongo đọc danh mục và lịch cũ. Ghi riêng vào `native_drafts`, `native_history`, `native_runs`. |
+| [Lưu trữ](apps/desktop-native/python/storage.py) | Dùng PyMongo đọc lịch cũ và lưu độc lập từng lần chạy vào `native_history` và `native_runs`. |
 
 Giữ nguyên thư mục `.runtime/mongo-27183` và cấu hình kết nối hiện có để đọc được dữ liệu cũ. Bản desktop không cần chuyển cơ sở dữ liệu, trình duyệt hay máy chủ HTTP. Khi đóng cửa sổ, ứng dụng chỉ dừng MongoDB do nó khởi động.
 

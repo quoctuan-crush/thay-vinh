@@ -88,19 +88,22 @@ namespace ExamDesk
         async Task ParseText(string csv, string dimacs)
         {
             Note("Đang đọc dữ liệu…");
-            var times = ReadSlots();
+            // Keep the source picker intact if the user cancels a malformed file.
+            Catalog firstInput = current.Configured ? null : Catalog.Fresh(false);
+            var times = firstInput != null ? firstInput.slots : ReadSlots();
             for (;;)
             {
                 try
                 {
                     var data = await Python.Call("intake", new { action = "parse", csv, dimacs, slots = times });
+                    if (firstInput != null) Populate(firstInput);
                     loading = true;
                     try
                     {
                         courses.Rows.Clear();
                         foreach (var row in data.rows)
                             AddCourse(row, row.studentIds);
-                        current.Dirty = true;
+                        MarkEdited();
                         ShowSection(0);
                     }
                     finally
@@ -112,7 +115,7 @@ namespace ExamDesk
                     if (missing >= 0)
                         InputError(new Reply { line = missing + 1, field = "enrolled", message = "DIMACS thiếu sĩ số. Điền từng môn hoặc bấm Điền sĩ số chung." });
                     Note("Đã nhập " + data.rows.Length + " môn. " +
-                        (rooms.RowCount == 0 ? "Thêm phòng thi để tiếp tục." : "Kiểm tra thông tin rồi chọn Tiếp tục."));
+                        (rooms.RowCount == 0 ? "Chọn Phòng thi để bổ sung chỗ ngồi." : "Kiểm tra thông tin rồi chọn Tiếp tục."));
                     return;
                 }
                 catch (InputIssue issue)

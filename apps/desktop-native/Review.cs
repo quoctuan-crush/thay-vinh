@@ -29,13 +29,13 @@ namespace ExamDesk
         Control BuildReview()
         {
             reviewBody.Padding = Ui.Pad(0, 9);
-            reviewBody.Put(Metrics(reviewStats));
+            reviewBody.Put(ReviewMetrics());
             var columns = reviewBody.Put(Ui.Table(new[] { -61, 15, -39 }, -100), 0, 2);
             var list = Ui.Stack(54, -100);
             columns.Put(Ui.Paper(list, 20, 14));
             var bar = list.Put(Ui.Table(new[] { -100, 121 }, -100));
             bar.Put(Ui.Label("Ca và phòng thi", 15, true));
-            editSlotButton = bar.Put(Ui.Link("Sửa ca thi", 118, delegate { Navigate(2); }, "ArrowUpRight"), 1);
+            editSlotButton = bar.Put(Ui.Link("Sửa ca thi", 118, delegate { OpenEditor(1); }, "ArrowUpRight"), 1);
             editSlotButton.Trailing = true;
             overview.ColumnHeadersDefaultCellStyle.Padding = overview.DefaultCellStyle.Padding = Ui.Pad(2, 0);
             overview.Add("slot", "Ngày và ca thi", 120, true);
@@ -168,6 +168,8 @@ namespace ExamDesk
             if (pendingSave != null && !Ui.Confirm(this, "Lần trước chưa lưu được. Tiếp tục và bỏ lần lưu đang chờ?"))
                 return;
             pendingSave = null;
+            ClearOutcome();
+            var runId = Guid.NewGuid().ToString("N");
             var config = current.Options;
             config.Use(prepared);
             var cts = solving = new CancellationTokenSource();
@@ -190,7 +192,7 @@ namespace ExamDesk
             Reply answer = null;
             try
             {
-                answer = await Python.Call("solve", new { config, snapshot = prepared.Snapshot(config) }, cts.Token, reporter);
+                answer = await Python.Call("solve", new { config, snapshot = prepared.Snapshot(config, runId) }, cts.Token, reporter);
                 cts.Token.ThrowIfCancellationRequested();
             }
             catch (OperationCanceledException)
@@ -218,12 +220,12 @@ namespace ExamDesk
                 meter.Value = 0;
             else
                 meter.Value = meter.Maximum;
-            pendingDraft = current;
+            pendingDraft = ok ? current : null;
             pendingRevision = current.ChangeId;
             pendingSave = new
             {
                 action = "save",
-                id = Guid.NewGuid().ToString("N"),
+                id = runId,
                 catalog = prepared,
                 config,
                 answer.runs,

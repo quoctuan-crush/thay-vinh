@@ -261,43 +261,6 @@ namespace ExamDesk
         }
     }
 
-    internal sealed class RoomTile : ActionButton
-    {
-        public string Code, Detail;
-        public int Building;
-        public RoomTile()
-        {
-            Font = Ui.Font(11, true);
-            Dock = DockStyle.Fill;
-            Margin = Ui.Pad(4, 0);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics;
-            g.Clear(Color.White);
-            int line = Ui.U(22), h = Math.Min(Height - 2 * line - Ui.U(6), Width * 2 / 3);
-            if (h < Ui.U(36) && Height >= Ui.U(62))
-            {
-                h = Height - Ui.U(25);
-                Art.Building(g, Building, new Rectangle(0, 0, Width, h));
-                using (var compact = Ui.Font(9.5f, true))
-                    Art.Text(g, Code, compact, Ui.Ink, new Rectangle(0, h + Ui.U(3), Width, line));
-                Cue(g);
-                return;
-            }
-            if (h < Ui.U(36)) h = 0;
-            int y = Math.Max(0, (Height - h - 2 * line) / 2);
-            if (h > 0)
-                Art.Building(g, Building, new Rectangle(0, y, Width, h));
-            y += h + (h > 0 ? Ui.U(4) : 0);
-            Art.Text(g, Code, Font, hot ? Ui.Green : Ui.Ink, new Rectangle(0, y, Width, line));
-            using (var small = Ui.Font(9.5f))
-                Art.Text(g, Detail, small, Ui.Dim, new Rectangle(0, y + line, Width, line));
-            Cue(g);
-        }
-    }
-
     // Keep native list, keyboard selection and accessibility. Only the closed field is painted.
     internal sealed class Picker : ComboBox
     {
@@ -332,9 +295,7 @@ namespace ExamDesk
             g.SmoothingMode = SmoothingMode.AntiAlias;
             var box = Rectangle.Inflate(ClientRectangle, -1, -1);
             Art.Fill(g, box, box.Height, Color.White, Focused ? Ui.Green : bg == Color.White ? Ui.Line : Color.White);
-            bool term = AccessibleName == "Học kỳ";
-            int x = Ui.U(term ? 40 : 15);
-            if (term) Art.Symbol(g, "CalendarDays", Ui.U(22), Height / 2, 17, 2);
+            int x = Ui.U(15);
             Art.Text(g, SelectedItem == null ? AccessibleName : GetItemText(SelectedItem), Font,
                 Enabled ? Ui.Ink : Ui.Dim, new Rectangle(x, 0, Width - x - Ui.U(33), Height));
             Art.Symbol(g, "ChevronDown", Width - Ui.U(18), Height / 2, 17, 2);

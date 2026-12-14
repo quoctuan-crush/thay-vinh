@@ -6,27 +6,27 @@ Mở [Khoi-dong.cmd](../../Khoi-dong.cmd) ở thư mục gốc. Nếu chưa cài
 
 | Bước | Thao tác | Cách nhận biết đã làm đúng |
 | --- | --- | --- |
-| **1. Nhập dữ liệu** | Bấm **Dùng dữ liệu mẫu**, sau đó **Tiếp tục**. | Một học kỳ mẫu riêng hiện ra với 6 môn, 4 ca và 3 phòng. |
+| **1. Nhập dữ liệu** | Bấm **Thiết lập**, chọn **Dùng dữ liệu mẫu**, sau đó **Tiếp tục**. | Bảng kiểm tra hiện 6 môn, 4 ca và 3 phòng. |
 | **2. Xếp lịch** | Kiểm tra ba con số trên rồi bấm **Bắt đầu xếp lịch**. Giữ **Nâng cao** đóng. | Thanh tiến độ báo số lượt đã chạy trong tổng số 4 lượt. |
 | **3. Xem kết quả** | Xem lịch theo ca rồi bấm **Xuất CSV**. Chọn thư mục và tên tệp. | Mở tệp vừa lưu, đối chiếu mã môn, ca và phòng với lịch trên màn hình. |
 
-Để thử với bộ mẫu mà vẫn giữ các dòng đang nhập, bấm **Dùng dữ liệu mẫu** rồi chọn lại học kỳ cũ trong ô **Học kỳ**. Bấm **Quay lại** từ bước 2 cũng giữ các dòng đã nhập. Muốn giữ dữ liệu hợp lệ sau khi đóng ứng dụng, bấm **Lưu dữ liệu** ở bước 1.
+## Tổng quan
 
-## Tổng quan kỳ thi
+Khi khởi động, logo ExamDesk xòe ra cùng dòng **Đang tải**. Sau đó, **Tổng quan** giới thiệu cách xếp lịch và giải thích ba bước thực hiện. Ở đây, dấu **∞** nghĩa là chưa có kết quả đang xem. Khi xếp được lịch hoặc mở lịch đã lưu, ba thẻ hiện số môn, số ca và số phòng thực sự dùng trong phương án đã chọn. Ví dụ, bộ mẫu có 4 ca đầu vào, còn lịch có thể chỉ dùng 3 ca.
 
-Ba thẻ **Môn thi**, **Ca thi** và **Phòng thi** mở bảng tương ứng của học kỳ đang chọn. Bấm vào tên môn, hình phòng hoặc dòng ca thi để đến đúng dòng cần sửa. Tổng số lượt thi được tính bằng tổng sĩ số các môn. Tổng số ghế là sức chứa của tất cả phòng. Ở bước 2, cột **Sức chứa** cho biết số chỗ thực tế có thể dùng trong từng ca sau khi xét phòng mở, giới hạn số phòng và số giám thị.
+## Thiết lập từng lần chạy
 
-Thanh bên trái giúp chuyển giữa tổng quan, các bảng dữ liệu, xếp lịch và lịch thi. Bấm **Thu gọn** để dành thêm chỗ cho bảng. Trên cửa sổ hẹp, thanh này tự thu thành biểu tượng. Dừng con trỏ trên biểu tượng để xem tên mục.
+Mỗi lần mở ứng dụng bắt đầu với dữ liệu trống. Chọn **Thiết lập** để tải tệp, nhập thủ công hoặc dùng mẫu. **Danh mục** gom ba bảng nhập vào cùng một màn hình. Chọn thẻ để chuyển bảng. Dữ liệu đang nhập vẫn còn khi bạn quay lại từ bước kiểm tra, về **Tổng quan** hoặc mở **Lịch sử**.
 
-## Nhập kỳ thi của trường
+Khi nhập tay hoặc tải tệp lần đầu, chương trình gợi ý hai ca có thể chỉnh sửa. Thêm phòng phù hợp trước khi xếp lịch. Dùng **Thêm dòng** và **Xóa dòng** trong từng bảng. Muốn thay danh sách môn, chọn **Nhập tệp** ở thẻ **Môn thi**. Ca và phòng đang nhập vẫn được giữ. Khi chỉnh dữ liệu, các chỉ số kết quả cũ trở về **∞**.
 
-Chọn **Học kỳ** có sẵn hoặc bấm **Học kỳ mới**, điền mã và tên. Chọn **Nhập từng môn** khi bắt đầu. Trong mỗi bảng, dùng **Thêm dòng** để nhập tay và nhấp đúp một ô để sửa. **Xóa dòng** tác động lên dòng đang chọn trong bảng hiện tại. Khi dùng tệp, bấm **Tải CSV / DIMACS**. Sau khi xác nhận, các môn nhập thành công thay danh sách môn trên bảng. Ca thi, phòng và lịch sử được giữ lại. Khi một bảng còn trống, nút đen phía trên bên phải gợi ý thêm môn, ca hoặc phòng còn thiếu. Khi đã có cả ba, bấm **Tiếp tục** để kiểm tra dữ liệu.
+Bấm **Lần chạy mới** để bỏ dữ liệu trên bảng và chọn lại từ đầu với cấu hình mặc định. ExamDesk hỏi trước khi bỏ các thay đổi chưa lưu. Lịch đã lưu không bị xóa. Bạn cũng có thể dùng lại dữ liệu đang có, chỉnh **Nâng cao** và chạy lại. Mỗi lần bấm **Bắt đầu xếp lịch** tạo một lần chạy độc lập.
 
 | Thẻ | Thông tin cần kiểm tra |
 | --- | --- |
 | **Môn thi** | Mã môn, tên môn, sĩ số. Có thể thêm giảng viên, số phút thi, ca cho phép, các môn phải thi khác ca và mã sinh viên. Đánh dấu **Máy tính** nếu cần phòng máy. |
 | **Ca thi** | Mã ca, ngày dạng `21/12/2026`, giờ dạng `07:30`, số giám thị có mặt và số phòng tối đa. Mỗi ngày có 2–6 ca. Đặt **Giám thị mỗi phòng** theo quy định của trường. |
-| **Phòng thi** | Mã phòng, tòa nhà, số chỗ, phòng máy và ca mở phòng. Học kỳ mới cần ít nhất một phòng để xếp lịch. |
+| **Phòng thi** | Mã phòng, tòa nhà, số chỗ, phòng máy và ca mở phòng. Cần ít nhất một phòng để xếp lịch. |
 
 Trên bảng, nhập danh sách mã cách nhau bằng dấu phẩy, ví dụ `C1, C2`. Để trống **Ca cho phép** hoặc **Ca mở phòng** nếu được dùng mọi ca. Mã bắt đầu bằng chữ cái không dấu hoặc số, dài tối đa 64 ký tự, có thể chứa dấu chấm, gạch ngang và gạch dưới.
 
@@ -68,7 +68,7 @@ e 1 2
 
 - Ghép với CSV môn thi trên, đỉnh 1 ứng với MATH và đỉnh 2 ứng với WEB theo cột `dinh`. Nếu không có cột này, ứng dụng đánh số theo thứ tự xuất hiện lần đầu của từng môn. Số đỉnh phải bằng số môn khác nhau trong CSV.
 - Khi chỉ dùng DIMACS, ứng dụng tạo M1, M2… với tên tạm. Bổ sung sĩ số từng dòng hoặc bấm **Điền sĩ số chung** để điền các dòng còn thiếu. Đổi tên môn theo nhu cầu. Nếu đổi mã môn, cập nhật các mã tham chiếu trong **Môn khác ca**.
-- Để thử cặp tệp trên trong học kỳ mới, giữ hai ca có sẵn, thêm phòng A101 có 40 chỗ và để trống **Ca mở phòng**. Kiểm tra MATH và WEB được xếp vào hai ca khác nhau.
+- Để thử cặp tệp trên cho lần chạy mới, giữ hai ca có sẵn, thêm phòng A101 có 40 chỗ và để trống **Ca mở phòng**. Kiểm tra MATH và WEB được xếp vào hai ca khác nhau.
 
 ## Xếp lịch và xử lý lỗi
 
@@ -97,13 +97,13 @@ Chọn **Lịch thi** để xem lại kết quả vừa chạy nếu dữ liệu
 
 | Phím | Thao tác |
 | --- | --- |
-| **Ctrl + Enter** | Kích hoạt nút đen ở góc trên bên phải. |
+| **Ctrl + Enter** | Kích hoạt nút chính trên màn hình hiện tại. |
 | **F1** | Mở hướng dẫn nhanh. |
 | **Ctrl + O** | Chọn tệp CSV hoặc DIMACS ở bước 1. |
 | **Insert** / **Ctrl + Delete** | Thêm dòng hoặc yêu cầu xóa dòng trong bảng đang mở. |
 | **F2** | Sửa ô đang chọn. |
 | **F4** | Chỉnh danh sách mã sinh viên của môn đang chọn trong cửa sổ lớn. |
-| **Ctrl + S** | Lưu dữ liệu ở bước 1 hoặc xuất CSV ở bước 3. |
+| **Ctrl + S** | Xuất CSV ở bước 3. |
 | **Esc** | Hủy khi bộ giải đang chạy. |
 | **Ctrl + F** | Đưa con trỏ vào ô tìm kiếm ở bước 3. |
 | **Ctrl + H** | Mở lịch sử khi dữ liệu sẵn sàng. |
@@ -119,21 +119,21 @@ python -m pip install -r apps/desktop-native/requirements.txt
 
 Ứng dụng tìm Python theo thứ tự biến môi trường `PYTHON`, tệp `.venv\Scripts\python.exe` trong dự án rồi `python.exe` trên PATH. Nếu đã có `.venv`, dùng `.\.venv\Scripts\python.exe -m pip install -r apps/desktop-native/requirements.txt` để cài vào đúng môi trường.
 
-Đóng cửa sổ hoặc dùng [Dung.cmd](../../Dung.cmd) để yêu cầu ExamDesk thoát. Lưu dữ liệu trước khi xác nhận đóng.
+Đóng cửa sổ hoặc dùng [Dung.cmd](../../Dung.cmd) để yêu cầu ExamDesk thoát. Dữ liệu nhập dở chỉ có trong phiên hiện tại. Đóng ứng dụng sẽ bỏ các chỉnh sửa chưa chạy.
 
 ### Dữ liệu MongoDB
 
 Cấu hình mặc định dùng lại thư mục `.runtime/mongo-27183`, cơ sở dữ liệu `exam_timetabling` và replica set `examrs`. ExamDesk tự mở `mongod` khi cần và chỉ yêu cầu dừng tiến trình MongoDB do chính ứng dụng mở. Cổng 27183 phục vụ kết nối MongoDB bằng PyMongo.
 
-Bản WinForms đọc học kỳ và lịch sử cũ, giữ nguyên các bộ sưu tập gốc. Không cần chuyển dữ liệu. Có thể sao lưu MongoDB bằng công cụ quản trị của bạn trước lần sử dụng đầu tiên. Dữ liệu mới được ghi riêng.
+Bản WinForms giữ nguyên dữ liệu MongoDB cũ và đọc lại các lịch đã lưu. Khi khởi động, chương trình không tự nạp dữ liệu từ danh mục hoặc bản nháp trước đây. Không cần chuyển dữ liệu.
 
 | Bộ sưu tập | Dữ liệu |
 | --- | --- |
-| `native_drafts` | Bản nhập đã lưu gần nhất của từng học kỳ. |
-| `native_history` | Cấu hình, trạng thái và bản chụp dữ liệu của từng đợt. |
-| `native_runs` | Kết quả từng lượt xếp lịch. |
+| `native_history` | Thời điểm, trạng thái, dữ liệu đầu vào và cấu hình riêng của từng lần chạy. |
+| `native_runs` | Kết quả của từng tổ hợp thuật toán và seed thuộc lần chạy. |
+| `native_drafts` | Bản nháp của phiên bản trước, được giữ nguyên. |
 
-Nếu có cả bản nhập WinForms và danh mục cũ cùng mã học kỳ, bấm **Bản gốc** để đọc lại dữ liệu cũ. Thao tác này thay nội dung đang sửa trên bảng sau khi xác nhận. Lần lưu tiếp theo vẫn ghi vào bản WinForms.
+Mỗi lần chạy mới sử dụng một mã duy nhất. Chỉ khi gửi dữ liệu cho bộ giải dùng chung, ứng dụng gán mã lần chạy vào trường tương thích `semesterId` theo hợp đồng cũ. Người dùng không cần chọn hay nhập mã này.
 
 Nếu máy dùng cấu hình riêng, giữ đúng `EXAM_DATA` và `MONGO_PORT` để tìm lại thư mục cũ. Dùng `MONGOD_PATH` để chỉ đường dẫn đến `mongod.exe` nếu ứng dụng không tìm thấy. Khi đặt `MONGODB_URI`, ứng dụng dùng MongoDB bên ngoài có replica set, không khởi động hay dừng máy chủ đó. Khi mất kết nối, vẫn có thể nhập, xếp và xuất CSV. Hãy khôi phục kết nối để lưu và mở lịch sử.
 
@@ -143,7 +143,7 @@ Cửa sổ C# WinForms gọi trực tiếp [bộ nhập liệu](python/intake.py
 
 ### Tài nguyên giao diện
 
-Các hình minh họa và logo trong [Assets](Assets) được đóng gói vào tệp chạy Windows. Chúng dùng lại thiết kế [CampusArt](../web/src/features/rooms/CampusArt.tsx) và [Mark](../web/src/app/App.tsx) của ExamDesk. Hình phòng thi là minh họa theo tòa nhà, còn mã phòng và số chỗ lấy từ dữ liệu nhập. Biểu tượng dùng [Lucide](Assets/Lucide-LICENSE.txt). Cửa sổ dùng phông Segoe UI của Windows.
+Các hình minh họa và logo trong [Assets](Assets) được đóng gói vào tệp chạy Windows. Chúng dùng lại thiết kế [CampusArt](../web/src/features/rooms/CampusArt.tsx) và [Mark](../web/src/app/App.tsx) của ExamDesk. Hình tòa nhà chỉ dùng để minh họa. Biểu tượng dùng [Lucide](Assets/Lucide-LICENSE.txt). Cửa sổ dùng phông Segoe UI của Windows.
 
 ### Kiểm tra trên Windows
 
@@ -164,5 +164,5 @@ Khi đối chiếu thủ công, làm lại ba bước đầu tài liệu trên d
 
 - Trên Windows x64, bản chạy thật đã mở dữ liệu mẫu, xếp lịch theo mặc định và lưu tệp qua hộp thoại **Xuất CSV**. Cả 4 lượt đều có lịch hợp lệ. Tệp theo môn có 6 dòng dữ liệu, tổng cộng 202 lượt dự thi, dùng 3 trong 4 ca. Suốt quy trình, mục **Nâng cao** vẫn đóng.
 - Bộ kiểm thử WinForms kiểm tra thao tác quay lại, sửa dòng CSV bị lỗi, nhập DIMACS, phím tắt, hủy khi đang chạy, thông báo thiếu chỗ, tìm và lọc, hai kiểu CSV và mở lịch sử. Khi lấy mẫu tiến trình và cổng mạng, không thấy trình duyệt con hoặc máy chủ HTTP của dự án.
-- Cả 24 kiểm thử Python đều đạt, gồm bộ nhập liệu, 9 thuật toán, RL và lưu trữ trên MongoDB thử nghiệm. Đã mở được học kỳ cũ từ bản sao MongoDB. Dữ liệu gốc được đối chiếu bằng mã băm và giữ nguyên.
+- Cả 25 kiểm thử Python đều đạt, gồm bộ nhập liệu, 9 thuật toán, RL và lưu trữ trên MongoDB thử nghiệm. Đã kiểm tra hai lần chạy độc lập trên MongoDB tạm. Dữ liệu gốc được đối chiếu bằng mã băm và giữ nguyên.
 - Bản sao chưa có lịch sử cũ. Việc đọc các lượt xếp lịch của phiên bản trước được thử với dữ liệu mô phỏng trong MongoDB. Đã kiểm tra cửa sổ thu nhỏ, chưa kiểm tra chuyển cửa sổ giữa hai màn hình có tỷ lệ thu phóng khác nhau. Chưa chạy từng tổ hợp thuật toán và RL qua giao diện.

@@ -99,7 +99,7 @@ namespace ExamDesk
         {
             result = c;
             fromHistory = past;
-            latestDraft = past ? null : current;
+            latestDraft = current;
             latestRevision = current.ChangeId;
             variants.Items.Clear();
             foreach (var run in runs.Where(r => r.Valid()).OrderBy(r => r.slotsUsed ?? int.MaxValue).ThenBy(r => r.finalPenalty))
@@ -122,6 +122,7 @@ namespace ExamDesk
             foreach (var room in activeRun.schedule.SelectMany(e => e.rooms).Select(r => r.roomId).Distinct().OrderBy(r => r))
                 byRoom.Items.Add(room);
             ClearFilter();
+            RefreshDashboard();
         }
 
         static string Plain(string text)
@@ -185,6 +186,7 @@ namespace ExamDesk
             await Work(async delegate
             {
                 Note("Đang đọc lịch sử…");
+                await EnsureStorage();
                 var items = (await Python.Call("storage", new { action = "history" })).items;
                 using (var window = new Form())
                 {
@@ -195,15 +197,13 @@ namespace ExamDesk
                     body.Padding = Ui.Pad(18, 8);
                     body.Put(Ui.Label("Lịch sử xếp lịch", 16, true));
                     var list = body.Put(new Sheet("Các đợt xếp lịch", false), 0, 1);
-                    list.Add("date", "Thời điểm", 167, true);
-                    list.Add("term", "Học kỳ", 112, true);
-                    list.Add("origin", "Nguồn", 110);
-                    list.Add("valid", "Lượt đạt", 104);
+                    list.Add("date", "Thời điểm chạy", 179, true);
+                    list.Add("valid", "Lượt hợp lệ", 123, true);
                     list.Add("status", "Trạng thái", 139);
                     foreach (var row in items)
                     {
-                        var time = DateTimeOffset.Parse(row.createdAt, CultureInfo.InvariantCulture).ToLocalTime().ToString("dd/MM/yyyy  HH:mm");
-                        list.Rows.Add(time, row.semesterId, row.id.StartsWith("legacy:") ? "Bản cũ" : "WinForms", row.succeeded + "/" + row.runsTotal, Status.Text(row.status));
+                        var time = DateTimeOffset.Parse(row.createdAt, CultureInfo.InvariantCulture).ToLocalTime().ToString("dd/MM/yyyy  HH:mm:ss");
+                        list.Rows.Add(time, row.succeeded + "/" + row.runsTotal, Status.Text(row.status));
                     }
 
                     var bar = body.Put(Ui.Table(new[] { -100, 99, 131 }, -100), 0, 2);
@@ -222,7 +222,7 @@ namespace ExamDesk
                         var row = list.CurrentRow;
                         open.Enabled = row != null && items[row.Index].status == "COMPLETED" && items[row.Index].succeeded > 0;
                         if (row != null)
-                            hint.Text = open.Enabled ? "Xem lịch đã lưu của " + items[row.Index].semesterId + "." : "Đợt này chưa có lịch hợp lệ để xem.";
+                            hint.Text = open.Enabled ? "Nhấp đúp để mở lịch đã chọn." : "Đợt này chưa có lịch hợp lệ để xem.";
                     };
                     list.CurrentCellChanged += update;
                     list.CellDoubleClick += (sender, e) =>
@@ -307,7 +307,7 @@ namespace ExamDesk
                 AddExtension = true,
                 DefaultExt = "csv",
                 OverwritePrompt = true,
-                FileName = "Lich-thi-" + result.semesterId + ".csv"
+                FileName = "Lich-thi-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv"
             })
             {
                 bool save = d.ShowDialog(this) == DialogResult.OK;

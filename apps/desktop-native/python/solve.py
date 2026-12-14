@@ -89,7 +89,7 @@ def validate(batch):
     if config.roomIds:
         selected = set(config.roomIds)
         if not selected <= {r.roomId for r in snapshot.rooms}:
-            raise InputError("Có phòng đã chọn không thuộc học kỳ. Hãy chọn lại phòng.")
+            raise InputError("Không tìm thấy phòng đã chọn trong dữ liệu lần chạy. Hãy chọn lại phòng.")
         snapshot.rooms = [room for room in snapshot.rooms if room.roomId in selected]
     if not snapshot.courses or not snapshot.rooms or not snapshot.slots:
         raise InputError("Cần ít nhất một môn, một phòng và một ca thi.")

@@ -33,7 +33,7 @@ def semesters(db):
 
 def identifier(value):
     if not isinstance(value, str) or not value.strip() or len(value) > 160:
-        raise StorageError("Mã học kỳ hoặc mã lịch không hợp lệ.")
+        raise StorageError("Mã dữ liệu không hợp lệ.")
     return value
 
 
@@ -128,9 +128,15 @@ def save(db, request, session):
         if digest != previous["digest"]:
             raise StorageError("Mã đợt thi đã được dùng cho kết quả khác.")
         return
-    draft(db, source, session)
+    # Older clients also saved a reusable draft. A standalone run has no such key.
+    legacy_fields = {}
+    if "semesterId" in source:
+        draft(db, source, session)
+        legacy_fields["semesterId"] = source["semesterId"]
+    elif not all(isinstance(source.get(k), list) for k in ("slots", "courses", "enrollments", "rooms")):
+        raise StorageError("Thiếu dữ liệu đầu vào của lần chạy.")
     db.native_history.insert_one({
-        "_id": rid, "semesterId": source["semesterId"], "createdAt": datetime.now(timezone.utc),
+        "_id": rid, **legacy_fields, "createdAt": datetime.now(timezone.utc),
         "status": status, "catalog": source, "config": config, "runsTotal": len(runs),
         "succeeded": sum(r["status"] == "SUCCEEDED" for r in runs), "digest": digest
     }, session=session)
@@ -174,6 +180,8 @@ def handle(request):
             if action == "init":
                 if not client.admin.command("hello").get("setName"):
                     raise StorageError("MongoDB cần chạy dưới dạng replica set để lưu lịch an toàn.")
+                if request.get("historyOnly"):
+                    return {"mongoPid": mongo.pid}
                 return {"mongoPid": mongo.pid, "semesters": semesters(db)}
             if action == "history":
                 return {"items": history(db)}

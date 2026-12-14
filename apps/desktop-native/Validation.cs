@@ -180,9 +180,6 @@ namespace ExamDesk
             CheckSheet(rooms);
             var c = new Catalog
             {
-                semesterId = current.Term.semesterId,
-                name = current.Term.name,
-                catalogVersion = current.Version,
                 slots = times,
                 invigilatorsPerRoom = (int)staff.Value
             };

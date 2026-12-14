@@ -101,7 +101,7 @@ def read_course(row, loc, slots, *, roster_only=False):
     allowed = loc.codes(row.get("allowedSlotIds"), "allowedSlotIds")
     for slot in allowed:
         if slot not in slots:
-            loc.fail("allowedSlotIds", f"Ca {slot} không có trong học kỳ.", "UNKNOWN_SLOT")
+            loc.fail("allowedSlotIds", f"Ca {slot} không có trong danh sách ca thi.", "UNKNOWN_SLOT")
     conflicts = loc.codes(row.get("conflictIds"), "conflictIds")
     if cid in conflicts:
         loc.fail("conflictIds", "Môn không thể xung đột với chính nó.", "SELF_CONFLICT")
@@ -316,7 +316,7 @@ def handle(request):
         raise ValueError
     slots = sorted(text(s.get("slotId")) for s in raw_slots)
     if not slots or len(set(slots)) != len(slots) or not all(map(CODE.fullmatch, slots)):
-        Location("grid", 1).fail("allowedSlotIds", "Cần chọn học kỳ có các mã ca hợp lệ.", "INVALID_SLOTS")
+        Location("grid", 1).fail("allowedSlotIds", "Kiểm tra lại mã ca thi.", "INVALID_SLOTS")
     if request.get("action") == "validate":
         rows = read_grid(request.get("rows"), slots)
     elif request.get("action") == "parse":

@@ -120,6 +120,22 @@ class StorageTests(unittest.TestCase):
     def tearDown(self):
         self.assertEqual(self.legacy_state(), self.original)
 
+    def test_independent_runs_without_semester_or_draft(self):
+        drafts = self.db.native_drafts
+        before = list(drafts.find())
+        self.assertNotIn("semesters", self.call("init", historyOnly=True))
+        data = {k: v for k, v in SOURCE.items() if k not in ("semesterId", "name", "catalogVersion")}
+        for i in (1, 2):
+            rid = f"independent-{i}"
+            payload = dict(id=rid, status="COMPLETED", catalog=data, config=CONFIG, runs=[RUN])
+            self.call("save", **payload)
+            self.call("save", **payload)
+            self.assertEqual(self.call("load", id=rid)["catalog"], data)
+            self.assertNotIn("semesterId", self.db.native_history.find_one({"_id": rid}))
+        self.assertEqual(list(drafts.find()), before)
+        rows = [r for r in self.call("history")["items"] if r["id"].startswith("independent-")]
+        self.assertEqual(len(rows), 2)
+
     def test_never_shutdown_another_process(self):
         self.assertEqual(self.call("init")["mongoPid"], 0)
         self.call("close", mongoPid=self.pid + 10)
