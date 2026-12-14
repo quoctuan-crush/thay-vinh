@@ -35,6 +35,7 @@ Các ảnh dùng dữ liệu kiểm thử nhỏ, tách biệt với bộ 198 mô
 | --- | --- | --- |
 | Khó biết phải bắt đầu ở đâu | Tổng quan có lối vào nhập tệp, nhập tay và lịch sử. Thanh bước chỉ ra vị trí hiện tại. | Thử các lối vào, quay lại sửa dữ liệu, kiểm tra nút chính theo từng bước. |
 | Nhầm tệp đăng ký với tệp môn | Tách ô môn hoặc đăng ký, ca, phòng và DIMACS. Có mẫu trống, kéo thả và đổi riêng từng tệp. | Nạp ba CSV cùng lúc, thử CSV sai dòng, DIMACS riêng, CSV kèm DIMACS và hủy sửa. |
+| Báo có thay đổi chưa lưu khi mới mở bảng trống | Dòng môn hoặc phòng tự tạo lần đầu chỉ dùng để chờ nhập. Thay đổi ô vẫn bật cảnh báo khi đóng. | Mở bảng phòng và bảng môn trống, kiểm tra cờ dữ liệu chưa lưu trước và sau khi sửa mã môn. |
 | Khó tìm cột mã sinh viên, dễ nhập sai sĩ số | Nút **Sinh viên (F4)**, đếm từ danh sách và báo mã trùng. | Thử danh sách trùng và danh sách hợp lệ. Tìm đúng lịch bằng mã sinh viên đầy đủ. |
 | Phải tạo lại từng ca cho nhiều ngày | **Tạo nhanh ca** có giờ mặc định, tùy chọn bỏ cuối tuần và xem trước. | Tạo 6 ngày thi × 4 ca, thử giờ sai thứ tự, áp dụng 4 ca, hủy thay đổi và thử bỏ ca đang dùng. |
 | Cắt mép, mất tên nút khi chuyển DPI | Điều chỉnh kích thước sau khi Windows đổi tỷ lệ, cập nhật chữ trong bảng, giữ nhãn tải mẫu. | Ghi nhận 96 → 120 DPI. Kiểm tra vùng làm việc 1.217 × 748 px và bốn nhãn mẫu. |
@@ -70,13 +71,13 @@ Các ảnh dùng dữ liệu kiểm thử nhỏ, tách biệt với bộ 198 mô
 | Bộ đọc tệp web cũ | 8 | Đọc và kiểm tra tệp |
 | **Tổng** | **94** | **65 Python và 29 Node.js** |
 
-Ngoài bảng trên, **115 điều kiện kiểm tra WinForms** đạt trong lần chạy có dữ liệu ngoài. [verify.ps1](../tests/desktop-native/verify.ps1) lấy 114 mẫu tiến trình trong 70,8 giây cho toàn bộ kịch bản. Không phát hiện tiến trình con trình duyệt hoặc máy chủ HTTP do ứng dụng mở. Công cụ phân biệt tiến trình bằng cả PID và thời điểm tạo để tránh nhận nhầm PID đã dùng lại.
+Ngoài bảng trên, **118 điều kiện kiểm tra WinForms** đạt trong lần chạy có dữ liệu ngoài. [verify.ps1](../tests/desktop-native/verify.ps1) lấy 133 mẫu tiến trình trong 89,8 giây cho toàn bộ kịch bản. Không phát hiện tiến trình con trình duyệt hoặc máy chủ HTTP do ứng dụng mở. Công cụ phân biệt tiến trình bằng cả PID và thời điểm tạo để tránh nhận nhầm PID đã dùng lại.
 
 Đã biên dịch WinForms, bản WebView2 lưu trữ và bản web. Sinh lại hợp đồng API không làm thay đổi các tệp hợp đồng đã theo dõi.
 
 ## 5. Dữ liệu và giới hạn kiểm chứng
 
-- **Dữ liệu gốc** chỉ được kiểm tra kết nối, thư mục và thống kê. Dữ liệu nhập, nhật ký có thông tin cá nhân, tệp CSV kết quả và tệp MongoDB không được đưa vào kho Git. Lịch sử thử chỉ có ở kho tạm.
+- **Dữ liệu gốc** được đối chiếu trước và sau khi đóng và mở lại bản WinForms từ lệnh khởi động. Đường dẫn, số bộ sưu tập, số bản ghi và số chỉ mục khớp nhau. Dữ liệu nhập, nhật ký có thông tin cá nhân, tệp CSV kết quả và tệp MongoDB không được đưa vào kho Git. Lịch sử thử chỉ có ở kho tạm.
 - **Môi trường mạng** đã có phiên web độc lập trên 3000 và 8000. Đã giữ nguyên phiên đó, chạy với `-AllowExistingHttp` và kiểm tra tiến trình con. Chưa lặp lại lần nghiệm thu này trong môi trường trống hoàn toàn hai cổng trên.
 - **Giao diện** đã được kiểm tra tự động trên Windows, gồm thay đổi kích thước và chuyển 100% sang 125%. Chưa thử mọi tỷ lệ, mọi tổ hợp màn hình hoặc thực hiện nghiên cứu với người dùng lần đầu.
 - **Bộ giải** đã thử chín thuật toán và nhánh RL qua Python. Bộ 198 môn dùng mặc định. Chưa chạy mọi tổ hợp seed, RL và thuật toán qua giao diện.

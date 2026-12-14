@@ -155,6 +155,7 @@ namespace ExamDesk
             navigation[7].PerformClick();
             Assert(section == 2 && rooms.RowCount == 1 && slots.RowCount == 2, "Room shortcut preserves slots");
             rooms.EndEdit();
+            Assert(!current.Dirty, "Opening an empty room form does not create unsaved changes");
             navigation[0].PerformClick();
             Assert(tasks[2].Text == "Phòng thi" && !tasks[0].AllowDrop, "Draft home links replace fresh input actions");
             SavePreview(dir, "04-compact-draft");
@@ -172,6 +173,9 @@ namespace ExamDesk
             Assert(section == 0 && courses.RowCount == 1 && Cell(courses.Rows[0], "courseId") == "" &&
                 Cell(courses.Rows[0], "name") == "" && rooms.RowCount == 0, "Manual shortcut opens a blank course");
             courses.CancelEdit();
+            Assert(!current.Dirty, "Opening an empty course form does not create unsaved changes");
+            courses.Rows[0].Cells["courseId"].Value = "TEST101";
+            Assert(current.Dirty, "First real edit still triggers the unsaved changes guard");
             Populate(null);
             ShowSection(Home);
             Size = originalSize;

@@ -232,7 +232,9 @@ namespace ExamDesk
             Note("");
             if (ActiveSheet().RowCount == 0)
             {
-                AddRow();
+                // A blank course or room offered on first visit is just a
+                // placeholder. CellValueChanged tracks the first real edit.
+                AddRow(placeholder: index == 0 || index == 2);
                 Note(index == 0 ? "Điền mã môn, tên môn và sĩ số. Có thể chỉnh ca trong mục Ca thi." :
                     index == 1 ? "Nhập tối thiểu hai ca trong một ngày." :
                     "Điền mã phòng, tòa nhà và sức chứa. Để trống ca mở phòng nếu dùng được mọi ca.");
@@ -325,7 +327,7 @@ namespace ExamDesk
             courses.Rows.Add(courses.RowCount + 1, c.courseId, c.name, c.enrolled == 0 ? "" : c.enrolled.ToString(), c.lecturer, c.durationMinutes, c.requireLab, Limit(c.allowedSlotIds), string.Join(", ", c.conflictIds ?? new string[0]), string.Join(", ", ids));
         }
 
-        void AddRow()
+        void AddRow(bool placeholder = false)
         {
             var g = ActiveSheet();
             g.EndEdit();
@@ -351,7 +353,7 @@ namespace ExamDesk
             }
 
             loading = false;
-            MarkEdited();
+            if (!placeholder) MarkEdited();
             Hint();
             g.FocusCell(n - 1, g.Columns[1].Name);
             g.BeginEdit(true);
