@@ -8,7 +8,10 @@ namespace ExamDesk
 {
     internal static class Ui
     {
-        public static readonly Color Green = Color.FromArgb(22, 95, 76), Ink = Color.FromArgb(22, 46, 41), Dim = Color.FromArgb(80, 102, 94), Mist = Color.FromArgb(242, 246, 244), Line = Color.FromArgb(214, 225, 219), Pale = Color.FromArgb(223, 241, 232), Rust = Color.FromArgb(167, 59, 26);
+        public static readonly Color Green = Color.FromArgb(37, 83, 65), Forest = Color.FromArgb(23, 62, 49),
+            Ink = Color.FromArgb(25, 27, 25), Dim = Color.FromArgb(95, 100, 95),
+            Mist = Color.FromArgb(236, 235, 231), Line = Color.FromArgb(230, 232, 228),
+            Pale = Color.FromArgb(232, 240, 235), Rust = Color.FromArgb(163, 55, 20);
         public static float Dpi;
         public static int U(int px)
         {
@@ -22,7 +25,7 @@ namespace ExamDesk
 
         public static Font Font(float size, bool bold = false)
         {
-            return new Font("Segoe UI", size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Point);
+            return new Font(bold && size < 15 ? "Segoe UI Semibold" : "Segoe UI", size, bold && size >= 15 ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Point);
         }
 
         public static void Window(Form f, string title, int width, int height)
@@ -43,7 +46,7 @@ namespace ExamDesk
 
         public static TableLayoutPanel Table(int[] columns, params int[] rows)
         {
-            var t = new TableLayoutPanel
+            var t = new SmoothTable
             {
                 Dock = DockStyle.Fill,
                 Margin = Padding.Empty,
@@ -104,7 +107,7 @@ namespace ExamDesk
 
         public static ComboBox Select(string label)
         {
-            return new ComboBox
+            return new Picker
             {
                 DropDownStyle = ComboBoxStyle.DropDownList,
                 Anchor = AnchorStyles.Left | AnchorStyles.Right,
@@ -189,6 +192,7 @@ namespace ExamDesk
 
         public static GraphicsPath Round(Rectangle r, int d)
         {
+            d = Math.Max(1, Math.Min(d, Math.Min(r.Width, r.Height)));
             var path = new GraphicsPath();
             path.AddArc(r.Left, r.Top, d, d, 180, 90);
             path.AddArc(r.Right - d, r.Top, d, d, 270, 90);
@@ -198,127 +202,16 @@ namespace ExamDesk
             return path;
         }
 
-        public static void Icon(Graphics g, string symbol, int x, int y, float size, Color color)
+        public static ActionButton Link(string title, int width, EventHandler click, string icon = "")
         {
-            using (var font = new Font("Segoe MDL2 Assets", size))
-                TextRenderer.DrawText(g, symbol, font, new Rectangle(x - U(15), y - U(15), U(30), U(30)), color, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-        }
-    }
-
-    internal sealed class ActionButton : Button
-    {
-        public string Symbol;
-        public bool Primary;
-        bool hot;
-        public ActionButton()
-        {
-            FlatStyle = FlatStyle.Flat;
-            FlatAppearance.BorderSize = 0;
-            DoubleBuffered = true;
-            Cursor = Cursors.Hand;
+            var b = Btn(title, width, click, icon);
+            b.Link = true;
+            return b;
         }
 
-        protected override void OnMouseEnter(EventArgs e)
+        public static PaperPanel Paper(Control content, int x = 22, int y = 16)
         {
-            base.OnMouseEnter(e);
-            hot = true;
-            Invalidate();
-        }
-
-        protected override void OnMouseLeave(EventArgs e)
-        {
-            base.OnMouseLeave(e);
-            hot = false;
-            Invalidate();
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics;
-            g.Clear(Parent.BackColor);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            bool over = Enabled && hot;
-            Color bg = !Enabled ? Ui.Mist : Primary ? (over ? Ui.Ink : Ui.Green) : (over ? Ui.Pale : Color.White);
-            var fg = !Enabled ? Color.Gray : Primary ? Color.White : Ui.Green;
-            var box = new Rectangle(1, 1, Width - 3, Height - 3);
-            if (box.Width < 10 || box.Height < 10)
-                return;
-            using (var path = Ui.Round(box, Ui.U(15)))
-            using (var b = new SolidBrush(bg))
-            using (var p = new Pen(Primary && Enabled ? bg : Ui.Line))
-            {
-                g.FillPath(b, path);
-                g.DrawPath(p, path);
-            }
-
-            var flags = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
-            if (!ShowKeyboardCues)
-                flags |= TextFormatFlags.HidePrefix;
-            if (!String.IsNullOrEmpty(Symbol))
-            {
-                int size = TextRenderer.MeasureText(g, Text.Replace("&", ""), Font).Width;
-                Ui.Icon(g, Symbol, Math.Max(Ui.U(15), (Width - size) / 2 - Ui.U(9)), Height / 2, 12, fg);
-                box.X += Ui.U(22);
-                box.Width -= Ui.U(22);
-            }
-
-            TextRenderer.DrawText(g, Text, Font, box, fg, flags);
-            if (Focused && ShowFocusCues)
-                ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(ClientRectangle, -5, -5), fg, bg);
-        }
-    }
-
-    internal sealed class Steps : Control
-    {
-        public int Current;
-        public Steps()
-        {
-            DoubleBuffered = true;
-            Dock = DockStyle.Fill;
-            BackColor = Color.White;
-            Margin = Padding.Empty;
-            AccessibleRole = AccessibleRole.StaticText;
-            SetStyle(ControlStyles.ResizeRedraw, true);
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            int mid = Height / 2, d = Ui.U(32);
-            using (var brush = new SolidBrush(Ui.Green))
-            using (var path = Ui.Round(new Rectangle(Ui.U(4), mid - Ui.U(19), Ui.U(38), Ui.U(38)), Ui.U(19)))
-            using (var brand = Ui.Font(15, true))
-            using (var font = Ui.Font(10.5f, true))
-            using (var pen = new Pen(Ui.Line, Ui.U(2)))
-            {
-                g.FillPath(brush, path);
-                Ui.Icon(g, "\uE787", Ui.U(23), mid, 16, Color.White);
-                var flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
-                TextRenderer.DrawText(g, "ExamDesk", brand, new Rectangle(Ui.U(48), 0, Ui.U(150), Height), Ui.Ink, flags);
-                var names = new[]
-                {
-                    "Nhập dữ liệu",
-                    "Xếp lịch",
-                    "Xem kết quả"
-                };
-                int x = Ui.U(204), space = (Width - x - Ui.U(163)) / 2;
-                for (int i = 0; i < 3; i++, x += space)
-                {
-                    bool here = Current == i, passed = i < Current;
-                    var r = new Rectangle(x, mid - d / 2, d, d);
-                    using (var fill = new SolidBrush(here ? Ui.Green : passed ? Ui.Pale : Ui.Mist))
-                        g.FillEllipse(fill, r);
-                    if (passed)
-                        Ui.Icon(g, "\uE73E", x + d / 2, mid, 11, Ui.Green);
-                    else
-                        TextRenderer.DrawText(g, (i + 1).ToString(), font, r, here ? Color.White : Ui.Dim, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
-                    int size = TextRenderer.MeasureText(g, names[i], font).Width;
-                    TextRenderer.DrawText(g, names[i], font, new Rectangle(x + d + Ui.U(6), 0, size + Ui.U(4), Height), here ? Ui.Green : Ui.Dim, flags);
-                    if (i < 2 && space > size + d + Ui.U(32))
-                        g.DrawLine(pen, x + size + d + Ui.U(18), mid, x + space - Ui.U(14), mid);
-                }
-            }
+            return new PaperPanel(content, x, y);
         }
     }
 
@@ -356,15 +249,15 @@ namespace ExamDesk
             ReadOnly = !writable;
             ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             ColumnHeadersHeight = Ui.U(38);
-            RowTemplate.Height = Ui.U(39);
+            RowTemplate.Height = Ui.U(42);
             Margin = Padding.Empty;
             ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
             {
-                BackColor = Ui.Pale,
+                BackColor = Color.FromArgb(246,247,245),
                 ForeColor = Ui.Green,
-                SelectionBackColor = Ui.Pale,
+                SelectionBackColor = Color.FromArgb(246,247,245),
                 SelectionForeColor = Ui.Green,
-                Font = Ui.Font(9.5f, true),
+                Font = Ui.Font(10, true),
                 Padding = Ui.Pad(5, 0)
             };
             DefaultCellStyle = new DataGridViewCellStyle
@@ -372,11 +265,11 @@ namespace ExamDesk
                 ForeColor = Ui.Ink,
                 BackColor = Color.White,
                 Font = Ui.Font(10),
-                SelectionBackColor = Color.FromArgb(199, 230, 216),
+                SelectionBackColor = Color.FromArgb(222, 238, 229),
                 SelectionForeColor = Ui.Ink,
                 Padding = Ui.Pad(5, 0)
             };
-            AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 249);
+            AlternatingRowsDefaultCellStyle.BackColor = Color.White;
             EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2;
             SelectionMode = writable ? DataGridViewSelectionMode.CellSelect : DataGridViewSelectionMode.FullRowSelect;
             ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableWithoutHeaderText;

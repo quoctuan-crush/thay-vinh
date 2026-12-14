@@ -12,7 +12,7 @@ namespace ExamDesk
 {
     internal partial class MainWindow
     {
-        readonly Label resultTitle = Ui.Label("Lịch thi theo ca", 17, true), matches = Ui.Label("", 9.5f, false, Ui.Dim);
+        readonly Label matches = Ui.Label("", 9.5f, false, Ui.Dim);
         readonly Sheet resultTable = new Sheet("Lịch thi theo ca", false);
         readonly ComboBox byCourse = Ui.Select("Lọc môn"), byRoom = Ui.Select("Lọc phòng"), variants = Ui.Select("Lượt xếp lịch");
         readonly TextBox search = Ui.TextField("Tìm tên môn, giảng viên, phòng");
@@ -21,28 +21,44 @@ namespace ExamDesk
         bool filtering, fromHistory;
         Control BuildResults()
         {
-            var body = Ui.Stack(64, 64, -100, 35);
+            var frame = Ui.Stack(-100);
+            frame.Padding = Ui.Pad(0, 9);
+            var body = Ui.Stack(61, 60, -100, 38);
+            frame.Put(Ui.Paper(body, 22, 13));
             var heading = body.Put(Ui.Table(new[] { -100, 86, 376 }, -100));
-            heading.Put(resultTitle);
+            heading.Put(Ui.Label("Danh sách ca thi", 15, true));
             heading.Put(Ui.Label("Lượt xếp", 10, true), 1);
             heading.Put(variants, 2);
             variants.SelectionChangeCommitted += delegate
             {
                 ChangeRun();
             };
-            var filters = body.Put(Ui.Table(new[] { 52, -50, 57, -30, 65, -20, 108 }, -100), 0, 1);
+            var filters = body.Put(Ui.Table(new[] { -44, 54, -31, 61, -25, 108 }, -100), 0, 1);
             filters.BackColor = Color.White;
-            filters.Padding = Ui.Pad(12, 0);
-            filters.Put(Ui.Label("Tìm", 10, true));
-            filters.Put(search, 1);
-            filters.Put(Ui.Label("   Môn", 10, true), 2);
-            filters.Put(byCourse, 3);
-            filters.Put(Ui.Label("  Phòng", 10, true), 4);
-            filters.Put(byRoom, 5);
-            filters.Put(Ui.Btn("Bỏ lọc", 94, delegate
+            var find = filters.Put(Ui.Table(new[] { 37, -100, 14 }, -100));
+            find.Height = Ui.U(40);
+            find.Dock = DockStyle.None;
+            find.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            find.Paint += (sender, e) =>
+            {
+                var g = e.Graphics;
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                Art.Fill(g, Rectangle.Inflate(find.ClientRectangle, -1, -1), find.Height, Color.White, search.Focused ? Ui.Green : Ui.Line);
+                Art.Symbol(g, "Search", Ui.U(22), find.Height/2, 17, 2);
+            };
+            search.BorderStyle = BorderStyle.None;
+            search.Enter += delegate { find.Invalidate(); };
+            search.Leave += delegate { find.Invalidate(); };
+            search.HandleCreated += delegate { ShowSearchHint(search.Handle, 0x1501, IntPtr.Zero, "Tìm môn, phòng, giảng viên…"); };
+            find.Put(search, 1);
+            filters.Put(Ui.Label("   Môn", 10, true), 1);
+            filters.Put(byCourse, 2);
+            filters.Put(Ui.Label("  Phòng", 10, true), 3);
+            filters.Put(byRoom, 4);
+            filters.Put(Ui.Link("Bỏ lọc", 99, delegate
             {
                 ClearFilter();
-            }, "\uE711"), 6);
+            }, "X"), 5);
             search.TextChanged += delegate
             {
                 FilterResults();
@@ -56,15 +72,18 @@ namespace ExamDesk
                 FilterResults();
             };
             body.Put(resultTable, 0, 2);
-            resultTable.Add("time", "Ngày và ca", 245);
-            resultTable.Add("subject", "Môn thi", 201, true);
-            resultTable.Add("room", "Phòng (số chỗ)", 166, true);
-            resultTable.Add("count", "Sĩ số", 75);
-            resultTable.Add("lecturer", "Giảng viên", 157);
-            resultTable.Add("length", "Số phút", 96);
+            resultTable.Add("time", "Ngày và ca", 202);
+            resultTable.Add("subject", "Môn thi", 162, true);
+            resultTable.Add("room", "Phòng (số chỗ)", 145, true);
+            resultTable.Add("count", "Sĩ số", 65);
+            resultTable.Add("lecturer", "Giảng viên", 126);
+            resultTable.Add("length", "Số phút", 85);
             body.Put(matches, 0, 3);
-            return body;
+            return frame;
         }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageW", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern IntPtr ShowSearchHint(IntPtr handle, int message, IntPtr option, string label);
 
         void ClearFilter()
         {
@@ -80,7 +99,8 @@ namespace ExamDesk
         {
             result = c;
             fromHistory = past;
-            resultTitle.Text = "Lịch thi theo ca   ·   " + c.semesterId;
+            latestDraft = past ? null : current;
+            latestRevision = current.ChangeId;
             variants.Items.Clear();
             foreach (var run in runs.Where(r => r.Valid()).OrderBy(r => r.slotsUsed ?? int.MaxValue).ThenBy(r => r.finalPenalty))
                 variants.Items.Add(run);
@@ -138,11 +158,11 @@ namespace ExamDesk
                     row.Height = Ui.U(44);
                     if (first)
                         periods++;
-                    row.DefaultCellStyle.BackColor = periods % 2 == 0 ? Ui.Mist : Color.White;
+                    row.DefaultCellStyle.BackColor = periods % 2 == 0 ? Color.FromArgb(249, 250, 248) : Color.White;
                     row.Cells[0].ToolTipText = time.Label();
                     row.Cells[0].Style.ForeColor = Ui.Green;
                     row.Cells[0].Style.Font = resultTable.ColumnHeadersDefaultCellStyle.Font;
-                    row.Cells[0].Style.BackColor = periods % 2 == 0 ? Ui.Pale : Color.FromArgb(238, 247, 241);
+                    row.Cells[0].Style.BackColor = periods % 2 == 0 ? Ui.Pale : Color.FromArgb(244, 248, 244);
                     row.Tag = exam;
                     rows.Add(row);
                     count++;

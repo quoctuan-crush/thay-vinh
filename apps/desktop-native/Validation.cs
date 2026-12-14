@@ -113,7 +113,7 @@ namespace ExamDesk
         void InputError(Reply issue)
         {
             var table = issue.source == "rooms" ? rooms : issue.source == "slots" ? slots : courses;
-            tabs.SelectedIndex = Array.IndexOf(Sheets(), table);
+            ShowSection(Array.IndexOf(Sheets(), table));
             string prefix = issue.line > 0 ? "Dòng " + issue.line + " · " : "";
             if (issue.line >= 1 && issue.line <= table.RowCount && table.Columns.Contains(issue.field ?? ""))
             {

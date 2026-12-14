@@ -44,11 +44,11 @@ namespace ExamDesk
         Draft current;
         readonly ComboBox termBox = Ui.Select("Học kỳ");
         readonly Sheet courses = new Sheet("Môn thi", true), slots = new Sheet("Ca thi", true), rooms = new Sheet("Phòng thi", true);
-        readonly TabControl tabs = new TabControl
-        {
-            Dock = DockStyle.Fill,
-            Margin = Padding.Empty
-        };
+        readonly TableLayoutPanel stage = Ui.Stack(-100), editorSlot = Ui.Stack(-100);
+        readonly Control[] sheetViews = new Control[3];
+        readonly Label sheetTitle = Ui.Label("", 15, true);
+        Control editor, dashboard;
+        int section = -1;
         readonly Label inputHint = Ui.Label("", 9.5f, false, Ui.Dim);
         readonly NumericUpDown staff = Ui.Number("Giám thị mỗi phòng", 1, 1000000, 2);
         ActionButton import, sample, bulk, original;
@@ -65,7 +65,7 @@ namespace ExamDesk
 
         Sheet ActiveSheet()
         {
-            return Sheets()[Math.Max(0, tabs.SelectedIndex)];
+            return Sheets()[Math.Max(0, section)];
         }
 
         IEnumerable<Term> Terms()
@@ -85,11 +85,11 @@ namespace ExamDesk
 
         Control BuildInput()
         {
-            var body = Ui.Stack(58, 63, -100, 40);
-            var top = body.Put(Ui.Table(new[] { -100, 67, 285, 145 }, -100));
-            top.Put(Ui.Label("Dữ liệu kỳ thi", 18, true));
-            top.Put(Ui.Label("Học kỳ", 10, true), 1);
-            top.Put(termBox, 2);
+            var body = Ui.Stack(58, 9, -100);
+            var top = body.Put(Ui.Table(new[] { 58, 350, 140, 115, -100, 138 }, -100));
+            top.Put(Ui.Label("Học kỳ", 10, true));
+            termBox.Width = Ui.U(310);
+            top.Put(termBox, 1);
             termBox.SelectionChangeCommitted += async delegate
             {
                 var t = (Term)termBox.SelectedItem;
@@ -111,46 +111,28 @@ namespace ExamDesk
                     }
                 });
             };
-            top.Put(Ui.Btn("Học kỳ &mới", 135, delegate
-            {
-                CreateSemester();
-            }, "\uE710"), 3);
-            var tools = body.Put(Ui.Table(new[] { 199, 188, 144, -100, 121, 123 }, -100), 0, 1);
-            tools.BackColor = Color.White;
-            tools.Padding = Ui.Pad(7, 0);
-            import = tools.Put(Ui.Btn("&Tải CSV / DIMACS", 192, delegate
-            {
-                PickFiles();
-            }, "\uE898"));
-            sample = tools.Put(Ui.Btn("&Dùng dữ liệu mẫu", 182, delegate
-            {
-                UseSample();
-            }, "\uE8A5"), 1);
-            tools.Put(Ui.Btn("Tải tệp mẫu", 148, delegate
-            {
-                Template();
-            }, "\uE896"), 2);
-            original = tools.Put(Ui.Btn("Bản gốc", 107, async delegate
-            {
-                await Original();
-            }, "\uE72C"), 3);
-            tools.Put(Ui.Btn("Thêm &dòng", 119, delegate
-            {
-                AddRow();
-            }, "\uE710"), 4);
-            tools.Put(Ui.Btn("Xóa dòng", 119, delegate
-            {
-                DeleteRow();
-            }, "\uE74D"), 5);
-            body.Put(tabs, 0, 2);
-            tabs.Padding = new Point(Ui.U(20), Ui.U(7));
-            tabs.Font = Ui.Font(10.5f, true);
-            courses.Add("courseId", "Mã môn", 92);
+            top.Put(Ui.Link("Học kỳ &mới", 134, delegate { CreateSemester(); }, "Plus"), 2);
+            original = top.Put(Ui.Link("Bản gốc", 111, async delegate { await Original(); }, "RotateCcw"), 3);
+            top.Put(Ui.Link("Tải tệp mẫu", 132, delegate { Template(); }, "Download"), 5);
+            import = Ui.Btn("Tải CSV / DIM&ACS", 181, delegate { PickFiles(); }, "Upload");
+            sample = Ui.Btn("&Dùng dữ liệu mẫu", 174, delegate { UseSample(); }, "FileSpreadsheet");
+            import.Height = sample.Height = Ui.U(47);
+            body.Put(stage, 0, 2);
+
+            var edit = Ui.Stack(59, -100, 53);
+            editor = Ui.Paper(edit, 20, 12);
+            var tools = edit.Put(Ui.Table(new[] { -100, 161, 131, 124 }, -100));
+            tools.Put(sheetTitle);
+            tools.Put(Ui.Link("Về tổng quan", 151, delegate { Navigate(0); }, "ArrowLeft"), 1);
+            tools.Put(Ui.Btn("Thêm &dòng", 126, delegate { AddRow(); }, "Plus"), 2);
+            tools.Put(Ui.Btn("Xóa dòng", 118, delegate { DeleteRow(); }, "Trash2"), 3);
+            edit.Put(editorSlot, 0, 1);
+            courses.Add("courseId", "Mã môn", 84);
             courses.Add("name", "Tên môn thi", 146, true);
-            courses.Add("enrolled", "Sĩ số", 70);
-            courses.Add("lecturer", "Giảng viên", 139);
+            courses.Add("enrolled", "Sĩ số", 64);
+            courses.Add("lecturer", "Giảng viên", 127);
             courses.Add("durationMinutes", "Số phút", 86);
-            courses.Add("requireLab", "Máy tính", 91, false, true);
+            courses.Add("requireLab", "Máy tính", 85, false, true);
             courses.Add("allowedSlotIds", "Ca cho phép", 118);
             courses.Add("conflictIds", "Môn khác ca", 120);
             courses.Add("studentIds", "Mã sinh viên", 150);
@@ -166,15 +148,10 @@ namespace ExamDesk
             rooms.Add("availableSlotIds", "Ca mở phòng", 240, true);
             foreach (var table in Sheets())
             {
-                table.Columns.Insert(0, new DataGridViewTextBoxColumn { Name = "index", HeaderText = "#", Width = Ui.U(56), ReadOnly = true, SortMode = DataGridViewColumnSortMode.NotSortable });
+                table.Columns.Insert(0, new DataGridViewTextBoxColumn { Name = "index", HeaderText = "#", Width = Ui.U(44), ReadOnly = true, SortMode = DataGridViewColumnSortMode.NotSortable });
                 table.Columns[0].DefaultCellStyle.ForeColor = Ui.Dim;
-                var tab = new TabPage
-                {
-                    Text = table.Name,
-                    BackColor = Color.White,
-                    Padding = Ui.Pad(8, 8)
-                };
-                tabs.TabPages.Add(tab);
+                var tab = new Panel { Margin = Padding.Empty, BackColor = Color.White, Dock = DockStyle.Fill };
+                sheetViews[Array.IndexOf(Sheets(), table)] = tab;
                 tab.Controls.Add(table);
                 if (table == slots)
                 {
@@ -228,17 +205,15 @@ namespace ExamDesk
                 if (!loading && current != null)
                     current.Dirty = true;
             };
-            var notice = body.Put(Ui.Table(new[] { -100, 181 }, -100), 0, 3);
+            var notice = edit.Put(Ui.Table(new[] { -100, 181 }, -100), 0, 2);
             notice.Put(inputHint);
             bulk = notice.Put(Ui.Btn("Điền sĩ số chung", 167, delegate
             {
                 FillSizes();
             }), 1);
             bulk.Height = Ui.U(33);
-            tabs.SelectedIndexChanged += delegate
-            {
-                Hint();
-            };
+            dashboard = BuildDashboard();
+            stage.Put(dashboard);
             courses.EmptyText = "Chọn Dùng dữ liệu mẫu để thử ngay hoặc tải tệp CSV / DIMACS.";
             rooms.EmptyText = "Bấm Thêm dòng để khai báo mã phòng và số chỗ.";
             return body;
@@ -246,24 +221,50 @@ namespace ExamDesk
 
         void Hint()
         {
-            bulk.Visible = tabs.SelectedIndex == 0;
+            bulk.Visible = section == 0;
+            Counts();
             bulk.Enabled = courses.RowCount > 0;
-            InputNotice(new[] { "Nhập từng môn bằng Thêm dòng. Các mã cách nhau bằng dấu phẩy. Để trống ca nếu môn thi được mọi ca.", "Mỗi ngày từ 2 đến 6 ca. Nhập giờ theo dạng 07:30 và kiểm tra số giám thị có mặt.", "Để trống ca mở phòng để dùng mọi ca. Đánh dấu Phòng máy nếu có máy tính." }[Math.Max(tabs.SelectedIndex, 0)], false);
+            InputNotice(new[] { "Phân cách các mã bằng dấu phẩy. Bỏ trống ca nếu môn thi được mọi ca.", "Mỗi ngày từ 2 đến 6 ca. Nhập giờ theo dạng 07:30 và kiểm tra số giám thị có mặt.", "Để trống ca mở phòng để dùng mọi ca. Đánh dấu Phòng máy nếu có máy tính." }[Math.Max(section, 0)], false);
         }
 
         void InputNotice(string text, bool error)
         {
             inputHint.Text = text;
+            hints.SetToolTip(inputHint, text);
             inputHint.ForeColor = error ? Ui.Rust : Ui.Dim;
+        }
+
+        void ShowSection(int index)
+        {
+            if (section >= 0) ActiveSheet().EndEdit();
+            section = index;
+            stage.SuspendLayout();
+            stage.Controls.Clear();
+            if (section < 0)
+            {
+                Counts();
+                RefreshDashboard();
+                stage.Put(dashboard);
+            }
+            else
+            {
+                editorSlot.Controls.Clear();
+                editorSlot.Put(sheetViews[section]);
+                stage.Put(editor);
+                Hint();
+            }
+            stage.ResumeLayout(true);
+            UpdateHeading();
         }
 
         void Counts()
         {
-            foreach (var table in Sheets())
-            {
-                int i = Array.IndexOf(Sheets(), table);
-                tabs.TabPages[i].Text = table.Name + "  (" + table.RowCount + ")";
-            }
+            int missing = Array.FindIndex(Sheets(), sheet => sheet.RowCount == 0);
+            next.Text = missing < 0 ? "&Tiếp tục" : "&Thêm " + Sheets()[missing].Name.ToLowerInvariant();
+            next.AccessibleName = next.Text.Replace("&", "");
+            next.Symbol = missing < 0 ? "ArrowRight" : "Plus";
+            if (section >= 0)
+                sheetTitle.Text = "Danh sách " + ActiveSheet().Name.ToLowerInvariant() + "   ·   " + ActiveSheet().RowCount;
         }
 
         void Remember()
@@ -314,9 +315,7 @@ namespace ExamDesk
                         AddCourse(c, roster[c.courseId]);
                 }
 
-                tabs.SelectedIndex = 0;
-                Counts();
-                Hint();
+                ShowSection(-1);
             }
             finally
             {
@@ -421,7 +420,6 @@ namespace ExamDesk
 
             loading = false;
             current.Dirty = true;
-            Counts();
             Hint();
             g.FocusCell(n - 1, g.Columns[1].Name);
             g.BeginEdit(true);
@@ -440,7 +438,6 @@ namespace ExamDesk
             for (int i = n; i < g.RowCount; i++)
                 g.Rows[i].Cells[0].Value = i + 1;
             current.Dirty = true;
-            Counts();
             Hint();
         }
 

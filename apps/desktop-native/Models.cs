@@ -20,9 +20,14 @@ namespace ExamDesk
     {
         public string slotId, date, time;
         public int invigilators, maxRooms;
+        public string DayLabel()
+        {
+            return DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        }
+
         public string Label()
         {
-            return DateTime.ParseExact(date, "yyyy-MM-dd", CultureInfo.InvariantCulture).ToString("dd/MM/yyyy") + "    ·    " + time + "    ·    " + slotId;
+            return DayLabel() + "  ·  " + time + "  ·  " + slotId;
         }
     }
 

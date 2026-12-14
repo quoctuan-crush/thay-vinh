@@ -12,9 +12,15 @@ Mở [Khoi-dong.cmd](../../Khoi-dong.cmd) ở thư mục gốc. Nếu chưa cài
 
 Để thử với bộ mẫu mà vẫn giữ các dòng đang nhập, bấm **Dùng dữ liệu mẫu** rồi chọn lại học kỳ cũ trong ô **Học kỳ**. Bấm **Quay lại** từ bước 2 cũng giữ các dòng đã nhập. Muốn giữ dữ liệu hợp lệ sau khi đóng ứng dụng, bấm **Lưu dữ liệu** ở bước 1.
 
+## Tổng quan kỳ thi
+
+Ba thẻ **Môn thi**, **Ca thi** và **Phòng thi** mở bảng tương ứng của học kỳ đang chọn. Bấm vào tên môn, hình phòng hoặc dòng ca thi để đến đúng dòng cần sửa. Tổng số lượt thi được tính bằng tổng sĩ số các môn. Tổng số ghế là sức chứa của tất cả phòng. Ở bước 2, cột **Sức chứa** cho biết số chỗ thực tế có thể dùng trong từng ca sau khi xét phòng mở, giới hạn số phòng và số giám thị.
+
+Thanh bên trái giúp chuyển giữa tổng quan, các bảng dữ liệu, xếp lịch và lịch thi. Bấm **Thu gọn** để dành thêm chỗ cho bảng. Trên cửa sổ hẹp, thanh này tự thu thành biểu tượng. Dừng con trỏ trên biểu tượng để xem tên mục.
+
 ## Nhập kỳ thi của trường
 
-Chọn **Học kỳ** có sẵn hoặc bấm **Học kỳ mới**, điền mã và tên. Dùng **Thêm dòng** để nhập tay, nhấp đúp một ô để sửa. **Xóa dòng** tác động lên dòng đang chọn trong bảng hiện tại. Khi dùng tệp, bấm **Tải CSV / DIMACS**. Sau khi xác nhận, các môn nhập thành công thay danh sách môn trên bảng. Ca thi, phòng và lịch sử được giữ lại. Kiểm tra lại số dòng trong tên từng thẻ trước khi tiếp tục.
+Chọn **Học kỳ** có sẵn hoặc bấm **Học kỳ mới**, điền mã và tên. Chọn **Nhập từng môn** khi bắt đầu. Trong mỗi bảng, dùng **Thêm dòng** để nhập tay và nhấp đúp một ô để sửa. **Xóa dòng** tác động lên dòng đang chọn trong bảng hiện tại. Khi dùng tệp, bấm **Tải CSV / DIMACS**. Sau khi xác nhận, các môn nhập thành công thay danh sách môn trên bảng. Ca thi, phòng và lịch sử được giữ lại. Khi một bảng còn trống, nút đen phía trên bên phải gợi ý thêm môn, ca hoặc phòng còn thiếu. Khi đã có cả ba, bấm **Tiếp tục** để kiểm tra dữ liệu.
 
 | Thẻ | Thông tin cần kiểm tra |
 | --- | --- |
@@ -85,13 +91,14 @@ Lịch ban đầu được nhóm theo ca. Chọn lượt xếp muốn xem. Gõ t
 
 Bấm **Xuất CSV** ngay trên màn hình kết quả, chọn xuất theo môn hoặc theo phòng. Tệp chứa **toàn bộ lịch của lượt đã chọn**, kể cả những dòng đang ẩn do tìm kiếm hoặc lọc.
 
-**Lịch sử** nằm riêng ở góc trên cửa sổ. Mở lại một đợt đã lưu để xem lịch theo dữ liệu tại thời điểm chạy. Nếu ứng dụng hiện **Thử lưu lại**, hãy kiểm tra MongoDB rồi thử lại trước khi đóng cửa sổ.
+Chọn **Lịch thi** để xem lại kết quả vừa chạy nếu dữ liệu vẫn giữ nguyên. **Lịch sử** nằm riêng ở cuối thanh bên trái. Mở lại một đợt đã lưu để xem lịch theo dữ liệu tại thời điểm chạy. Nếu ứng dụng hiện **Thử lưu lại**, hãy kiểm tra MongoDB rồi thử lại trước khi đóng cửa sổ.
 
 ## Phím tắt
 
 | Phím | Thao tác |
 | --- | --- |
-| **Ctrl + Enter** | Kích hoạt nút chính của bước hiện tại, lần lượt là **Tiếp tục**, **Bắt đầu xếp lịch**, **Xuất CSV**. |
+| **Ctrl + Enter** | Kích hoạt nút đen ở góc trên bên phải. |
+| **F1** | Mở hướng dẫn nhanh. |
 | **Ctrl + O** | Chọn tệp CSV hoặc DIMACS ở bước 1. |
 | **Insert** / **Ctrl + Delete** | Thêm dòng hoặc yêu cầu xóa dòng trong bảng đang mở. |
 | **F2** | Sửa ô đang chọn. |
@@ -133,6 +140,10 @@ Nếu máy dùng cấu hình riêng, giữ đúng `EXAM_DATA` và `MONGO_PORT` �
 ### Cách ứng dụng chạy
 
 Cửa sổ C# WinForms gọi trực tiếp [bộ nhập liệu](python/intake.py), [bộ giải](python/solve.py) và [bộ lưu trữ](python/storage.py) bằng tiến trình Python nền. Dữ liệu JSON UTF-8 được gửi qua stdin. Tiến độ và kết quả trả về qua stdout, mỗi sự kiện một dòng. Bộ giải dùng lại [lõi xếp lịch](../../packages/exam-core) và [mô hình RL](../../packages/rl-policy). Quy trình này không cần Chrome, WebView2, React, Node.js, FastAPI hoặc máy chủ HTTP của dự án.
+
+### Tài nguyên giao diện
+
+Các hình minh họa và logo trong [Assets](Assets) được đóng gói vào tệp chạy Windows. Chúng dùng lại thiết kế [CampusArt](../web/src/features/rooms/CampusArt.tsx) và [Mark](../web/src/app/App.tsx) của ExamDesk. Hình phòng thi là minh họa theo tòa nhà, còn mã phòng và số chỗ lấy từ dữ liệu nhập. Biểu tượng dùng [Lucide](Assets/Lucide-LICENSE.txt). Cửa sổ dùng phông Segoe UI của Windows.
 
 ### Kiểm tra trên Windows
 

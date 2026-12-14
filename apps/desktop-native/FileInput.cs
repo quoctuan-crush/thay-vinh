@@ -101,9 +101,7 @@ namespace ExamDesk
                         foreach (var row in data.rows)
                             AddCourse(row, row.studentIds);
                         current.Dirty = true;
-                        Counts();
-                        tabs.SelectedIndex = 0;
-                        Hint();
+                        ShowSection(0);
                     }
                     finally
                     {
@@ -113,7 +111,8 @@ namespace ExamDesk
                     int missing = Array.FindIndex(data.rows, c => c.enrolled == 0);
                     if (missing >= 0)
                         InputError(new Reply { line = missing + 1, field = "enrolled", message = "DIMACS thiếu sĩ số. Điền từng môn hoặc bấm Điền sĩ số chung." });
-                    Note("Đã nhập " + data.rows.Length + " môn. Kiểm tra thông tin rồi chọn Tiếp tục.");
+                    Note("Đã nhập " + data.rows.Length + " môn. " +
+                        (rooms.RowCount == 0 ? "Thêm phòng thi để tiếp tục." : "Kiểm tra thông tin rồi chọn Tiếp tục."));
                     return;
                 }
                 catch (InputIssue issue)
