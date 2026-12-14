@@ -16,3 +16,4 @@ ml/artifacts/
 *.egg-info/
 playwright-report/
 test-results/
+.vs/

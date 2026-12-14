@@ -1,8 +1,10 @@
+[Mở hướng dẫn WinForms thuần](../desktop-native/README.md) · Tài liệu dưới đây mô tả phiên bản cũ, được giữ để đối chiếu.
+
 # ExamDesk · Giao diện xếp lịch thi
 
 ## Kết nối hệ thống
 
-Khởi động MongoDB, bộ giải và API theo hướng dẫn ở thư mục gốc. Mở [ExamDesk](http://127.0.0.1:3000/) bằng trình duyệt hoặc mở **Khoi-dong.cmd** để dùng cùng giao diện trong cửa sổ WinForms. Trang gửi yêu cầu đến `/api/v1` trên cùng máy chủ. Nếu mất kết nối, trang báo lỗi và cho phép thử lại.
+Khởi động MongoDB, bộ giải và API theo hướng dẫn ở thư mục gốc. Mở [ExamDesk](http://127.0.0.1:3000/) bằng trình duyệt hoặc mở **node apps/desktop/build.cjs** để dùng cùng giao diện trong cửa sổ WinForms. Trang gửi yêu cầu đến `/api/v1` trên cùng máy chủ. Nếu mất kết nối, trang báo lỗi và cho phép thử lại.
 
 1. Chọn học kỳ hoặc bấm **+ Học kỳ mới**. Mỗi ngày cần từ 2 đến 6 ca. Điền số giám thị có mặt, số phòng tối đa trong ca và số giám thị cần cho mỗi phòng.
 2. Bấm **Xếp lịch**. Chọn **Tải tệp DIMACS / CSV** rồi **Xem trước dữ liệu**, hoặc **Nhập từng môn** và bấm **Thêm môn** sau mỗi môn. Bổ sung sĩ số cho các môn thiếu dữ liệu. **Lưu và tiếp tục** thay danh sách của học kỳ. Dùng **Sửa danh sách** để chỉnh dữ liệu hiện có, hoặc **Dùng danh mục đã lưu** để giữ nguyên.

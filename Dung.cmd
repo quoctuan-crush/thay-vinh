@@ -1,6 +1,4 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-chcp 65001 >nul
-node run.cjs --stop
-if errorlevel 1 pause
+if exist ".runtime\native\ExamDesk.exe" start "" ".runtime\native\ExamDesk.exe" --close

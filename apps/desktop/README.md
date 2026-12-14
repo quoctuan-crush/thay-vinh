@@ -1,13 +1,15 @@
+[Mở hướng dẫn WinForms thuần](../desktop-native/README.md) · Tài liệu dưới đây mô tả phiên bản cũ, được giữ để đối chiếu.
+
 # ExamDesk trên Windows
 
-Chạy **Khoi-dong.cmd** ở thư mục gốc dự án. Cửa sổ WinForms kiểm tra trạng thái API trên máy và dùng lại dịch vụ đang chạy. Khi chưa có dịch vụ, cửa sổ gọi `node run.cjs` ở thư mục gốc. Lần mở tiếp theo đưa cửa sổ đang chạy trên cùng cổng lên phía trước.
+Chạy **node apps/desktop/build.cjs** ở thư mục gốc dự án. Cửa sổ WinForms kiểm tra trạng thái API trên máy và dùng lại dịch vụ đang chạy. Khi chưa có dịch vụ, cửa sổ gọi `node run.cjs` ở thư mục gốc. Lần mở tiếp theo đưa cửa sổ đang chạy trên cùng cổng lên phía trước.
 
 ## Dùng cùng lúc với trình duyệt
 
 1. Bấm **Mở bản web** ở góc dưới bên phải. Chọn cùng mã học kỳ ở cả hai cửa sổ.
 2. Tạo một đợt ở cửa sổ thứ nhất. Trong cửa sổ thứ hai, mở **Lịch sử**. Có thể theo dõi, so sánh, tải lịch hoặc hủy đợt đang chạy. Khi hủy từ một nơi, cả hai cửa sổ sẽ thấy kết quả.
 3. Bảng lịch cung cấp chế độ **Danh sách** và **Theo ca**. Khi xuất trong WinForms, chọn nơi lưu tệp CSV trong hộp thoại của Windows. Bản web dùng cơ chế tải của trình duyệt.
-4. Có thể đóng WinForms trong khi bộ giải tiếp tục chạy. Muốn dừng các dịch vụ, dùng **Dung.cmd** ở thư mục đã khởi động máy chủ. Nếu đã dừng dịch vụ, bấm **Kết nối lại** trong ứng dụng để khởi động lại.
+4. Có thể đóng WinForms trong khi bộ giải tiếp tục chạy. Muốn dừng các dịch vụ, dùng **Dung-web.cmd** ở thư mục đã khởi động máy chủ. Nếu đã dừng dịch vụ, bấm **Kết nối lại** trong ứng dụng để khởi động lại.
 
 Giao diện không đồng bộ nội dung biểu mẫu đang gõ, bộ lọc hoặc tùy chọn hiển thị. Danh mục và lịch đã lưu được đồng bộ qua API. Nếu sửa cùng một mục ở hai cửa sổ và gặp thông báo phiên bản cũ, sao lại phần đang nhập trước khi tải danh mục mới.
 
