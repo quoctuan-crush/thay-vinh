@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 
@@ -8,120 +7,93 @@ namespace ExamDesk
 {
     internal partial class MainWindow
     {
-        readonly Metric[] reviewStats = new Metric[3];
-        readonly SummaryTile[] summary = new SummaryTile[3];
-        readonly Label outcomeCaption = Ui.Label("", 10, false, Ui.Dim);
-        readonly TableLayoutPanel home = Ui.Stack(-53, 16, -38, 53, 126);
-        readonly TableLayoutPanel sources = Ui.Stack(-100);
+        readonly Metric[] reviewStats = new Metric[3], summary = new Metric[3];
+        readonly TableLayoutPanel home = Ui.Stack(126, 16, -100), sources = Ui.Stack(-100);
+        readonly Label homeTitle = Ui.Label("", 16, true), homeInfo = Ui.Label("", 10.5f, false, Ui.Dim);
+        readonly Label panelTitle = Ui.Label("", 15, true);
+        readonly EntryChoice[] tasks = new EntryChoice[3], roomLinks = new EntryChoice[3];
+        readonly TableLayoutPanel workflow = Ui.Stack(48, 62, -33, 6, -33, 6, -34);
+        readonly TableLayoutPanel reference = Ui.Stack(48, -100);
+        ActionButton showMore;
+        TableLayoutPanel guide, roomList;
 
-
-        TableLayoutPanel ReviewMetrics()
+        TableLayoutPanel Metrics(Metric[] collection, Action<int> select)
         {
             var bar = Ui.Table(new[] { -33, 16, -34, 16, -33 }, -100);
             for (int i = 0; i < 3; i++)
             {
                 int index = i;
-                var metric = reviewStats[i] = bar.Put(new Metric(i, Sheets()[i].Name), i * 2);
-                metric.Click += delegate { OpenEditor(index); };
-                hints.SetToolTip(metric, "Sửa " + Sheets()[i].Name.ToLowerInvariant());
+                var card = collection[i] = bar.Put(new Metric(i, Sheets()[i].Name), i * 2);
+                card.Click += delegate { select(index); };
+                hints.SetToolTip(card, "Sửa " + Sheets()[i].Name.ToLowerInvariant());
             }
             return bar;
         }
 
         void FitDashboard(bool small)
         {
-            home.RowStyles[4].Height = reviewBody.RowStyles[0].Height = Ui.U(small ? 96 : 126);
+            home.RowStyles[0].Height = reviewBody.RowStyles[0].Height = Ui.U(small ? 96 : 126);
             home.RowStyles[1].Height = reviewBody.RowStyles[1].Height = Ui.U(small ? 7 : 16);
-            home.RowStyles[3].Height = Ui.U(small ? 41 : 53);
+            workflow.RowStyles[0].Height = reference.RowStyles[0].Height = Ui.U(small ? 36 : 48);
+            workflow.RowStyles[1].Height = Ui.U(small ? 48 : 62);
         }
 
         Control BuildDashboard()
         {
-            home.Padding = Ui.Pad(0, 8);
-            var intro = Ui.Table(new[] { -56, -44 }, -100);
-            home.Put(Ui.Paper(intro, 23, 16));
-            var copy = intro.Put(Ui.Stack(-32, 46, 96, -32));
-            copy.Padding = Ui.Pad(7, 0);
-            copy.Put(Ui.Label("Xếp lịch thi tự động", 19, true, Ui.Green), 0, 1);
-            var introText = copy.Put(Ui.Label("ExamDesk chọn ca thi và phân phòng theo sĩ số. " +
-                "Dựa vào danh sách đăng ký hoặc các cặp môn xung đột, ứng dụng tách các môn cần thi khác ca.", 11.5f, false, Ui.Ink), 0, 2);
-            introText.TextAlign = ContentAlignment.TopLeft;
-            introText.UseCompatibleTextRendering = true;
-            introText.AutoEllipsis = false;
-            intro.Put(new CampusBanner(), 1);
-            var guide = Ui.Table(new[] { -33, 1, -34, 1, -33 }, -100);
-            home.Put(Ui.Paper(guide, 17, 14), 0, 2);
-            var labels = new[] { "Nhập dữ liệu", "Xếp lịch", "Xem kết quả" };
-            var descriptions = new[] {
-                "Tải tệp, nhập tay hoặc thử dữ liệu mẫu.",
-                "Kiểm tra môn, ca và phòng rồi chạy.",
-                "Lọc lịch theo môn, phòng và xuất CSV."
-            };
+            home.Padding = Ui.Pad(0, 9);
+            home.Put(Metrics(summary, delegate(int i)
+            {
+                if (HasOutcome)
+                {
+                    ShowSchedule();
+                    var filter = i == 0 ? byCourse : i == 1 ? bySlot : byRoom;
+                    filter.Focus();
+                    filter.DroppedDown = true;
+                }
+                else if (i == 0 && !current.Configured) OpenEditor(0);
+                else OpenSheet(i);
+            }));
+            var columns = home.Put(Ui.Table(new[] { -56, 16, -44 }, -100), 0, 2);
+            columns.Put(Ui.Paper(workflow, 23, 15));
+            workflow.Put(homeTitle);
+            workflow.Put(homeInfo, 0, 1);
+            homeInfo.TextAlign = ContentAlignment.TopLeft;
+            for (int i = 0; i < 3; i++)
+                tasks[i] = workflow.Put(new EntryChoice(), 0, 2 + i * 2);
+
+            columns.Put(Ui.Paper(reference, 22, 15), 2);
+            var head = reference.Put(Ui.Table(new[] { -100, 119 }, -100));
+            head.Put(panelTitle);
+            showMore = head.Put(Ui.Link("Xem tất cả", 116, delegate
+            {
+                if (HasOutcome) ShowSchedule();
+                else if (current.Configured) OpenSheet(2);
+                else OpenEditor(0);
+            }, "ArrowUpRight"), 1);
+            showMore.Trailing = true;
+            guide = reference.Put(Ui.Stack(-100, 5, 45, 45, 45), 0, 1);
+            guide.Put(new CampusBanner());
+            var instructions = new[] { "Nhập môn, ca thi và phòng.", "Kiểm tra dữ liệu rồi xếp lịch.", "Xem lịch theo ca và xuất CSV." };
             for (int i = 0; i < 3; i++)
             {
-                if (i > 0)
-                    guide.Put(new Panel { BackColor = Ui.Line, Dock = DockStyle.Fill, Margin = Ui.Pad(0, 9) }, 2 * i - 1);
-                var part = guide.Put(Ui.Stack(-40, -60), 2 * i);
-                part.Padding = Ui.Pad(15, 0);
-                var top = part.Put(Ui.Table(new[] { 41, -100 }, -100));
-                var number = top.Put(Ui.Label((i + 1).ToString("00"), 11, true, Ui.Green));
+                var step = guide.Put(Ui.Table(new[] { 40, -100 }, -100), 0, i + 2);
+                var number = step.Put(Ui.Label((i + 1).ToString("00"), 10, true, Ui.Green));
                 number.TextAlign = ContentAlignment.MiddleCenter;
                 number.BackColor = Ui.Pale;
-                number.Height = Ui.U(32);
-                number.Width = Ui.U(33);
+                number.Size = new Size(Ui.U(30), Ui.U(29));
                 number.Dock = DockStyle.None;
                 number.Anchor = AnchorStyles.Left;
-                top.Put(Ui.Label(labels[i], 12, true), 1);
-                var detail = part.Put(Ui.Label(descriptions[i], 10.5f, false, Ui.Dim), 0, 1);
-                detail.AutoEllipsis = false;
-                detail.UseCompatibleTextRendering = true;
-                detail.Padding = Ui.Pad(0, 5);
-                detail.TextAlign = ContentAlignment.TopLeft;
+                step.Put(Ui.Label(instructions[i], 10.5f), 1);
             }
-            var info = home.Put(Ui.Table(new[] { 184, -100 }, -100), 0, 3);
-            info.Put(Ui.Label("Kết quả xếp lịch", 14, true));
-            info.Put(outcomeCaption, 1);
-            var bar = home.Put(Ui.Table(new[] { -33, 16, -34, 16, -33 }, -100), 0, 4);
-            var titles = new[] { "Môn đã xếp", "Ca đã dùng", "Phòng đã dùng" };
-            for (int i = 0; i < 3; i++)
-                summary[i] = bar.Put(new SummaryTile(i, titles[i]), 2 * i);
+            guide.SizeChanged += delegate
+            {
+                for (int i = 2; i <= 4; i++) guide.RowStyles[i].Height = Ui.U(guide.Height < Ui.U(320) ? 36 : 48);
+            };
+            roomList = Ui.Stack(-33, 6, -33, 6, -34);
+            for (int i = 0; i < 3; i++) roomLinks[i] = roomList.Put(new EntryChoice(), 0, i * 2);
+            EnableFileDrop(tasks[0]);
             RefreshDashboard();
             return home;
-        }
-
-        void BuildSources()
-        {
-            sources.SizeChanged += delegate
-            {
-                int extra = Math.Max(0, sources.Height - Ui.U(520));
-                sources.Padding = new Padding(0, Ui.U(9), 0, extra + Ui.U(9));
-            };
-            var box = Ui.Table(new[] { -59, 16, -41 }, -100);
-            sources.Put(box);
-            var choose = Ui.Stack(53, -50, 12, -50, 52);
-            box.Put(Ui.Paper(choose, 24, 15));
-            choose.Put(Ui.Label("Chọn cách nhập", 16, true));
-            import = choose.Put(new EntryChoice("Tải CSV / DIMACS", "Chọn một tệp hoặc ghép CSV với DIMACS.", "Upload", 2), 0, 1);
-            import.Click += delegate { PickFiles(); };
-            manual = choose.Put(new EntryChoice("Nhập thủ công", "Điền môn thi, ca thi và phòng thi trực tiếp.", "PenLine", 3), 0, 3);
-            manual.Click += delegate
-            {
-                Populate(Catalog.Fresh(false));
-                ShowSection(0);
-                AddRow();
-                Note("Hai ca gợi ý có thể chỉnh trong mục Ca thi.");
-            };
-            var template = choose.Put(Ui.Link("Tải tệp mẫu", 146, delegate { Template(); }, "Download"), 0, 4);
-            template.Anchor = AnchorStyles.Left;
-            var tryIt = Ui.Stack(-50, 50, 61, 56, -14);
-            box.Put(Ui.Paper(tryIt, 22, 22), 2);
-            tryIt.Put(new CampusBanner(1));
-            tryIt.Put(Ui.Label("Lần đầu sử dụng?", 15, true), 0, 1);
-            tryIt.Put(Ui.Label("Thử xếp lịch ngay, không cần chuẩn bị tệp.", 10.5f, false, Ui.Dim), 0, 2).TextAlign = ContentAlignment.TopLeft;
-            sample = tryIt.Put(Ui.Btn("&Dùng dữ liệu mẫu", 201, delegate { UseSample(); }, "ArrowRight", true), 0, 3);
-            sample.Anchor = AnchorStyles.Left;
-            sample.Height = Ui.U(46);
-            sample.Trailing = true;
         }
 
         bool HasOutcome
@@ -131,25 +103,145 @@ namespace ExamDesk
 
         void RefreshDashboard()
         {
-            bool valid = HasOutcome;
-            outcomeCaption.Text = !valid ? "Số liệu sẽ hiện khi bạn xếp lịch hoặc mở một lịch đã lưu." :
-                fromHistory ? "Đang xem lịch đã mở từ Lịch sử." : "Số liệu của lịch đang chọn.";
-            if (!valid)
+            bool valid = HasOutcome, fresh = !current.Configured && !valid;
+            tasks[0].AllowDrop = fresh;
+            var actions = valid ? new[] { "Lọc theo môn", "Lọc theo ca", "Lọc theo phòng" } :
+                fresh ? new[] { "Nhập môn", "Thiết lập ca", "Thêm phòng" } : new[] { "Sửa môn", "Sửa ca", "Sửa phòng" };
+            for (int i = 0; i < 3; i++)
             {
-                foreach (var tile in summary) tile.Display(null);
-                return;
+                string action = actions[i];
+                if (!valid) summary[i].ShowValue(null, action);
+                hints.SetToolTip(summary[i], valid ? action + " trong lịch đang xem" : "Chưa có kết quả. " + action + " cho lần chạy này.");
+                tasks[i].Visible = true;
+                roomLinks[i].Visible = false;
             }
+            showMore.Text = fresh ? "Mẫu CSV" : "Xem tất cả";
+            showMore.AccessibleName = showMore.Text;
+            panelTitle.Text = fresh ? "Cách sử dụng" : valid ? "Phòng đã dùng" : "Phòng thi";
+            var card = fresh ? guide : roomList;
+            showMore.Visible = fresh || valid || rooms.RowCount > 0;
+            if (card.Parent == null)
+            {
+                reference.Controls.Remove(fresh ? roomList : guide);
+                reference.Put(card, 0, 1);
+            }
+
+            if (valid) SchedulePreview();
+            else if (!fresh && !loading) DraftPreview();
+            else
+            {
+                homeTitle.Text = "Xếp lịch thi tự động";
+                homeInfo.Text = "ExamDesk chọn ca, chia phòng theo sĩ số và tránh trùng lịch cho sinh viên, giảng viên.";
+                tasks[0].Set("Nhập từ tệp", "Chọn hoặc thả CSV môn, ca và phòng thi.", "Upload", 2, PickFiles);
+                tasks[1].Set("Nhập thủ công", "Khai báo môn thi, giảng viên và sĩ số.", "PenLine", 3, delegate { OpenSheet(0); });
+                tasks[2].Set("Mở lịch đã lưu", "Chọn một lần chạy để xem hoặc xuất lại.", "History", 4, delegate { Navigate(4); });
+            }
+        }
+
+        void DraftPreview()
+        {
+            homeTitle.Text = "Tiếp tục thiết lập";
+            homeInfo.Text = "Chọn mục cần sửa.\nBấm Xếp lịch để kiểm tra dữ liệu.";
+            var sets = Sheets();
+            var fields = new[] {
+                new[] { "courseId", "name", "enrolled" },
+                new[] { "slotId", "date", "time", "invigilators", "maxRooms" },
+                new[] { "roomId", "building", "capacity" }
+            };
+            for (int i = 0; i < sets.Length; i++)
+            {
+                int index = i;
+                var grid = sets[i];
+                var issue = grid.Rows.Cast<DataGridViewRow>().SelectMany(r => r.Cells.Cast<DataGridViewCell>())
+                    .FirstOrDefault(c =>
+                    {
+                        if (!String.IsNullOrEmpty(c.ErrorText)) return true;
+                        string field = c.OwningColumn.Name;
+                        if (!fields[index].Contains(field)) return false;
+                        string value = Cell(c.OwningRow, field);
+                        return value == "" || ((field == "enrolled" || field == "capacity") && Number(value, 1, 1000000) < 0);
+                    });
+                string caption = grid.RowCount == 0 ? "Thêm dòng đầu tiên" : issue != null ?
+                    "Kiểm tra dòng " + (issue.RowIndex + 1) + " · " + issue.OwningColumn.HeaderText :
+                    new[] { "Xem sĩ số và danh sách sinh viên", "Xem ngày, giờ thi và giám thị", "Xem sức chứa và ca mở phòng" }[i];
+                tasks[i].Set(grid.Name, caption, issue != null ? "CircleAlert" : new[] { "BookOpen", "Clock3", "Building2" }[i], issue == null ? i + 2 : 4,
+                    delegate { OpenSheet(index); if (issue != null) grid.FocusCell(issue.RowIndex, issue.OwningColumn.Name); });
+            }
+            int available = rooms.RowCount;
+            if (available < 3)
+                roomLinks[available].Set("Thêm phòng thi", "Khai báo mã phòng và số chỗ.", "Plus", 2, delegate { AddRoom(false); });
+            if (available < 2)
+                roomLinks[available + 1].Set("Thêm phòng máy", "Dùng cho môn cần máy tính.", "Monitor", 3, delegate { AddRoom(true); });
+            if (available == 0)
+                roomLinks[2].Set("Giám thị theo ca", "Kiểm tra số phòng có thể mở.", "Users", 4, delegate { OpenSheet(1); });
+            for (int i = 0; i < Math.Min(3, rooms.RowCount); i++)
+            {
+                int row = i;
+                var data = rooms.Rows[i];
+                string id = Cell(data, "roomId"), size = Cell(data, "capacity");
+                roomLinks[i].Set(id.Length == 0 ? "Phòng chưa có mã" : id,
+                    (size.Length == 0 ? "Thiếu sức chứa" : size + " chỗ") + (Checked(data, "lab") ? " · Phòng máy" : ""),
+                    "Building2", 2, delegate { OpenSheet(2); rooms.FocusCell(row, "roomId"); }, i);
+            }
+        }
+
+        void AddRoom(bool lab)
+        {
+            if (busy) return;
+            OpenEditor(2);
+            AddRow();
+            if (lab) rooms.CurrentRow.Cells["lab"].Value = true;
+            Note(lab ? "Đã chọn Phòng máy. Nhập mã phòng, tòa nhà và số chỗ." : "Nhập mã phòng, tòa nhà và số chỗ.");
+        }
+
+        void SchedulePreview()
+        {
             var exams = activeRun.schedule;
-            summary[0].Display(exams.Select(x => x.courseId).Distinct().Count());
-            summary[1].Display(exams.Select(x => x.slotId).Distinct().Count());
-            summary[2].Display(exams.SelectMany(x => x.rooms).Select(x => x.roomId).Distinct().Count());
+            var periods = exams.ToLookup(x => x.slotId);
+            var allocations = exams.SelectMany(x => x.rooms).ToLookup(x => x.roomId);
+            var times = result.slots.Where(s => periods.Contains(s.slotId)).OrderBy(s => s.date).ThenBy(s => s.time).ToArray();
+            var used = result.rooms.Where(r => allocations.Contains(r.roomId)).OrderBy(r => r.roomId).ToArray();
+            summary[0].ShowValue(exams.Select(x => x.courseId).Distinct().Count(), exams.Sum(e => (long)e.enrolled).ToString("N0") + " lượt thi");
+            summary[1].ShowValue(periods.Count, times.Select(t => t.date).Distinct().Count() + " ngày thi");
+            summary[2].ShowValue(allocations.Count, used.Count(r => r.lab) + " phòng máy");
+            homeTitle.Text = fromHistory ? "Lịch đã lưu" : "Lịch thi theo ca";
+            if (times.Length > 3) homeTitle.Text = "Ba ca thi đầu tiên";
+            homeInfo.Text = activeRun.algorithm + "   ·   Seed " + activeRun.seed + "   ·   Chọn ca hoặc phòng để xem các môn thi.";
+            for (int i = 0; i < 3; i++)
+            {
+                if (i < times.Length)
+                {
+                    var slot = times[i];
+                    var entries = periods[slot.slotId];
+                    tasks[i].Set(slot.Label(), entries.Count() + " môn  ·  " + entries.Sum(e => (long)e.enrolled).ToString("N0") + " lượt thi",
+                        "Clock3", i + 2, delegate { ShowSchedule(slot.slotId); });
+                }
+                else if (i == 2)
+                    tasks[i].Set("So sánh các lượt xếp", "Xem số ca, điểm phạt và thời gian.", "ListChecks", 3, CompareRuns);
+                else
+                    tasks[i].Set("Chọn môn thi", "Xem ca và phòng của một môn.", "BookOpen", 4, delegate { ShowSchedule(); byCourse.Focus(); byCourse.DroppedDown = true; });
+                if (i < used.Length)
+                {
+                    var room = used[i];
+                    var bookings = allocations[room.roomId];
+                    roomLinks[i].Set(room.roomId + (room.lab ? "  ·  Phòng máy" : ""),
+                        room.capacity + " chỗ  ·  " + bookings.Count() + " lượt dùng", "Building2", 2,
+                        delegate { ShowSchedule(null, room.roomId); }, i);
+                }
+                else if (i == 2)
+                    roomLinks[i].Set("Xuất lịch theo phòng", "Tạo CSV của cả lượt xếp.", "Download", 2, delegate { SaveCsv(true); });
+                else
+                    roomLinks[i].Set("Tìm giảng viên", "Tra cứu lịch theo tên giảng viên.", "Users", 3, delegate { ShowSchedule(); search.Focus(); });
+            }
         }
 
         void ClearOutcome()
         {
             latestDraft = null;
             activeRun = null;
+            attempts = new Run[0];
             result = null;
+            studentCourses = null;
             fromHistory = false;
             RefreshDashboard();
             UpdateButtons();
@@ -178,86 +270,68 @@ namespace ExamDesk
         }
     }
 
-    internal sealed class SummaryTile : Control
-    {
-        public string Value { get; private set; }
-        readonly int kind;
-        readonly string label;
-        static readonly string[] Signs = { "BookOpen", "CalendarDays", "Building2" };
-        static readonly Color[] Tints = { Ui.Pale, Color.FromArgb(237, 233, 247), Color.FromArgb(251, 240, 221) };
-
-        public SummaryTile(int index, string title)
-        {
-            kind = index;
-            label = title;
-            Font = Ui.Font(11, true);
-            Dock = DockStyle.Fill;
-            Margin = Padding.Empty;
-            DoubleBuffered = true;
-            ResizeRedraw = true;
-            AccessibleRole = AccessibleRole.StaticText;
-        }
-
-        public void Display(int? number)
-        {
-            Value = number.HasValue ? number.Value.ToString("N0") : "∞";
-            AccessibleName = label + " · " + (number.HasValue ? Value : "Chưa có kết quả");
-            Invalidate();
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            var g = e.Graphics;
-            g.Clear(Ui.Mist);
-            Art.Paper(g, ClientRectangle, Color.White);
-            int r = Ui.U(21), left = Ui.U(20), mid = Height / 2;
-            using (var paint = new SolidBrush(Tints[kind]))
-                g.FillEllipse(paint, left, mid - r, 2 * r, 2 * r);
-            Art.Symbol(g, Signs[kind], left + r, mid, 20, kind + 2);
-            int x = left + 2 * r + Ui.U(14);
-            Art.Text(g, label, Font, Ui.Dim, new Rectangle(x, mid - Ui.U(33), Width - x, Ui.U(25)));
-            using (var big = Ui.Font(25, true))
-                Art.Text(g, Value, big, Ui.Ink, new Rectangle(x, mid - Ui.U(13), Width - x, Ui.U(48)));
-        }
-    }
-
     internal sealed class EntryChoice : ActionButton
     {
-        readonly string description;
-        readonly int tone;
-        public EntryChoice(string name, string caption, string icon, int color)
+        string description;
+        int tone, picture;
+        Action action;
+
+        public EntryChoice()
         {
-            Text = name;
-            AccessibleName = name;
-            AccessibleDescription = description = caption;
-            Symbol = icon;
-            tone = color;
             Font = Ui.Font(12, true);
             Dock = DockStyle.Fill;
             Margin = Padding.Empty;
+            Click += delegate { if (action != null) action(); };
         }
+
+        public void Set(string name, string caption, string icon, int color, Action click, int image = -1)
+        {
+            Text = AccessibleName = name;
+            AccessibleDescription = description = caption;
+            Symbol = icon;
+            tone = color;
+            action = click;
+            picture = image;
+            Visible = true;
+            Invalidate();
+        }
+
+        public bool Dragging, Attached;
 
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
             g.Clear(Color.White);
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            bool over = (hot || Dragging) && Enabled;
             var box = Rectangle.Inflate(ClientRectangle, -1, -1);
-            Art.Fill(g, box, Ui.U(28), hot ? Ui.Pale : Color.FromArgb(250, 250, 248), hot ? Ui.Green : Ui.Line);
-            int mid = Height / 2, d = Math.Max(0, Math.Min(Ui.U(46), Height - 8)), left = Ui.U(16);
-            if (d > 0)
+            Art.Fill(g, box, Ui.U(28), over || Attached ? Ui.Pale : Color.FromArgb(250, 250, 248), over ? Ui.Green : Ui.Line);
+            int mid = Height / 2, left = Ui.U(14), x;
+            if (picture >= 0)
             {
-                using (var brush = new SolidBrush(tone == 2 ? Ui.Pale : Color.FromArgb(237,233,247)))
-                    g.FillEllipse(brush, left, mid - d / 2, d, d);
-                Art.Symbol(g, Symbol, left + d / 2, mid, 21, tone);
+                int w = Math.Min(Width / 3, Ui.U(138)), h = Math.Min(Height - Ui.U(16), w * 2 / 3);
+                Art.Building(g, picture, new Rectangle(Ui.U(10), mid - h / 2, w, h));
+                x = w + Ui.U(22);
             }
-            int x = left * 2 + d, w = Width - x - Ui.U(33);
-            bool show = Height >= Ui.U(62);
-            Art.Text(g, Text, Font, Ui.Ink, new Rectangle(x, mid - Ui.U(show ? 25 : 13), w, Ui.U(26)));
+            else
+            {
+                int d = Math.Max(0, Math.Min(Ui.U(46), Height - Ui.U(10)));
+                if (d > 0)
+                {
+                    using (var brush = new SolidBrush(tone == 2 ? Color.FromArgb(225,239,230) :
+                        tone == 3 ? Color.FromArgb(237,233,247) : Color.FromArgb(251,240,221)))
+                        g.FillEllipse(brush, left, mid - d / 2, d, d);
+                    Art.Symbol(g, Symbol, left + d / 2, mid, 21, tone);
+                }
+                x = left * 2 + d;
+            }
+            int wText = Width - x - Ui.U(30);
+            bool show = Height >= Ui.U(49);
+            Art.Text(g, Dragging ? "Thả để chọn tệp" : Text, Font, Ui.Ink, new Rectangle(x, mid - Ui.U(show ? 24 : 13), wText, Ui.U(26)));
             if (show)
-                using (var small = Ui.Font(10))
-                    Art.Text(g, description, small, Ui.Dim, new Rectangle(x, mid, w, Ui.U(26)));
-            Art.Symbol(g, "ChevronRight", Width - Ui.U(21), mid, 17, 2);
+                using (var small = Ui.DrawFont(10))
+                    Art.Text(g, description, small, Ui.Dim, new Rectangle(x, mid, wText, Ui.U(24)));
+            Art.Symbol(g, "ChevronRight", Width - Ui.U(20), mid, 17, 2);
             Cue(g);
         }
     }

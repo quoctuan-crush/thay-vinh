@@ -46,6 +46,9 @@ namespace ExamDesk
                         return "Thời lượng từ 1 đến 600 phút.";
                     break;
                 case "enrolled":
+                    if (Cell(row, "studentIds") != "" && SplitCodes(Cell(row, "studentIds")).Length != Number(v, 1, 1000000))
+                        return "Sĩ số phải khớp danh sách sinh viên. Bấm F4 để cập nhật danh sách.";
+                    goto case "capacity";
                 case "maxRooms":
                 case "capacity":
                     if (Number(v, 1, 1000000) < 0)
@@ -175,7 +178,7 @@ namespace ExamDesk
             string[] all = times.Select(s => s.slotId).ToArray();
             var rows = courses.Rows.Cast<DataGridViewRow>().Select(r => new { courseId = Cell(r, "courseId"), name = Cell(r, "name"), lecturer = Cell(r, "lecturer"), enrolled = Cell(r, "enrolled"), studentIds = Cell(r, "studentIds"), durationMinutes = Cell(r, "durationMinutes"), allowedSlotIds = Cell(r, "allowedSlotIds"), conflictIds = Cell(r, "conflictIds"), requireLab = Checked(r, "requireLab") }).ToArray();
             if (rows.Length == 0)
-                throw Bad(courses, -1, "", "Tải tệp, thêm môn hoặc chọn Dùng dữ liệu mẫu.");
+                throw Bad(courses, -1, "", "Tải tệp CSV / DIMACS hoặc thêm ít nhất một môn thi.");
             var data = await Python.Call("intake", new { action = "validate", slots = times, rows });
             CheckSheet(rooms);
             var c = new Catalog

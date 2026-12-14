@@ -6,6 +6,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+// The command-line compiler does not emit the attribute MSBuild normally supplies.
+// WinForms needs it to enable dynamic DPI handling for .NET Framework applications.
+#if EXAMDESK_STANDALONE
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
+#endif
+
 namespace ExamDesk
 {
     internal static class Program
@@ -21,7 +27,7 @@ namespace ExamDesk
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             using (var g = Graphics.FromHwnd(IntPtr.Zero))
-                Ui.Dpi = g.DpiX;
+                Ui.BaseDpi = Ui.Dpi = g.DpiX;
         }
 
         [STAThread]
@@ -85,7 +91,8 @@ namespace ExamDesk
         readonly TableLayoutPanel heading = Ui.Table(new[] { -100, 158, 207 }, -100);
         readonly Label title = Ui.Label("Tổng quan", 23, true);
         readonly Label stepLabel = Ui.Label("", 10.5f, false, Ui.Dim);
-        readonly ActionButton[] navigation = new ActionButton[6];
+        readonly StepTrail trail = new StepTrail();
+        readonly ActionButton[] navigation = new ActionButton[10];
         readonly Opening opening = new Opening();
         readonly ActionButton setup, reset;
         ActionButton primary;
@@ -117,7 +124,7 @@ namespace ExamDesk
             var work = Screen.PrimaryScreen.WorkingArea;
             MinimumSize = new Size(Math.Min(work.Width, Ui.U(975)), Math.Min(work.Height, Ui.U(620)));
             if (Height > work.Height || Width > work.Width) WindowState = FormWindowState.Maximized;
-            AutoScroll = true;
+            AutoScroll = work.Width < Ui.U(975) || work.Height < Ui.U(620);
             root.MinimumSize = new Size(Ui.U(940), Ui.U(555));
             root.Dock = DockStyle.None;
             root.BackColor = Ui.Mist;
@@ -131,23 +138,26 @@ namespace ExamDesk
             main.Put(heading);
             var labels = heading.Put(Ui.Stack(-64, -36));
             labels.Put(title).TextAlign = ContentAlignment.BottomLeft;
-            labels.Put(stepLabel, 0, 1).TextAlign = ContentAlignment.TopLeft;
+            var subtitle = labels.Put(new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty }, 0, 1);
+            subtitle.Controls.Add(stepLabel);
+            subtitle.Controls.Add(trail);
             main.Put(pages, 0, 1);
             screens[0] = BuildInput();
             screens[1] = BuildReview();
             screens[2] = BuildResults();
-            setup = Ui.Btn("Thiết lập", 198, delegate
+            setup = Ui.Btn("Nhập dữ liệu", 198, delegate
             {
-                if (HasOutcome && !current.Dirty) NewRun();
+                if (HasOutcome) ShowSchedule();
                 else OpenEditor(lastSheet);
             }, "ArrowRight", true);
             reset = heading.Put(Ui.Link("Lần chạy mới", 150, delegate { NewRun(); }, "Plus"), 1);
             footer = main.Put(Ui.Table(new[] { 149, -100, 135 }, -100), 0, 2);
             back = footer.Put(Ui.Link("&Quay lại", 135, delegate
             {
-                Go(page == 2 && !fromHistory ? 1 : 0);
+                if (page == 2 && returnToSummary) ShowSection(Home);
+                else Go(page == 2 && !fromHistory ? 1 : 0);
                 Note("");
-                if (page == 0 && badInput != null) InputError(badInput);
+                if (page == 0 && section >= 0 && badInput != null) InputError(badInput);
             }, "ArrowLeft"));
             footer.Put(status, 1);
             retry = footer.Put(Ui.Btn("Thử lưu lại", 124, async delegate
@@ -180,13 +190,7 @@ namespace ExamDesk
             {
                 SaveCsv();
             }, "Download", true);
-            foreach (var b in new[] { setup, next, start, export })
-            {
-                b.Height = Ui.U(49);
-                b.Width = Ui.U(196);
-                b.Trailing = b != export;
-                b.Font = Ui.Font(11, true);
-            }
+            SetButtonSizes();
             FitWorkspace();
             ClientSizeChanged += delegate { FitWorkspace(); };
             status.Margin = Ui.Pad(10, 0);
@@ -209,6 +213,7 @@ namespace ExamDesk
             status.Text = text;
             status.ForeColor = error ? Ui.Rust : Ui.Dim;
             status.AccessibleName = text;
+            hints.SetToolTip(status, text);
         }
 
         void BuildRail()
@@ -216,11 +221,11 @@ namespace ExamDesk
             var side = root.Put(Ui.Stack(76, 9, -100, 45));
             side.Put(brand);
             brand.Click += delegate { Navigate(0); };
-            var rail = Ui.Stack(51, 51, 51, 51, -100, 51);
+            var rail = Ui.Stack(51, 51, 51, 51, 51, 51, 51, -100, 51, 51);
             side.Put(Ui.Paper(rail, 11, 11), 0, 2);
-            var captions = new[] { "Tổng quan", "Danh mục", "Xếp lịch", "Lịch thi", "Lịch &sử", "Thu gọn" };
-            var icons = new[] { "LayoutGrid", "BookOpen", "CalendarPlus", "CalendarCheck", "History", "PanelLeft" };
-            int[] rows = { 0, 1, 2, 3, 5 };
+            var captions = new[] { "Tổng quan", "Danh mục", "Xếp lịch", "Lịch thi", "Lịch &sử", "Thu gọn", "Ca thi", "Phòng thi", "Trợ giúp", "Thống kê" };
+            var icons = new[] { "LayoutGrid", "BookOpen", "CalendarPlus", "CalendarCheck", "History", "PanelLeft", "Clock3", "Building2", "CircleHelp", "ListChecks" };
+            int[] rows = { 0, 1, 4, 5, 8, -1, 2, 3, 9, 6 };
             for (int i = 0; i < captions.Length; i++)
             {
                 int item = i;
@@ -235,8 +240,31 @@ namespace ExamDesk
             }
         }
 
+        void ShowHelp()
+        {
+            Ui.Message(this, "Chọn 3 CSV cho môn, ca và phòng thi. Chỉ thêm DIMACS nếu cần.\n" +
+                "Bấm Tiếp tục để kiểm tra, sau đó chọn Bắt đầu xếp lịch.\n" +
+                "Chọn ca hoặc phòng trên Tổng quan để mở lịch đã lọc.\n\n" +
+                "Ctrl + Enter     Thao tác chính\nCtrl + O           Chọn tệp để nhập\nCtrl + H           Mở lịch sử\n" +
+                "Ctrl + F            Tìm trong bảng đang xem\nF3                     Tìm dòng tiếp theo trong Danh mục\n" +
+                "Insert               Thêm dòng\nF4                     Sửa danh sách sinh viên của môn\n" +
+                "Ctrl + S            Xuất lịch CSV\nEsc                   Hủy xếp lịch");
+        }
+
+        void SetButtonSizes()
+        {
+            foreach (var b in new[] { setup, next, start, export })
+            {
+                b.Size = new Size(Ui.U(196), Ui.U(49));
+                b.Trailing = b != export;
+                if (b.Parent == null) b.Font = Ui.Font(11, true);
+            }
+            manual.Size = new Size(Ui.U(200), Ui.U(46));
+        }
+
         void FitWorkspace()
         {
+            if (closing || Disposing || IsDisposed || root.IsDisposed) return;
             bool slim = ClientSize.Width < Ui.U(1130), shortScreen = ClientSize.Height < Ui.U(710);
             bool compact = slim || collapsed;
             root.SuspendLayout();
@@ -251,14 +279,27 @@ namespace ExamDesk
             navigation[5].Visible = !slim;
             navigation[5].Text = collapsed ? "Mở rộng" : "Thu gọn";
             navigation[5].AccessibleName = navigation[5].Text;
-            hints.SetToolTip(navigation[5], navigation[5].Text);
+            if (hints.GetToolTip(navigation[5]) != navigation[5].Text)
+                hints.SetToolTip(navigation[5], navigation[5].Text);
             foreach (var b in navigation)
             {
                 b.Compact = compact;
                 b.Invalidate();
             }
+            FitRail();
             root.ResumeLayout(true);
             FitDashboard(shortScreen);
+        }
+
+        void FitRail()
+        {
+            var rail = (TableLayoutPanel)navigation[0].Parent;
+            bool compact = ClientSize.Height < Ui.U(675);
+            int row = Ui.U(compact ? 42 : 51);
+            for (int i = 0; i < rail.RowCount; i++)
+                if (i != 7) rail.RowStyles[i].Height = (i == 5 || i == 6) && !HasOutcome ? 0 : row;
+            foreach (var button in navigation)
+                if (button.Side && button != navigation[5]) button.Height = Ui.U(compact ? 40 : 46);
         }
 
         async void Navigate(int item)
@@ -271,10 +312,16 @@ namespace ExamDesk
                     Note("");
                     break;
                 case 1:
-                    OpenEditor(lastSheet);
+                    OpenEditor(0);
                     break;
                 case 2:
-                    if (!current.Configured || page == 1) return;
+                    if (page == 1) return;
+                    if (!current.Configured)
+                    {
+                        ShowSection(Sources);
+                        Note("Chọn dữ liệu cho lần chạy này trước khi xếp lịch.");
+                        return;
+                    }
                     if (page != 0 || section < 0) OpenEditor(lastSheet);
                     next.PerformClick();
                     break;
@@ -282,12 +329,23 @@ namespace ExamDesk
                     if (section >= 0) ActiveSheet().EndEdit();
                     if (HasOutcome)
                     {
+                        if (page != 2) returnToSummary = page == 0 && section == Home;
                         Go(2);
                         Note(fromHistory ? "Đang xem lịch đã lưu." : "");
                     }
                     break;
                 case 4:
                     await OpenHistory();
+                    break;
+                case 6:
+                case 7:
+                    OpenSheet(item - 5);
+                    break;
+                case 9:
+                    CompareRuns();
+                    break;
+                case 8:
+                    ShowHelp();
                     break;
                 case 5:
                     collapsed = !collapsed;
@@ -300,22 +358,28 @@ namespace ExamDesk
         {
             bool homePage = page == 0 && section == Home;
             bool picking = page == 0 && section == Sources;
-            int selected = homePage ? 0 : page + 1;
+            int selected = homePage ? 0 : page == 0 && section > 0 ? section + 5 : page + 1;
             for (int i = 0; i < navigation.Length; i++)
             {
                 navigation[i].Active = i == selected;
                 navigation[i].Invalidate();
             }
-            title.Text = homePage ? "Tổng quan" : page == 0 ? "Danh mục" : page == 1 ? "Xếp lịch thi" : "Lịch thi theo ca";
-            stepLabel.Text = homePage ? "ExamDesk   ·   Hướng dẫn sử dụng" : page == 2 && fromHistory ? "Lịch sử   ·   Lịch đã lưu" :
-                "Bước " + (page + 1) + "/3    ·    " + new[] { "Nhập dữ liệu", "Kiểm tra và xếp lịch", "Xem kết quả" }[page];
-            setup.Text = HasOutcome && !current.Dirty ? "Lần chạy mới" : current.Configured ? "Tiếp tục thiết lập" : "Thiết lập";
+            title.Text = homePage ? "Tổng quan" : picking ? "Thiết lập kỳ thi" : page == 0 ? ActiveSheet().Name :
+                page == 1 ? "Xếp lịch thi" : "Lịch thi theo ca";
+            bool archived = page == 2 && fromHistory;
+            stepLabel.Visible = homePage || archived;
+            stepLabel.Text = archived || (homePage && HasOutcome && fromHistory) ? "Lịch sử   ·   Đang xem lịch đã lưu" :
+                HasOutcome ? "Kết quả lần chạy hiện tại" : "∞   Chưa có kết quả   ·   Xếp lịch hoặc mở Lịch sử";
+            trail.Visible = !homePage && !archived;
+            trail.ShowStep(page);
+            setup.Text = HasOutcome ? "Xem lịch thi" : current.Configured ? "Tiếp tục thiết lập" : "Nhập dữ liệu";
             setup.AccessibleName = setup.Text;
             heading.SuspendLayout();
             if (primary != null && primary.Parent == heading) heading.Controls.Remove(primary);
-            primary = homePage ? setup : picking ? sample : page == 0 ? next : page == 1 ? start : export;
+            primary = homePage ? setup : picking ? (selectedFiles.Any(p => p != null) ? applyFiles : manual) : page == 0 ? next : page == 1 ? start : export;
             if (!picking) heading.Put(primary, 2);
-            reset.Visible = (page == 0 && section >= 0) || (page == 2 && !fromHistory);
+            if (!picking) primary.Size = new Size(Ui.U(196), Ui.U(49));
+            reset.Visible = (page == 0 && (section >= 0 || (homePage && (current.Configured || HasOutcome)))) || (page == 2 && !fromHistory);
             heading.ResumeLayout();
             back.Visible = page != 0;
             footer.ColumnStyles[0].Width = page == 0 ? 0 : Ui.U(149);
@@ -338,9 +402,8 @@ namespace ExamDesk
         void UpdateButtons()
         {
             foreach (var item in navigation) item.Enabled = !busy;
-            navigation[2].Visible = current.Configured;
-            ((TableLayoutPanel)navigation[2].Parent).RowStyles[2].Height = current.Configured ? Ui.U(51) : 0;
-            navigation[3].Visible = HasOutcome;
+            navigation[3].Visible = navigation[9].Visible = HasOutcome;
+            FitRail();
             brand.Enabled = setup.Enabled = reset.Enabled = !busy;
             back.Enabled = !busy;
             screens[0].Enabled = !busy;
@@ -410,11 +473,22 @@ namespace ExamDesk
             ready = true;
         }
 
-        async Task SavePending()
+        async Task<Reply> StorageRequest(object request)
         {
             await EnsureStorage();
+            try { return await Python.Call("storage", request); }
+            catch
+            {
+                // The next user retry must re-check the local server, including its data directory.
+                ready = false;
+                throw;
+            }
+        }
+
+        async Task SavePending()
+        {
             // A retry may finish after a new run has been configured.
-            await Python.Call("storage", pendingSave);
+            await StorageRequest(pendingSave);
             pendingSave = null;
             if (pendingDraft != null && pendingDraft.ChangeId == pendingRevision)
                 pendingDraft.Dirty = false;
@@ -475,8 +549,7 @@ namespace ExamDesk
             {
                 if (keys == Keys.F1)
                 {
-                    Ui.Message(this, "Ctrl + Enter    Thao tác chính\nCtrl + O          Nhập CSV / DIMACS\nCtrl + H          Mở lịch sử\n" +
-                        "Ctrl + F          Tìm trong lịch\nCtrl + S          Xuất CSV\nEsc                 Hủy xếp lịch");
+                    ShowHelp();
                     return true;
                 }
                 if (keys == (Keys.Control | Keys.Enter))
@@ -504,6 +577,19 @@ namespace ExamDesk
                     return true;
                 }
 
+                if (page == 0 && section >= 0 && keys == (Keys.Control | Keys.F))
+                {
+                    findRow.Focus();
+                    findRow.SelectAll();
+                    return true;
+                }
+
+                if (page == 0 && section >= 0 && keys == Keys.F3)
+                {
+                    FindNextRow();
+                    return true;
+                }
+
                 if (page == 0 && keys == (Keys.Control | Keys.O))
                 {
                     PickFiles();
@@ -512,7 +598,7 @@ namespace ExamDesk
 
                 if (page == 0 && keys == Keys.Insert)
                 {
-                    if (!current.Configured) Populate(Catalog.Fresh(false));
+                    if (!current.Configured) Populate(Catalog.Fresh());
                     if (section < 0) ShowSection(0);
                     AddRow();
                     return true;
@@ -522,18 +608,36 @@ namespace ExamDesk
             return base.ProcessCmdKey(ref msg, keys);
         }
 
+        // WM_DPICHANGED can arrive in the middle of a resize. Windows may still
+        // apply the old bounds after WinForms has scaled its controls.
+        void FinishDpiChange()
+        {
+            if (closing || Disposing || IsDisposed) return;
+            var area = Screen.FromControl(this).WorkingArea;
+            int width = Ui.U(975), height = Ui.U(620);
+            AutoScroll = area.Width < width || area.Height < height;
+            MinimumSize = new Size(Math.Min(area.Width, width), Math.Min(area.Height, height));
+            if (WindowState == FormWindowState.Normal)
+            {
+                Size = new Size(Math.Max(Width, MinimumSize.Width), Math.Max(Height, MinimumSize.Height));
+            }
+            FitWorkspace();
+        }
+
         protected override void WndProc(ref Message m)
         {
-            if (m.Msg == 0x02E0 && screens != null)
+            bool rescale = false;
+            if (m.Msg == 0x02E0 && screens != null && !closing && !Disposing)
             {
                 float dpi = (m.WParam.ToInt64() & 0xffff);
                 if (dpi > 0 && Ui.Dpi > 0 && dpi != Ui.Dpi)
                 {
                     float ratio = dpi / Ui.Dpi;
                     Ui.Dpi = dpi;
+                    rescale = true;
                     // WinForms scales the visible page. Detached pages and their primary buttons
                     // are kept alive to preserve input and must follow monitor changes too.
-                    var detached = new Control[] { dashboard, editor, sources };
+                    var detached = new Control[] { dashboard, editor, sources, guide, roomList };
                     foreach (var screen in screens.Concat(sheetViews).Concat(detached))
                         if (screen != null && screen.Parent == null)
                             screen.Scale(new SizeF(ratio, ratio));
@@ -544,14 +648,25 @@ namespace ExamDesk
             }
 
             base.WndProc(ref m);
+            if (rescale && !closing && !IsDisposed && manual != null && start != null)
+            {
+                // DataGridView column widths and detached buttons don't follow Control.Scale.
+                root.MinimumSize = new Size(Ui.U(940), Ui.U(555));
+                if (IsHandleCreated) BeginInvoke((Action)FinishDpiChange);
+                foreach (var table in Sheets().Concat(new[] { overview, resultTable }))
+                    table.FitDpi();
+                FitWorkspace();
+                SetButtonSizes();
+            }
         }
 
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
+                closing = true;
                 hints.Dispose();
-                foreach (var preview in new Control[] { dashboard, sources })
+                foreach (var preview in new Control[] { dashboard, sources, guide, roomList })
                     if (preview != null) preview.Dispose();
                 if (editor != null) editor.Dispose();
                 foreach (var view in sheetViews)

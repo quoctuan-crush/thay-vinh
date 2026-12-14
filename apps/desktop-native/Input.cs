@@ -22,7 +22,7 @@ namespace ExamDesk
         Draft current = new Draft();
         int lastSheet;
         readonly ActionButton[] tabs = new ActionButton[3];
-        ActionButton manual, replaceFile, deleteRow;
+        ActionButton manual, deleteRow, sheetAction;
         readonly Sheet courses = new Sheet("Môn thi", true), slots = new Sheet("Ca thi", true), rooms = new Sheet("Phòng thi", true);
         readonly TableLayoutPanel stage = Ui.Stack(-100), editorSlot = Ui.Stack(-100);
         readonly Control[] sheetViews = new Control[3];
@@ -30,7 +30,7 @@ namespace ExamDesk
         int section = Home;
         readonly Label inputHint = Ui.Label("", 9.5f, false, Ui.Dim);
         readonly NumericUpDown staff = Ui.Number("Giám thị mỗi phòng", 1, 1000000, 2);
-        ActionButton import, sample, bulk;
+        ActionButton bulk;
         bool loading;
         Sheet[] Sheets()
         {
@@ -59,7 +59,7 @@ namespace ExamDesk
 
         Control BuildInput()
         {
-            var edit = Ui.Stack(61, -100, 53);
+            var edit = Ui.Stack(57, 52, -100, 49);
             editor = Ui.Paper(edit, 19, 13);
             var tools = edit.Put(Ui.Table(new[] { 125, 117, 135, -100, 130, 117, 108 }, -100));
             for (int i = 0; i < 3; i++)
@@ -68,10 +68,11 @@ namespace ExamDesk
                 tabs[i] = tools.Put(Ui.Link(Sheets()[i].Name, new[] { 120, 112, 130 }[i],
                     delegate { ShowSection(index); Note(""); }), i);
             }
-            replaceFile = tools.Put(Ui.Link("Nhập tệp", 121, delegate { PickFiles(); }, "Upload"), 4);
+            tools.Put(Ui.Link("Nhập tệp", 121, delegate { PickFiles(); }, "Upload"), 4);
             tools.Put(Ui.Btn("Thêm &dòng", 116, delegate { AddRow(); }, "Plus"), 5);
             deleteRow = tools.Put(Ui.Link("&Xóa dòng", 105, delegate { DeleteRow(); }, "Trash2"), 6);
-            edit.Put(editorSlot, 0, 1);
+            edit.Put(BuildFindRow(), 0, 1);
+            edit.Put(editorSlot, 0, 2);
             courses.Add("courseId", "Mã môn", 84);
             courses.Add("name", "Tên môn thi", 146, true);
             courses.Add("enrolled", "Sĩ số", 64);
@@ -81,6 +82,9 @@ namespace ExamDesk
             courses.Add("allowedSlotIds", "Ca cho phép", 118);
             courses.Add("conflictIds", "Môn khác ca", 120);
             courses.Add("studentIds", "Mã sinh viên", 150);
+            courses.Columns["studentIds"].ToolTipText = "Bấm F4 để sửa danh sách. Sĩ số tự cập nhật khi có đủ mã hợp lệ.";
+            courses.Columns["enrolled"].ToolTipText = "Nhập số lượng hoặc dùng danh sách mã sinh viên để tính tự động.";
+            courses.Columns["requireLab"].ToolTipText = "Chỉ chọn nếu môn thi bắt buộc dùng phòng máy.";
             slots.Add("slotId", "Mã ca", 125);
             slots.Add("date", "Ngày thi (ngày/tháng/năm)", 201, true);
             slots.Add("time", "Giờ bắt đầu", 140);
@@ -95,6 +99,7 @@ namespace ExamDesk
             {
                 table.Columns.Insert(0, new DataGridViewTextBoxColumn { Name = "index", HeaderText = "#", Width = Ui.U(44), ReadOnly = true, SortMode = DataGridViewColumnSortMode.NotSortable });
                 table.Columns[0].DefaultCellStyle.ForeColor = Ui.Dim;
+                if (table == courses) table.Columns["courseId"].Frozen = true;
                 var tab = new Panel { Margin = Padding.Empty, BackColor = Color.White, Dock = DockStyle.Fill };
                 sheetViews[Array.IndexOf(Sheets(), table)] = tab;
                 tab.Controls.Add(table);
@@ -113,6 +118,8 @@ namespace ExamDesk
                     if (!loading && e.RowIndex >= 0 && e.ColumnIndex > 0)
                     {
                         MarkEdited();
+                        if (table == courses && table.Columns[e.ColumnIndex].Name == "studentIds")
+                            UpdateHeadcount(table.Rows[e.RowIndex]);
                         CheckEdited(table, e.RowIndex, e.ColumnIndex);
                     }
                 };
@@ -148,9 +155,12 @@ namespace ExamDesk
             staff.ValueChanged += delegate
             {
                 if (!loading)
+                {
                     MarkEdited();
+                    if (section == 1) DescribeSheet();
+                }
             };
-            var notice = edit.Put(Ui.Table(new[] { -100, 181 }, -100), 0, 2);
+            var notice = edit.Put(Ui.Table(new[] { -100, 181 }, -100), 0, 3);
             notice.Put(inputHint);
             bulk = notice.Put(Ui.Btn("Điền sĩ số chung", 167, delegate
             {
@@ -170,7 +180,11 @@ namespace ExamDesk
             bulk.Visible = section == 0 && courses.Rows.Cast<DataGridViewRow>().Any(r => Cell(r, "enrolled") == "" || Cell(r, "enrolled") == "0");
             Counts();
             bulk.Enabled = courses.RowCount > 0;
-            InputNotice(new[] { "Phân cách các mã bằng dấu phẩy. Bỏ trống ca nếu môn thi được mọi ca.", "Mỗi ngày từ 2 đến 6 ca. Nhập giờ theo dạng 07:30 và kiểm tra số giám thị có mặt.", "Để trống ca mở phòng để dùng mọi ca. Đánh dấu Phòng máy nếu có máy tính." }[Math.Max(section, 0)], false);
+            sheetAction.Visible = section == 1 || section == 0 && courses.RowCount > 0;
+            sheetAction.Text = sheetAction.AccessibleName = section == 1 ? "Tạo nhanh ca" : "Sinh viên (F4)";
+            sheetAction.Symbol = section == 1 ? "CalendarPlus" : "Users";
+            sheetAction.Invalidate();
+            InputNotice(new[] { "F4 để nhập mã sinh viên và tự tính sĩ số. Để trống ca nếu được thi mọi ca.", "Tạo nhanh ca cho nhiều ngày hoặc thêm từng dòng. Mỗi ngày từ 2 đến 6 ca.", "Để trống ca mở phòng để dùng mọi ca. Đánh dấu Phòng máy nếu có máy tính." }[Math.Max(section, 0)], false);
         }
 
         void InputNotice(string text, bool error)
@@ -183,6 +197,7 @@ namespace ExamDesk
         void ShowSection(int index)
         {
             if (section >= 0) ActiveSheet().EndEdit();
+            if (section != index) findRow.Clear();
             section = index;
             stage.SuspendLayout();
             stage.Controls.Clear();
@@ -191,19 +206,37 @@ namespace ExamDesk
                 RefreshDashboard();
                 stage.Put(dashboard);
             }
-            else if (index == Sources) stage.Put(sources);
+            else if (index == Sources)
+            {
+                RefreshFiles();
+                stage.Put(sources);
+            }
             else
             {
                 lastSheet = index;
                 editorSlot.Controls.Clear();
                 editorSlot.Put(sheetViews[index]);
                 stage.Put(editor);
-                replaceFile.Visible = index == 0;
                 Hint();
             }
             stage.ResumeLayout(true);
             if (page != 0) Go(0);
             else UpdateHeading();
+        }
+
+        void OpenSheet(int index)
+        {
+            if (busy) return;
+            if (!current.Configured) Populate(Catalog.Fresh());
+            ShowSection(index);
+            Note("");
+            if (ActiveSheet().RowCount == 0)
+            {
+                AddRow();
+                Note(index == 0 ? "Điền mã môn, tên môn và sĩ số. Có thể chỉnh ca trong mục Ca thi." :
+                    index == 1 ? "Nhập tối thiểu hai ca trong một ngày." :
+                    "Điền mã phòng, tòa nhà và sức chứa. Để trống ca mở phòng nếu dùng được mọi ca.");
+            }
         }
 
         void OpenEditor(int index)
@@ -224,18 +257,27 @@ namespace ExamDesk
                 tabs[i].Invalidate();
             }
             deleteRow.Enabled = ActiveSheet().RowCount > 0;
+            if (next != null)
+            {
+                var missing = sheets.FirstOrDefault(s => s.RowCount == 0);
+                next.Text = next.AccessibleName = missing == null ? "Tiếp tục" : "Thêm " + missing.Name.ToLowerInvariant();
+                next.Invalidate();
+            }
+            if (section >= 0) DescribeSheet();
         }
 
         void MarkEdited()
         {
             current.Dirty = true;
             current.ChangeId++;
-            if (activeRun != null) ClearOutcome();
+            if (activeRun != null) { ClearOutcome(); UpdateHeading(); }
             badInput = null;
         }
 
         void Populate(Catalog data)
         {
+            if (data == null) Array.Clear(selectedFiles, 0, selectedFiles.Length);
+            findRow.Clear();
             loading = true;
             try
             {
@@ -283,13 +325,6 @@ namespace ExamDesk
             courses.Rows.Add(courses.RowCount + 1, c.courseId, c.name, c.enrolled == 0 ? "" : c.enrolled.ToString(), c.lecturer, c.durationMinutes, c.requireLab, Limit(c.allowedSlotIds), string.Join(", ", c.conflictIds ?? new string[0]), string.Join(", ", ids));
         }
 
-        void UseSample()
-        {
-            Populate(Catalog.Fresh(true));
-            ShowSection(0);
-            Note("Đã nạp dữ liệu mẫu. Chọn Tiếp tục để kiểm tra trước khi xếp.");
-        }
-
         void AddRow()
         {
             var g = ActiveSheet();
@@ -305,7 +340,14 @@ namespace ExamDesk
                 DateTime last;
                 if (n == 1 || !DateTime.TryParseExact(Cell(g.Rows[n - 2], "date"), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out last))
                     last = DateTime.Today;
-                g.Rows.Add(n, "C" + n, (n % 2 == 1 && n > 1 ? last.AddDays(1) : last).ToString("dd/MM/yyyy"), n % 2 == 1 ? "07:30" : "13:30", "4", "2");
+                var used = new HashSet<string>(g.Rows.Cast<DataGridViewRow>().Select(r => Cell(r, "slotId")));
+                int code = n;
+                while (used.Contains("C" + code)) code++;
+                var day = last.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+                int count = g.Rows.Cast<DataGridViewRow>().Count(r => Cell(r, "date") == day);
+                if (count >= 2 && last < DateTime.MaxValue.Date)
+                    day = last.AddDays(1).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+                g.Rows.Add(n, "C" + code, day, count == 1 ? "13:30" : "07:30", "4", "2");
             }
 
             loading = false;
@@ -331,6 +373,20 @@ namespace ExamDesk
             Hint();
         }
 
+        void UpdateHeadcount(DataGridViewRow row)
+        {
+            string[] ids = SplitCodes(Cell(row, "studentIds"));
+            if (ids.Length == 0 || ids.Any(id => !ValidCode(id)) || ids.Distinct().Count() != ids.Length)
+                return;
+            loading = true;
+            try
+            {
+                row.Cells["enrolled"].Value = ids.Length.ToString(CultureInfo.InvariantCulture);
+                Mark(row.Cells["enrolled"], null);
+            }
+            finally { loading = false; }
+        }
+
         void EditRoster()
         {
             if (courses.CurrentRow == null)
@@ -347,9 +403,21 @@ namespace ExamDesk
                 var box = main.Put(new RichTextBox { Font = Ui.Font(11), Dock = DockStyle.Fill, Text = Cell(row, "studentIds"), MaxLength = int.MaxValue, DetectUrls = false, AccessibleName = "Mã sinh viên" }, 0, 1);
                 var bottom = main.Put(Ui.Table(new[] { -100, 94, 140 }, -100), 0, 2);
                 var count = bottom.Put(Ui.Label(""));
+                var updateList = bottom.Put(Ui.Btn("Cập nhật", 125, delegate
+                {
+                    form.DialogResult = DialogResult.OK;
+                }, "", true), 2);
+                form.AcceptButton = updateList;
                 EventHandler update = delegate
                 {
-                    count.Text = SplitCodes(box.Text).Length + " mã   ·   Sĩ số " + Cell(row, "enrolled");
+                    var ids = SplitCodes(box.Text);
+                    var invalid = ids.FirstOrDefault(id => !ValidCode(id));
+                    var duplicate = ids.GroupBy(x => x).FirstOrDefault(g => g.Count() > 1);
+                    updateList.Enabled = invalid == null && duplicate == null;
+                    count.ForeColor = updateList.Enabled ? Ui.Green : Ui.Rust;
+                    count.Text = invalid != null ? "Kiểm tra mã " + invalid :
+                        duplicate != null ? "Mã bị lặp   ·   " + duplicate.Key :
+                        ids.Length == 0 ? "Để trống sẽ giữ sĩ số đã nhập." : "Sĩ số tự tính   ·   " + ids.Length + " sinh viên";
                 };
                 box.TextChanged += update;
                 update(null, null);
@@ -357,12 +425,12 @@ namespace ExamDesk
                 {
                     form.DialogResult = DialogResult.Cancel;
                 }), 1);
-                form.AcceptButton = bottom.Put(Ui.Btn("Cập nhật", 125, delegate
-                {
-                    form.DialogResult = DialogResult.OK;
-                }, "", true), 2);
                 if (form.ShowDialog(this) == DialogResult.OK)
+                {
                     row.Cells["studentIds"].Value = string.Join(", ", SplitCodes(box.Text));
+                    UpdateHeadcount(row);
+                    Hint();
+                }
             }
         }
 

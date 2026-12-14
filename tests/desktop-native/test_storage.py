@@ -10,13 +10,14 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 from pymongo import MongoClient
 
 
 PYTHON_DIR = Path(__file__).resolve().parents[2] / "apps/desktop-native/python"
 sys.path.insert(0, str(PYTHON_DIR))
-from storage_mongo import mongod_path  # noqa: E402
+from storage_mongo import Database, StorageError, mongod_path  # noqa: E402
 
 
 SOURCE = {
@@ -35,6 +36,43 @@ RUN = {
 CONFIG = {"algorithms": ["DSATUR"], "seeds": [17], "enableRl": False}
 LEGACY_COLLECTIONS = ("semesters", "courses", "exam_rooms", "enrollments", "batches",
                       "dataset_snapshots", "solver_runs")
+
+
+class PortSelectionTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.pin = self.root / "native-mongo.port"
+        env = patch.dict(os.environ, MONGODB_URI="", MONGO_PORT="", EXAM_DATA=tmp.name)
+        env.start()
+        self.addCleanup(env.stop)
+
+    def test_legacy_default_and_existing_migration(self):
+        self.assertEqual(Database().folder, self.root / "mongo-27183")
+        self.pin.write_text("27184\n", encoding="utf-8-sig")
+        target = self.root / "mongo-27184"
+        target.mkdir()
+        (target / "WiredTiger").touch()
+        db = Database()
+        self.assertEqual(db.folder, target)
+        self.assertEqual(db.port, 27184)
+        self.assertEqual(db.marker, self.root / "native-mongo-27184.pid")
+        self.assertIn("127.0.0.1:27184/exam_timetabling", db.uri)
+
+    def test_invalid_pin_or_missing_data_must_not_start_a_new_database(self):
+        for value in ("", "0", "27184", "65536", "xyz", "1.2"):
+            self.pin.write_text(value, encoding="ascii")
+            with self.subTest(value=value), self.assertRaises(StorageError):
+                Database()
+        self.assertFalse((self.root / "mongo-27184").exists())
+
+    def test_explicit_environment_overrides_local_selection(self):
+        self.pin.write_text("bad", encoding="ascii")
+        os.environ["MONGO_PORT"] = "31000"
+        self.assertEqual(Database().port, 31000)
+        os.environ["MONGODB_URI"] = "mongodb://127.0.0.1:32000/custom"
+        self.assertEqual(Database().uri, os.environ["MONGODB_URI"])
 
 
 @unittest.skipUnless(Path(mongod_path()).is_file(), "Cần mongod để kiểm thử bản lưu cục bộ.")
@@ -135,6 +173,10 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(list(drafts.find()), before)
         rows = [r for r in self.call("history")["items"] if r["id"].startswith("independent-")]
         self.assertEqual(len(rows), 2)
+        for row in rows:
+            self.assertEqual(row["courseCount"], len(data["courses"]))
+            self.assertEqual(row["slotCount"], len(data["slots"]))
+            self.assertNotIn("catalog", row)
 
     def test_never_shutdown_another_process(self):
         self.assertEqual(self.call("init")["mongoPid"], 0)

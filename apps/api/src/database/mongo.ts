@@ -45,7 +45,7 @@ export class Database implements OnModuleInit, OnModuleDestroy {
       maxPoolSize: 24,
     })
     const hello = await this.db.admin().command({ hello: 1 })
-    if (!hello.setName) throw Error('Cần MongoDB replica set để có giao dịch. Hãy khởi động bằng run.cjs.')
+    if (!hello.setName) throw Error('Cần MongoDB replica set để có giao dịch. Hãy khởi động bằng tools/legacy-web/run.cjs.')
     await Promise.all([
       this.semesters.createIndex({ semesterId: 1 }, { unique: true }),
       this.courses.createIndex({ semesterId: 1, courseId: 1 }, { unique: true }),

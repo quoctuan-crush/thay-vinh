@@ -1,5 +1,44 @@
 # Kiểm tra trước khi trình diễn
 
+## ExamDesk WinForms
+
+Chạy trong PowerShell từ thư mục gốc sau khi [cài môi trường](../../apps/desktop-native/README.md). Mặc định bộ kiểm thử yêu cầu các cổng HTTP của dự án trống.
+
+```powershell
+python -X utf8 -B -m unittest discover -s tests/desktop-native
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/desktop-native/verify.ps1
+```
+
+Để kiểm tra thêm dữ liệu của bạn, điền đường dẫn theo thứ tự **môn hoặc đăng ký → ca → phòng → DIMACS nếu có**. Tên tệp có thể tùy chọn. Đoạn sau chỉ đặt biến cho phiên PowerShell đang dùng.
+
+```powershell
+$env:EXAM_SMOKE_INPUT = 'D:\DuLieu\dang-ky.csv;D:\DuLieu\ca.csv;D:\DuLieu\phong.csv'
+try {
+    powershell -NoProfile -ExecutionPolicy Bypass -File tests/desktop-native/verify.ps1 -TimeoutSeconds 270
+} finally {
+    Remove-Item Env:EXAM_SMOKE_INPUT -ErrorAction SilentlyContinue
+}
+```
+
+Nếu phải giữ một phiên web độc lập đang mở, có thể thêm `-AllowExistingHttp`. Các cổng đã bận tại thời điểm bắt đầu sẽ được ghi rõ và loại khỏi phép thử cổng trống. Vẫn kiểm tra các tiến trình con và các cổng còn lại. Bộ thử chọn thư mục MongoDB riêng và thay thế cấu hình kết nối trong tiến trình thử.
+
+| Thao tác | Điều kiện đạt |
+| --- | --- |
+| Mở cửa sổ, chọn nhập, thay đổi kích thước | Hiện logo, số liệu ban đầu là ∞. Bốn ô tệp và bốn tên mẫu CSV đọc được. |
+| Nạp tệp lỗi hoặc nhập tay | Chỉ đúng dòng cần sửa. Hủy sửa giữ dữ liệu cũ. Mã sinh viên trùng bị chặn, sĩ số được tính từ danh sách. |
+| Tạo nhiều ca, chuyển bảng rồi quay lại | Giữ dữ liệu. Từ chối giờ trùng và ca bị xóa khi vẫn còn tham chiếu. |
+| Chạy mặc định, thử hủy rồi chạy lại | Có tiến độ, hủy đưa về trạng thái có thể sửa. Lần hợp lệ trả về lịch theo ca. |
+| Chọn lượt, lọc, mở lịch sử | Không trộn lịch đã lưu với dữ liệu đang sửa. Số lượt, số môn và số ca khớp sau khi mở lại. |
+| Xuất hai CSV với dữ liệu riêng | [Bộ đối chiếu](../../tests/desktop-native/check_exports.py) đọc lại tệp, kiểm tra từng môn, đủ chỗ, phòng máy, thời gian, giám thị và xung đột. |
+
+Kết quả nằm ở `.runtime/native-tests/<mã-lần-thử>/`. Xem `verification.log`, `stdout.log`, `stderr.log` và ảnh theo từng bước. Thư mục có thể chứa dữ liệu đăng ký, ảnh và cơ sở dữ liệu tạm nên chỉ lưu cục bộ. Xem [báo cáo](../REPORT.md) để biết các lần kiểm tra đã thực hiện.
+
+---
+
+## Kiểm thử tích hợp bản web cũ
+
+Các mục tiếp theo chỉ dành cho bản web và API cũ.
+
 Dùng thư mục dữ liệu riêng để những lần chạy thử không làm thay đổi học kỳ đang sử dụng. Các lệnh dưới đây chạy trong PowerShell từ thư mục gốc, với Python đã cài các gói của bộ giải. Nếu dùng môi trường ảo, kích hoạt trước khi chạy lệnh Python.
 
 ## Kiểm tra mã và mô hình
@@ -27,7 +66,7 @@ $env:EXAM_DATA='.runtime\integration'
 $env:MONGO_PORT='27192'
 $env:SOLVER_PORT='18070'
 $env:API_PORT='13070'
-node run.cjs
+node tools/legacy-web/run.cjs
 ```
 
 Ở cửa sổ thứ hai, dùng cùng thư mục dự án. Mỗi lần thử HTTP và trình duyệt sẽ tạo học kỳ có mã ngẫu nhiên. Bài kiểm tra quyền ghi tự tạo và dọn một cơ sở dữ liệu riêng trên cùng replica set.

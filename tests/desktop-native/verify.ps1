@@ -1,6 +1,6 @@
 # Windows PowerShell 5.1. Keep this file ASCII so it runs with any Windows ANSI code page.
 # Run from the project root. The desktop smoke program must be compiled as a console EXE.
-param([ValidateRange(30, 900)][int] $TimeoutSeconds = 180)
+param([ValidateRange(30, 900)][int] $TimeoutSeconds = 180, [switch] $AllowExistingHttp)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 
@@ -16,6 +16,7 @@ $network = [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties()
 $violations = New-Object 'System.Collections.Generic.HashSet[string]'
 $descendants = @{}
 $mongoPids = @{}
+$existingPorts = @()
 $samples = 0
 $sawMongo = $false
 
@@ -52,6 +53,7 @@ function Test-LoopbackPort([int]$Port) {
 function Test-Listeners {
     $ports = @($network.GetActiveTcpListeners() | ForEach-Object { $_.Port })
     foreach ($port in $httpPorts) {
+        if ($existingPorts -contains $port) {continue}
         if (($ports -contains $port -or (Test-LoopbackPort $port)) -and $violations.Add("Listener on port $port")) {
             Write-Verification "FAIL port $port has a TCP listener."
         }
@@ -65,24 +67,34 @@ function Test-Listeners {
 }
 
 function Read-ProcessTree {
-    # Poll just process names and ancestry. Query command lines only for child Python workers.
-    $snapshot = @(Get-CimInstance -ClassName Win32_Process -Property Name, ProcessId, ParentProcessId)
+    # Windows reuses PIDs. An unrelated process can still name a dead parent
+    # whose PID has just been given to a worker. Match lifetimes as well.
+    $snapshot = @(Get-CimInstance -ClassName Win32_Process -Property Name, ProcessId, ParentProcessId, CreationDate)
+    foreach ($row in $snapshot) {
+        $key = [int]$row.ProcessId
+        if ($descendants.ContainsKey($key) -and $row.CreationDate -and
+            $row.CreationDate -ne $descendants[$key]) {
+            $descendants.Remove($key)
+        }
+    }
     do {
         $found = $false
         foreach ($row in $snapshot) {
             $childId = [int]$row.ProcessId
             $parentId = [int]$row.ParentProcessId
             if ($descendants.ContainsKey($childId) -or !$descendants.ContainsKey($parentId)) { continue }
+            if (!$row.CreationDate -or $row.CreationDate -lt $descendants[$parentId]) { continue }
             $found = $true
-            $descendants[$childId] = $row.Name
+            $descendants[$childId] = $row.CreationDate
             Write-Verification "Observed $($row.Name) PID $childId, parent $parentId."
             if ($row.Name -eq 'mongod.exe') { $mongoPids[$childId] = $true }
             if ($row.Name -match '^(chrome|chromium|msedge|msedgewebview2|webview2|node|uvicorn|firefox)\.exe$') {
                 [void]$violations.Add("Unexpected child process $($row.Name) PID $childId")
             }
             if ($row.Name -match '^py(thon[\d.w-]*)?\.exe$') {
-                $worker = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $childId" -Property CommandLine
-                if ($worker -and $worker.CommandLine -match '(?i)\buvicorn\b|scheduler-ai[\\/]run\.py') {
+                $worker = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $childId" -Property CommandLine, CreationDate
+                if ($worker -and $worker.CreationDate -eq $row.CreationDate -and
+                    $worker.CommandLine -match '(?i)\buvicorn\b|scheduler-ai[\\/]run\.py') {
                     [void]$violations.Add("Unexpected Python HTTP server PID $childId")
                 }
             }
@@ -113,6 +125,10 @@ try {
     $env:EXAM_SMOKE_DIR = $evidence
     $env:MONGO_PORT = [string]$mongoPort
     Write-Verification "Private MongoDB port $mongoPort. Checking HTTP ports $($httpPorts -join ', ')."
+    if ($AllowExistingHttp) {
+        $existingPorts = @($httpPorts | Where-Object { Test-LoopbackPort $_ })
+        Write-Verification "External listeners present before test (excluded from port assertions): $($existingPorts -join ', ')."
+    }
     [void](Test-Listeners)
     if ($violations.Count) { throw 'Stop the HTTP services before running this smoke test.' }
     # Fail before launch if Windows will not let this user inspect process ancestry.
@@ -127,7 +143,9 @@ try {
     $smoke = Start-Process -FilePath $binary -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
     # Windows PowerShell 5 needs a retained handle to query ExitCode after the process exits.
     [void]$smoke.Handle
-    $descendants[[int]$smoke.Id] = 'NativeSmoke.exe'
+    $rootProcess = Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $($smoke.Id)" -Property CreationDate
+    if (!$rootProcess -or !$rootProcess.CreationDate) { throw 'Cannot identify the native smoke process' }
+    $descendants[[int]$smoke.Id] = $rootProcess.CreationDate
     Write-Verification "Started NativeSmoke.exe PID $($smoke.Id)."
     do {
         [void](Test-Listeners)
@@ -159,7 +177,14 @@ try {
     [void](Test-Listeners)
     Write-Verification ("NativeSmoke exit '{0}', {1} process snapshots in {2:N1}s. TCP listeners sampled before, during and after run." -f $exitCode, $samples, $timer.Elapsed.TotalSeconds)
     if ($violations.Count) { throw ($violations -join ' / ') }
-    Write-Verification 'PASS native flow, no monitored HTTP listeners or browser/server children observed, private MongoDB stopped.'
+    if ($env:EXAM_SMOKE_INPUT) {
+        $python = if ($env:PYTHON) { $env:PYTHON }
+                  elseif (Test-Path -LiteralPath '.venv\Scripts\python.exe') { '.\.venv\Scripts\python.exe' }
+                  else { 'python.exe' }
+        & $python -X utf8 -B tests/desktop-native/check_exports.py $evidence | ForEach-Object { Write-Verification $_ }
+        if ($LASTEXITCODE -ne 0) { throw 'Export reconciliation failed' }
+    }
+    Write-Verification 'PASS native flow, no new HTTP ports or browser/server children observed, private MongoDB stopped.'
 } catch {
     Write-Verification ("FAIL " + $_.Exception.Message)
     throw

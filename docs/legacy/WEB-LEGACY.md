@@ -1,12 +1,12 @@
 # ExamDesk · Bản web và WebView2 cũ
 
-Các lệnh dưới đây chỉ dành cho bản cũ. Dừng ứng dụng WinForms thuần trước khi chạy bộ dịch vụ cũ trên cùng thư mục MongoDB. Để mở ứng dụng mới, xem [hướng dẫn WinForms](apps/desktop-native/README.md).
+Các lệnh dưới đây chỉ dành cho bản cũ. Dừng ứng dụng WinForms thuần trước khi chạy bộ dịch vụ cũ trên cùng thư mục MongoDB. Để mở ứng dụng mới, xem [hướng dẫn WinForms](../../apps/desktop-native/README.md).
 
 ## Chạy trên Windows
 
-1. Mở `node apps/desktop/build.cjs` để dùng cửa sổ [WinForms](apps/desktop/README.md). Lần đầu chương trình tải gói WebView2 từ Microsoft qua NuGet, biên dịch C# và chuẩn bị các dịch vụ. Máy cần có kết nối mạng ở lần cài đặt đầu.
-2. Bấm **Mở bản web** dưới cửa sổ hoặc truy cập [ExamDesk](http://127.0.0.1:3000). Web và WinForms dùng cùng máy chủ. Khi chỉ cần bản web và máy chủ chưa chạy, mở **Khoi-dong-web.cmd** và giữ cửa sổ lệnh mở. Xem [trạng thái](http://127.0.0.1:3000/api/v1/health) và [21 thao tác API](http://127.0.0.1:3000/docs).
-3. Đóng WinForms vẫn giữ dịch vụ để tiếp tục xếp lịch và sử dụng bản web. Chạy **Dung-web.cmd** từ thư mục đã khởi động dịch vụ khi muốn dừng tất cả. Cơ sở dữ liệu được giữ tại `.runtime/` của thư mục đó.
+1. Mở `node apps/desktop/build.cjs` để dùng cửa sổ [WinForms](../../apps/desktop/README.md). Lần đầu chương trình tải gói WebView2 từ Microsoft qua NuGet, biên dịch C# và chuẩn bị các dịch vụ. Máy cần có kết nối mạng ở lần cài đặt đầu.
+2. Bấm **Mở bản web** dưới cửa sổ hoặc truy cập [ExamDesk](http://127.0.0.1:3000). Web và WinForms dùng cùng máy chủ. Khi chỉ cần bản web và máy chủ chưa chạy, mở **tools/legacy-web/Khoi-dong-web.cmd** và giữ cửa sổ lệnh mở. Xem [trạng thái](http://127.0.0.1:3000/api/v1/health) và [21 thao tác API](http://127.0.0.1:3000/docs).
+3. Đóng WinForms vẫn giữ dịch vụ để tiếp tục xếp lịch và sử dụng bản web. Chạy **tools/legacy-web/Dung-web.cmd** từ thư mục đã khởi động dịch vụ khi muốn dừng tất cả. Cơ sở dữ liệu được giữ tại `.runtime/` của thư mục đó.
 
 ### Sử dụng song song
 
@@ -14,7 +14,7 @@ Hai cửa sổ đọc chung danh mục, đợt và kết quả. Trang Tổng qua
 
 Mỗi học kỳ có tối đa một đợt đang chạy. Bên trong đợt, mặc định hai lượt có thể chạy đồng thời. Cấu hình máy chủ cho phép từ một đến tám lượt. Đổi số cửa sổ không làm tăng số tiến trình xếp lịch. Tùy chọn giao diện và học kỳ đang chọn được lưu riêng ở mỗi trình duyệt.
 
-Mở riêng `giao-dien-xep-lich-thi.html` từ ổ đĩa sẽ vào chế độ minh họa ngoại tuyến, có dữ liệu trình duyệt và mẫu CSV riêng. Dùng địa chỉ HTTP ở trên để xếp lịch theo đăng ký cá nhân và lưu vào MongoDB.
+Mở riêng [bản HTML](giao-dien-xep-lich-thi.html) từ ổ đĩa sẽ vào chế độ minh họa ngoại tuyến, có dữ liệu trình duyệt và mẫu CSV riêng. Dùng địa chỉ HTTP ở trên để xếp lịch theo đăng ký cá nhân và lưu vào MongoDB.
 
 ### Cài trên máy mới
 
@@ -23,10 +23,10 @@ WinForms cần Windows x64, .NET Framework 4.7.2 trở lên và WebView2 Runtime
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r apps/scheduler-ai/requirements.txt
-node run.cjs
+node tools/legacy-web/run.cjs
 ```
 
-Khi đã thay mã nguồn, dừng bản đang chạy rồi dùng `node run.cjs --build`. Sau khi đổi tệp khóa, chạy lại `npm ci` trong ứng dụng tương ứng. Để phát triển giao diện với tải lại tự động, xem [hướng dẫn React](apps/web/README.md).
+Khi đã thay mã nguồn, dừng bản đang chạy rồi dùng `node tools/legacy-web/run.cjs --build`. Sau khi đổi tệp khóa, chạy lại `npm ci` trong ứng dụng tương ứng. Để phát triển giao diện với tải lại tự động, xem [hướng dẫn React](../../apps/web/README.md).
 
 ## Thiết lập xếp lịch
 
@@ -106,15 +106,15 @@ Chọn **Dùng danh mục đã lưu** của HK01 khi còn nguyên dữ liệu m�
 
 | Bước | Nơi xử lý chính | Kết quả và nhánh lỗi |
 | --- | --- | --- |
-| Nhập | [Biểu mẫu môn thi](apps/web/src/features/catalog/CourseIntake.tsx) và [trình đọc CSV, DIMACS](apps/web/src/features/catalog/dataFiles.ts) | Kiểm tra từng môn và báo dòng lỗi trước khi gửi. Máy chủ đối chiếu sĩ số, đăng ký và các môn xung đột rồi lưu danh mục theo phiên bản. |
-| Gửi | [LiveBatch](apps/web/src/features/batches/LiveBatch.tsx) → [hợp đồng](apps/web/src/shared/contracts.ts) → [HTTP client](apps/web/src/shared/http/client.ts) | Kiểm tra thuật toán, phòng, seed và số lượt. Lưu khóa theo nội dung để gửi lại sau lỗi mạng. |
-| Nhận | [NestJS](apps/api/src/main.ts) → [middleware, guard, interceptor và pipe](apps/api/src/common/http.ts) → [controller](apps/api/src/controllers.ts) | Gắn mã tra cứu, chặn sửa kỳ đang chạy, giới hạn thời gian và kiểm tra kiểu. Lỗi được trả cùng mã HTTP và traceId. |
-| Tạo đợt | [BatchService](apps/api/src/modules/batches/batch.service.ts) → [CatalogRepository](apps/api/src/modules/catalog/catalog.repository.ts) → [MongoDB](apps/api/src/database/mongo.ts) | Đọc dữ liệu cùng phiên bản, gọi Python tiền kiểm, lưu bản chụp, khóa học kỳ và tạo đủ lượt trong một giao dịch. Trả 202, Location và mã đợt sau khi ghi thành công. |
-| Chạy nền | [Worker](apps/api/src/jobs/batch-worker.ts) → [client nội bộ](apps/api/src/integrations/scheduler-ai/client.ts) → [FastAPI](apps/scheduler-ai/src/scheduler_ai/application/solve_run.py) → [bộ giải](packages/exam-core/src/exam_core/solvers/registry.py) | Mỗi lượt nhận một thuật toán và một seed. Bộ giải chia ca, gán phòng, kiểm tra ràng buộc và thử cải thiện nếu được bật. |
-| Chốt | [Kiểm định](apps/api/src/modules/runs/verify.ts) → [Worker](apps/api/src/jobs/batch-worker.ts) | Máy chủ tính lại điểm, loại kết quả đến muộn, giữ lịch gốc hợp lệ nếu lịch mới không tốt hơn. Đợt hoàn tất khi mọi lượt đã kết thúc và có ít nhất một lượt thành công. |
-| Trả về | [OnlineApp](apps/web/src/app/OnlineApp.tsx) và [xuất CSV](apps/api/src/modules/exports/csv-writer.ts) | Giao diện đọc tiến độ, dừng hỏi khi đợt đóng, lấy chi tiết đúng lượt và hiển thị. CSV được tạo lại từ bản chụp và lịch đã kiểm định. |
+| Nhập | [Biểu mẫu môn thi](../../apps/web/src/features/catalog/CourseIntake.tsx) và [trình đọc CSV, DIMACS](../../apps/web/src/features/catalog/dataFiles.ts) | Kiểm tra từng môn và báo dòng lỗi trước khi gửi. Máy chủ đối chiếu sĩ số, đăng ký và các môn xung đột rồi lưu danh mục theo phiên bản. |
+| Gửi | [LiveBatch](../../apps/web/src/features/batches/LiveBatch.tsx) → [hợp đồng](../../apps/web/src/shared/contracts.ts) → [HTTP client](../../apps/web/src/shared/http/client.ts) | Kiểm tra thuật toán, phòng, seed và số lượt. Lưu khóa theo nội dung để gửi lại sau lỗi mạng. |
+| Nhận | [NestJS](../../apps/api/src/main.ts) → [middleware, guard, interceptor và pipe](../../apps/api/src/common/http.ts) → [controller](../../apps/api/src/controllers.ts) | Gắn mã tra cứu, chặn sửa kỳ đang chạy, giới hạn thời gian và kiểm tra kiểu. Lỗi được trả cùng mã HTTP và traceId. |
+| Tạo đợt | [BatchService](../../apps/api/src/modules/batches/batch.service.ts) → [CatalogRepository](../../apps/api/src/modules/catalog/catalog.repository.ts) → [MongoDB](../../apps/api/src/database/mongo.ts) | Đọc dữ liệu cùng phiên bản, gọi Python tiền kiểm, lưu bản chụp, khóa học kỳ và tạo đủ lượt trong một giao dịch. Trả 202, Location và mã đợt sau khi ghi thành công. |
+| Chạy nền | [Worker](../../apps/api/src/jobs/batch-worker.ts) → [client nội bộ](../../apps/api/src/integrations/scheduler-ai/client.ts) → [FastAPI](../../apps/scheduler-ai/src/scheduler_ai/application/solve_run.py) → [bộ giải](../../packages/exam-core/src/exam_core/solvers/registry.py) | Mỗi lượt nhận một thuật toán và một seed. Bộ giải chia ca, gán phòng, kiểm tra ràng buộc và thử cải thiện nếu được bật. |
+| Chốt | [Kiểm định](../../apps/api/src/modules/runs/verify.ts) → [Worker](../../apps/api/src/jobs/batch-worker.ts) | Máy chủ tính lại điểm, loại kết quả đến muộn, giữ lịch gốc hợp lệ nếu lịch mới không tốt hơn. Đợt hoàn tất khi mọi lượt đã kết thúc và có ít nhất một lượt thành công. |
+| Trả về | [OnlineApp](../../apps/web/src/app/OnlineApp.tsx) và [xuất CSV](../../apps/api/src/modules/exports/csv-writer.ts) | Giao diện đọc tiến độ, dừng hỏi khi đợt đóng, lấy chi tiết đúng lượt và hiển thị. CSV được tạo lại từ bản chụp và lịch đã kiểm định. |
 
-Xem [lưu đồ gốc](luong-xep-lich-thi.html), [quyết định triển khai](docs/architecture/decisions.md), [kiểm thử](docs/testing/acceptance.md) và [khôi phục](docs/operations/recovery.md).
+Xem [lưu đồ gốc](luong-xep-lich-thi.html), [quyết định triển khai](http-architecture.md), [kiểm thử](../testing/acceptance.md) và [khôi phục](../operations/recovery.md).
 
 ## Giới hạn vận hành
 
@@ -122,4 +122,4 @@ Xem [lưu đồ gốc](luong-xep-lich-thi.html), [quyết định triển khai](
 - Hệ thống tính đủ **số lượng** giám thị theo phòng, chưa xếp đích danh từng giám thị. Phân phòng trả số chỗ cho mỗi môn, chưa phát số ghế cá nhân. Một ca được xác định bởi ngày và giờ bắt đầu.
 - Tối đa 10.000 môn mỗi học kỳ. Sĩ số mỗi môn từ 1 đến 1.000.000. Dữ liệu sau chuyển đổi còn chịu giới hạn 16 MiB cho nội dung JSON gửi tới API và giới hạn kích thước bản chụp trong MongoDB. Tệp nhỏ hơn 15 MiB vẫn có thể vượt giới hạn sau khi chuyển đổi.
 - Mỗi đợt tối đa 240 lượt. EXACT bỏ qua bộ dữ liệu trên 16 môn. Khi phương pháp gần đúng hết giờ hoặc chưa tìm được lịch, cần xem lại ràng buộc hoặc thử cấu hình khác.
-- [Mô hình Double DQN](ml/README.md) được huấn luyện và đánh giá trên dữ liệu tổng hợp. Mô hình là tùy chọn, chưa đánh giá bằng lịch thực tế của trường.
+- [Mô hình Double DQN](../../ml/README.md) được huấn luyện và đánh giá trên dữ liệu tổng hợp. Mô hình là tùy chọn, chưa đánh giá bằng lịch thực tế của trường.

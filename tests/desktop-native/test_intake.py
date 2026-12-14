@@ -26,6 +26,11 @@ ROSTER = (
     "SV05,WEB,Lập trình Web,Trần Huy,60,,0"
 )
 GRAPH = "\ufeffc Hai môn phải thi khác ca\r\np edge 2 1\r\ne 1 2"
+TIMES = ("Mã ca;Ngày thi;Giờ bắt đầu;Số giám thị;Số phòng tối đa\n"
+         "C2;04/01/2027;09:45;6;3\nC1;04/01/2027;07:30;6;3\n"
+         "C3;04/01/2027;13:00;6;3\nC4;04/01/2027;15:15;6;3")
+ROOMS = ("ma_phong,toa_nha,so_cho,phong_may,ca_mo_phong\n"
+         "A101,A,55,0,\nM101,M,35,1,C2|C4")
 ROW = dict(courseId="A", name="Toán", enrolled="3", lecturer=" Nguyễn   Hà ", durationMinutes="90",
            allowedSlotIds="C2 | C1", studentIds="SV1, SV2 SV3", requireLab=False, conflictIds="")
 
@@ -171,6 +176,43 @@ class TestIntake(unittest.TestCase):
                 row = dict(ROW, courseId="B")
                 row[field] = value
                 self.check_error("grid", 2, field, validate, ROW, row)
+
+    def test_multi_file_import(self):
+        result = intake.handle(dict(action="parse", slotCsv=TIMES, roomCsv=ROOMS, csv=ROSTER,
+                                    dimacs=GRAPH, slots=[{"slotId": "OLD"}]))
+        self.assertEqual([s["slotId"] for s in result["slots"]], ["C1", "C2", "C3", "C4"])
+        self.assertEqual(result["slots"][0]["date"], "2027-01-04")
+        self.assertEqual(result["rooms"][0]["availableSlotIds"], ["C1", "C2", "C3", "C4"])
+        self.assertEqual(result["rooms"][1]["availableSlotIds"], ["C2", "C4"])
+        self.assertTrue(result["rooms"][1]["lab"])
+        self.assertEqual(result["rows"][0]["enrolled"], 3)
+        self.assertEqual(result["rows"][0]["conflictIds"], ["WEB"])
+        self.assertEqual(result["rows"][1]["allowedSlotIds"], ["C1", "C2", "C3", "C4"])
+        self.assertEqual(intake.handle(dict(action="parse", slotCsv=TIMES))["rows"], [])
+        only = intake.handle(dict(action="parse", roomCsv="ma_phong,toa_nha,so_cho\nA1,A,36", slots=SLOTS))
+        self.assertNotIn("slots", only)
+        self.assertFalse(only["rooms"][0]["lab"])
+        self.assertEqual(only["rooms"][0]["availableSlotIds"], ["C1", "C2"])
+
+    def test_slot_and_room_diagnostics(self):
+        for key, value, source, line, field in (
+            ("slotCsv", TIMES.replace("C3;", "C1;"), "Ca thi", 4, "ma_ca"),
+            ("slotCsv", TIMES.replace("09:45", "07:30"), "Ca thi", 3, "gio_bat_dau"),
+            ("slotCsv", TIMES.replace("15:15", "24:00"), "Ca thi", 5, "gio_bat_dau"),
+            ("slotCsv", TIMES.replace("04/01", "31/02"), "Ca thi", 2, "ngay_thi"),
+            ("slotCsv", TIMES.replace("6;3", "-1;3"), "Ca thi", 2, "so_giam_thi"),
+            ("slotCsv", TIMES.replace("6;3", "6;0"), "Ca thi", 2, "so_phong_toi_da"),
+            ("slotCsv", TIMES.split("C1;")[0], "Ca thi", 2, "ngay_thi"),
+            ("roomCsv", ROOMS.replace("M101", "A101"), "Phòng thi", 3, "ma_phong"),
+            ("roomCsv", ROOMS.replace("55", "0"), "Phòng thi", 2, "so_cho"),
+            ("roomCsv", ROOMS.replace(",1,", ",2,"), "Phòng thi", 3, "phong_may"),
+            ("roomCsv", ROOMS.replace("C4", "X"), "Phòng thi", 3, "ca_mo_phong"),
+            ("roomCsv", ROOMS.replace("C4", "C2"), "Phòng thi", 3, "availableSlotIds"),
+        ):
+            with self.subTest(key=key, line=line, field=field):
+                query = dict(action="parse", slotCsv=TIMES, roomCsv=ROOMS, csv=COUNTS)
+                query[key] = value
+                self.check_error(source, line, field, intake.handle, query)
 
     def test_large_registry(self):
         csv = "ma_sv,ma_mon,ten_mon\n" + "\n".join(f"S{i},M{i % 100},Toán" for i in range(20_000))

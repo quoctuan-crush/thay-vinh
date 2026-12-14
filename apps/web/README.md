@@ -46,7 +46,7 @@ Dùng cơ sở dữ liệu kiểm thử riêng. Mỗi lần chạy tạo một h
 
 ## Bản thử ngoại tuyến
 
-Mở trực tiếp `giao-dien-xep-lich-thi.html` hoặc `dist/index.html` qua `file://` để xem bản minh họa, có nhãn **Ngoại tuyến**. Bản này dùng dữ liệu trình duyệt, bộ xếp thử theo lớp và tệp riêng gồm các cột `ma_mon,ten_mon,lop,si_so,hinh_thuc,so_phut`. Chỉ dùng dữ liệu mẫu. Bản thử chưa xét đăng ký cá nhân, giám thị hay ca đóng phòng. Dữ liệu thử lưu cục bộ trong khóa `examdesk-local:1` và tách biệt với lịch trên máy chủ.
+Mở trực tiếp `docs/legacy/giao-dien-xep-lich-thi.html` hoặc `dist/index.html` qua `file://` để xem bản minh họa, có nhãn **Ngoại tuyến**. Bản này dùng dữ liệu trình duyệt, bộ xếp thử theo lớp và tệp riêng gồm các cột `ma_mon,ten_mon,lop,si_so,hinh_thuc,so_phut`. Chỉ dùng dữ liệu mẫu. Bản thử chưa xét đăng ký cá nhân, giám thị hay ca đóng phòng. Dữ liệu thử lưu cục bộ trong khóa `examdesk-local:1` và tách biệt với lịch trên máy chủ.
 
 ## Mã nguồn
 

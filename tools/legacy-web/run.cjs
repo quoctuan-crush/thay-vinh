@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const net = require('node:net')
 const { randomUUID } = require('node:crypto')
-const root = __dirname
+const root = path.resolve(__dirname, '../..')
 process.chdir(root)
 const bin = process.platform === 'win32'
 const env = { ...process.env }
@@ -42,7 +42,7 @@ async function stop(code = 0) {
   // MongoDB on Windows needs an explicit shutdown to flush its journal.
   if (localMongo && localMongo.exitCode === null && localMongo.pid) {
     if (bin) {
-      const { mongo } = require('./apps/api/node_modules/mongoose')
+      const { mongo } = require(path.join(root, 'apps/api/node_modules/mongoose'))
       const client = new mongo.MongoClient('mongodb://' + mongoHost + '/?directConnection=true', {
         serverSelectionTimeoutMS: 1200,
         socketTimeoutMS: 8000,
@@ -123,7 +123,7 @@ async function localDatabase() {
     path.join(state, 'mongo-' + dbPort + '.log'),
     '--logappend',
   ])
-  const { mongo } = require('./apps/api/node_modules/mongoose')
+  const { mongo } = require(path.join(root, 'apps/api/node_modules/mongoose'))
   await retry('MongoDB', async () => {
     const conn = new mongo.MongoClient('mongodb://' + mongoHost + '/?directConnection=true', {
       serverSelectionTimeoutMS: 1000,

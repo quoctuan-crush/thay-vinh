@@ -58,13 +58,14 @@ namespace ExamDesk
         {
             var state = await Check(token);
             if (state != State.Offline) return state;
-            if (!File.Exists(Path.Combine(root, "run.cjs")))
-                throw new Exception("Không tìm thấy run.cjs. Hãy mở Khoi-dong.cmd tại thư mục dự án.");
+            const string launcher = "tools/legacy-web/run.cjs";
+            if (!File.Exists(Path.Combine(root, launcher)))
+                throw new Exception("Không tìm thấy tools/legacy-web/run.cjs trong dự án.");
             // Only run the project's own launcher. It checks port ownership before starting MongoDB.
             if (started == null || started.HasExited)
             {
                 if (started != null) started.Dispose();
-                started = Process.Start(new ProcessStartInfo("node.exe", "run.cjs")
+                started = Process.Start(new ProcessStartInfo("node.exe", launcher)
                 {
                     UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = root
                 });
@@ -77,7 +78,7 @@ namespace ExamDesk
                 if (state != State.Offline) return state;
                 if (started.HasExited && watch.Elapsed > TimeSpan.FromSeconds(6)) break;
             }
-            throw new Exception("Chưa khởi động được máy chủ. Mở Khoi-dong-web.cmd để xem thông báo, sau đó bấm Thử lại.");
+            throw new Exception("Chưa khởi động được máy chủ. Mở tools/legacy-web/Khoi-dong-web.cmd để xem thông báo, sau đó bấm Thử lại.");
         }
 
         public void Dispose()

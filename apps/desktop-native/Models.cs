@@ -71,87 +71,18 @@ namespace ExamDesk
             };
         }
 
-        public static Catalog Fresh(bool sample)
+        // Two editable time slots are the starting configuration for a new input sheet.
+        public static Catalog Fresh()
         {
-            var data = new Catalog();
-            var date = DateTime.Today.AddDays(7);
-            data.slots = Enumerable.Range(0, sample ? 4 : 2).Select(i => new Slot { slotId = "C" + (i + 1), date = date.AddDays(i / 2).ToString("yyyy-MM-dd"), time = i % 2 == 0 ? "07:30" : "13:30", maxRooms = 3, invigilators = 6 }).ToArray();
-            if (!sample)
-                return data;
-            var ids = data.slots.Select(s => s.slotId).ToArray();
-            data.rooms = new[]
+            string date = DateTime.Today.AddDays(7).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return new Catalog
             {
-                new Room
+                slots = new[]
                 {
-                    roomId = "A101",
-                    building = "A",
-                    capacity = 40,
-                    availableSlotIds = ids
-                },
-                new Room
-                {
-                    roomId = "A102",
-                    building = "A",
-                    capacity = 40,
-                    availableSlotIds = ids
-                },
-                new Room
-                {
-                    roomId = "B201",
-                    building = "B",
-                    capacity = 35,
-                    lab = true,
-                    availableSlotIds = ids
+                    new Slot { slotId = "C1", date = date, time = "07:30", maxRooms = 3, invigilators = 6 },
+                    new Slot { slotId = "C2", date = date, time = "13:30", maxRooms = 3, invigilators = 6 }
                 }
             };
-            var codes = new[]
-            {
-                "MATH",
-                "WEB",
-                "DB",
-                "ENG",
-                "NET",
-                "STAT"
-            };
-            var names = new[]
-            {
-                "Toán cao cấp",
-                "Lập trình Web",
-                "Cơ sở dữ liệu",
-                "Tiếng Anh",
-                "Mạng máy tính",
-                "Xác suất thống kê"
-            };
-            var lecturers = new[]
-            {
-                "Trần Minh",
-                "Lê Thu",
-                "Vũ Hoàng",
-                "Phan Thảo",
-                "Lê Thu",
-                "Trần Minh"
-            };
-            var sizes = new[]
-            {
-                46,
-                25,
-                38,
-                35,
-                22,
-                36
-            };
-            var starts = new[]
-            {
-                1,
-                34,
-                60,
-                80,
-                15,
-                105
-            };
-            data.courses = codes.Select((code, i) => new Course { courseId = code, name = names[i], lecturer = lecturers[i], enrolled = sizes[i], durationMinutes = i % 2 == 0 ? 90 : 60, allowedSlotIds = ids, requireLab = i == 1 || i == 4, conflictIds = new string[0] }).ToArray();
-            data.enrollments = codes.SelectMany((code, i) => Enumerable.Range(starts[i], sizes[i]).Select(n => new Registration { courseId = code, studentId = "SV" + n.ToString("000") })).ToArray();
-            return data;
         }
     }
 
@@ -217,6 +148,7 @@ namespace ExamDesk
     {
         public string id, createdAt, status;
         public int runsTotal, succeeded;
+        public int? courseCount, slotCount;
     }
 
     internal sealed class Reply
@@ -227,6 +159,8 @@ namespace ExamDesk
         public Config config;
         public Run[] runs;
         public InputRow[] rows;
+        public Slot[] slots;
+        public Room[] rooms;
         public HistoryItem[] items;
     }
 

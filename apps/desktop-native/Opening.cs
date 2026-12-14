@@ -61,8 +61,8 @@ namespace ExamDesk
                 g.FillEllipse(ink, -4, -4, 8, 8);
             }
             g.Restore(state);
-            using (var brand = Ui.Font(23, true))
-            using (var small = Ui.Font(12))
+            using (var brand = Ui.DrawFont(23, true))
+            using (var small = Ui.DrawFont(12))
             {
                 Art.Text(g, "ExamDesk", brand, Ui.Green, new Rectangle(0, center + Ui.U(61), Width, Ui.U(46)), true);
                 Art.Text(g, "Đang tải" + new string('.', 1 + ((int)(seconds * 4) % 3)), small, Ui.Dim,

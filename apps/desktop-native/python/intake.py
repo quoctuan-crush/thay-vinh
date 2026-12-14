@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+from datetime import datetime
 import io
 import json
 import re
@@ -55,7 +56,7 @@ class Location:
             values = re.split(r"[\s,|;]+", text(raw))
         else:
             values = [value.strip() for value in text(raw).split("|")]
-        label = {"allowedSlotIds": "Mã ca", "conflictIds": "Mã môn xung đột",
+        label = {"allowedSlotIds": "Mã ca", "availableSlotIds": "Mã ca mở phòng", "conflictIds": "Mã môn xung đột",
                  "studentIds": "Mã sinh viên"}[field]
         seen = set()
         for value in values:
@@ -118,7 +119,7 @@ def read_course(row, loc, slots, *, roster_only=False):
     return course
 
 
-def csv_rows(raw):
+def csv_rows(raw, source="CSV"):
     stream = io.StringIO(raw.removeprefix("\ufeff"), newline=None)
     header = next((line for line in stream if line.strip()), "")
     stream.seek(0)
@@ -126,7 +127,7 @@ def csv_rows(raw):
                         skipinitialspace=True, strict=True)
     while True:
         # csv.reader.line_num is the ending physical line of the previous record.
-        loc = Location("CSV", reader.line_num + 1)
+        loc = Location(source, reader.line_num + 1)
         try:
             cells = next(reader)
         except StopIteration:
@@ -137,11 +138,15 @@ def csv_rows(raw):
             yield loc, [cell.strip() for cell in cells]
 
 
+def column_key(label):
+    plain = "".join(c for c in normalize("NFD", label.lower()) if not combining(c))
+    return "_".join(plain.replace("đ", "d").split())
+
+
 def csv_columns(loc, cells):
     keys = []
     for i, label in enumerate(cells, 1):
-        plain = "".join(c for c in normalize("NFD", label.lower()) if not combining(c))
-        field = ALIASES.get("_".join(plain.replace("đ", "d").split()))
+        field = ALIASES.get(column_key(label))
         if not field:
             loc.fail("", f"Không nhận ra cột {label or i}. Kiểm tra tiêu đề CSV.", "UNKNOWN_HEADER")
         if field in keys:
@@ -150,6 +155,89 @@ def csv_columns(loc, cells):
     if not {"courseId", "name"}.issubset(keys) or not {"enrolled", "studentId"}.intersection(keys):
         loc.fail("", "Cần ma_mon, ten_mon và một trong hai cột ma_sv hoặc so_sv.", "MISSING_HEADER")
     return keys
+
+
+def resource_rows(raw, source, required, optional=()):
+    records = csv_rows(raw, source)
+    loc, header = next(records, (Location(source, 1), []))
+    keys = [column_key(label) for label in header]
+    for field in required:
+        if field not in keys:
+            loc.fail(field, f"Tệp {source} thiếu cột {field}. Kiểm tra lại ô đã chọn.", "MISSING_HEADER")
+    for key in keys:
+        if key not in required and key not in optional:
+            loc.fail(key, f"Không nhận ra cột {key}.", "UNKNOWN_HEADER")
+        if keys.count(key) != 1:
+            loc.fail(key, f"Trùng cột {key}.", "DUPLICATE_HEADER")
+    seen = set()
+    for line, cells in records:
+        if len(cells) != len(keys):
+            line.fail("", f"Cần đủ {len(keys)} cột như dòng tiêu đề.", "COLUMN_COUNT")
+        row = dict(zip(keys, cells))
+        field = required[0]
+        code = row[field]
+        if not CODE.fullmatch(code):
+            line.fail(field, f"Kiểm tra {field}. Dùng từ 1 đến 64 ký tự không dấu.", "INVALID_ID")
+        if code in seen:
+            line.fail(field, f"Mã {code} đã xuất hiện ở dòng trước.", "DUPLICATE_ID")
+        if len(seen) >= COURSE_LIMIT:
+            line.fail(field, "Mỗi bảng tối đa 10.000 dòng dữ liệu.", "TOO_MANY_ROWS")
+        seen.add(code)
+        yield line, row
+    if not seen:
+        loc.fail("", f"Tệp {source} chưa có dòng dữ liệu.", "EMPTY_CSV")
+
+
+def quantity(loc, row, key, minimum=1):
+    value = number(row[key], minimum, 1_000_000)
+    if value is None:
+        loc.fail(key, f"Nhập {key} là số nguyên từ {minimum} đến 1.000.000.")
+    return value
+
+
+def read_slots(raw):
+    fields = ("ma_ca", "ngay_thi", "gio_bat_dau", "so_giam_thi", "so_phong_toi_da")
+    slots, by_date = [], {}
+    for loc, row in resource_rows(raw, "Ca thi", fields):
+        try:
+            day = datetime.strptime(row["ngay_thi"], "%d/%m/%Y").date().isoformat()
+        except ValueError:
+            loc.fail("ngay_thi", "Nhập ngày thi theo dạng 04/01/2027.")
+        time = row["gio_bat_dau"]
+        if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", time):
+            loc.fail("gio_bat_dau", "Nhập giờ bắt đầu theo dạng 07:30.")
+        periods = by_date.setdefault(day, {})
+        if time in periods:
+            loc.fail("gio_bat_dau", "Đã có ca vào ngày và giờ này.", "DUPLICATE_TIME")
+        if len(periods) >= 6:
+            loc.fail("ngay_thi", "Mỗi ngày tối đa 6 ca.")
+        periods[time] = loc
+        slots.append(dict(slotId=row["ma_ca"], date=day, time=time,
+                          invigilators=quantity(loc, row, "so_giam_thi", 0),
+                          maxRooms=quantity(loc, row, "so_phong_toi_da")))
+    for periods in by_date.values():
+        if len(periods) < 2:
+            next(iter(periods.values())).fail("ngay_thi", "Mỗi ngày cần ít nhất 2 ca.")
+    return sorted(slots, key=lambda s: (s["date"], s["time"]))
+
+
+def read_rooms(raw, slots):
+    rooms = []
+    for loc, row in resource_rows(raw, "Phòng thi", ("ma_phong", "toa_nha", "so_cho"),
+                                  ("phong_may", "ca_mo_phong")):
+        if not 1 <= len(row["toa_nha"]) <= 160:
+            loc.fail("toa_nha", "Tên tòa nhà cần có từ 1 đến 160 ký tự.")
+        lab = row.get("phong_may", "").lower()
+        if lab not in ("", "0", "1", "false", "true"):
+            loc.fail("phong_may", "Nhập 1 cho phòng máy hoặc 0 cho phòng thường.")
+        available = loc.codes(row.get("ca_mo_phong"), "availableSlotIds")
+        for slot in available:
+            if slot not in slots:
+                loc.fail("ca_mo_phong", f"Ca {slot} chưa có trong bảng Ca thi.", "UNKNOWN_SLOT")
+        rooms.append(dict(roomId=row["ma_phong"], building=row["toa_nha"],
+                          capacity=quantity(loc, row, "so_cho"), lab=lab in ("1", "true"),
+                          availableSlotIds=available or slots))
+    return rooms
 
 
 def read_csv(raw, slots):
@@ -311,7 +399,14 @@ def read_grid(rows, slots):
 def handle(request):
     if not isinstance(request, dict):
         raise ValueError
-    raw_slots = request.get("slots") or []
+    resources = {}
+    if request.get("action") == "parse":
+        for key in ("csv", "slotCsv", "roomCsv", "dimacs"):
+            if request.get(key) is not None and not isinstance(request[key], str):
+                raise ValueError
+        if request.get("slotCsv") is not None:
+            resources["slots"] = read_slots(request["slotCsv"])
+    raw_slots = resources.get("slots", request.get("slots")) or []
     if not isinstance(raw_slots, list) or any(not isinstance(s, dict) for s in raw_slots):
         raise ValueError
     slots = sorted(text(s.get("slotId")) for s in raw_slots)
@@ -322,10 +417,10 @@ def handle(request):
     elif request.get("action") == "parse":
         csv_data = request.get("csv")
         graph = request.get("dimacs")
-        if csv_data is None and graph is None:
+        if request.get("roomCsv") is not None:
+            resources["rooms"] = read_rooms(request["roomCsv"], slots)
+        if csv_data is None and graph is None and not resources:
             Location("grid", 1).fail("", "Hãy chọn tệp CSV, DIMACS hoặc cả hai.", "NO_FILE")
-        if any(data is not None and not isinstance(data, str) for data in (csv_data, graph)):
-            raise ValueError
         rows, vertices = read_csv(csv_data, slots) if csv_data is not None else ([], [])
         if graph is not None:
             mapped = apply_graph(graph, vertices, slots)
@@ -333,7 +428,7 @@ def handle(request):
                 rows = mapped
     else:
         raise ValueError
-    return {"type": "result", "rows": rows}
+    return {"type": "result", "rows": rows, **resources}
 
 
 def main():

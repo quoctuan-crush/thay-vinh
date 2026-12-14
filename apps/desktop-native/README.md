@@ -6,19 +6,23 @@ Mở [Khoi-dong.cmd](../../Khoi-dong.cmd) ở thư mục gốc. Nếu chưa cài
 
 | Bước | Thao tác | Cách nhận biết đã làm đúng |
 | --- | --- | --- |
-| **1. Nhập dữ liệu** | Bấm **Thiết lập**, chọn **Dùng dữ liệu mẫu**, sau đó **Tiếp tục**. | Bảng kiểm tra hiện 6 môn, 4 ca và 3 phòng. |
-| **2. Xếp lịch** | Kiểm tra ba con số trên rồi bấm **Bắt đầu xếp lịch**. Giữ **Nâng cao** đóng. | Thanh tiến độ báo số lượt đã chạy trong tổng số 4 lượt. |
+| **1. Nhập dữ liệu** | Bấm **Nhập dữ liệu**, tải CSV/DIMACS hoặc chọn **Nhập thủ công**. Điền môn, ca, phòng rồi bấm **Tiếp tục**. | Bảng kiểm tra hiện số môn, ca và phòng đã nhập. |
+| **2. Xếp lịch** | Đối chiếu môn, ca và phòng rồi bấm **Bắt đầu xếp lịch**. Giữ **Nâng cao** đóng. | Thanh tiến độ báo số lượt đã chạy trong tổng số 4 lượt. |
 | **3. Xem kết quả** | Xem lịch theo ca rồi bấm **Xuất CSV**. Chọn thư mục và tên tệp. | Mở tệp vừa lưu, đối chiếu mã môn, ca và phòng với lịch trên màn hình. |
 
 ## Tổng quan
 
-Khi khởi động, logo ExamDesk xòe ra cùng dòng **Đang tải**. Sau đó, **Tổng quan** giới thiệu cách xếp lịch và giải thích ba bước thực hiện. Ở đây, dấu **∞** nghĩa là chưa có kết quả đang xem. Khi xếp được lịch hoặc mở lịch đã lưu, ba thẻ hiện số môn, số ca và số phòng thực sự dùng trong phương án đã chọn. Ví dụ, bộ mẫu có 4 ca đầu vào, còn lịch có thể chỉ dùng 3 ca.
+Khi khởi động, logo ExamDesk xòe ra cùng dòng **Đang tải**. Sau đó, **Tổng quan** giới thiệu cách xếp lịch và giải thích ba bước thực hiện. Ở đây, dấu **∞** nghĩa là chưa có kết quả đang xem. Khi xếp được lịch hoặc mở lịch đã lưu, ba thẻ hiện số môn, số ca và số phòng thực sự dùng trong phương án đã chọn.
+
+Trên **Tổng quan**, bấm vào thẻ môn, ca hoặc phòng để nhập dữ liệu. Chọn **Mở lịch đã lưu** để xem lại một lần chạy trước. Khi còn nhập dở, hãy bấm vào mục có cảnh báo để đến dòng cần sửa. Có thể tạo phòng thường hoặc phòng máy ngay trong khung **Phòng thi** khi mới khai báo ít phòng.
+
+Khi đã có kết quả, chọn một ca hoặc một phòng trên **Tổng quan** để xem các môn tương ứng. Bấm **Quay lại** để về trang vừa xem. Trang này hiển thị tối đa ba ca và ba phòng đầu tiên. Mở **Lịch thi** để xem đầy đủ.
 
 ## Thiết lập từng lần chạy
 
-Mỗi lần mở ứng dụng bắt đầu với dữ liệu trống. Chọn **Thiết lập** để tải tệp, nhập thủ công hoặc dùng mẫu. **Danh mục** gom ba bảng nhập vào cùng một màn hình. Chọn thẻ để chuyển bảng. Dữ liệu đang nhập vẫn còn khi bạn quay lại từ bước kiểm tra, về **Tổng quan** hoặc mở **Lịch sử**.
+Mỗi lần mở ứng dụng bắt đầu với dữ liệu trống. Chọn **Nhập dữ liệu** để tải tệp hoặc nhập thủ công. **Danh mục** gom ba bảng nhập vào cùng một màn hình. Chọn thẻ để chuyển bảng. Dữ liệu đang nhập vẫn còn khi bạn quay lại từ bước kiểm tra, về **Tổng quan** hoặc mở **Lịch sử**.
 
-Khi nhập tay hoặc tải tệp lần đầu, chương trình gợi ý hai ca có thể chỉnh sửa. Thêm phòng phù hợp trước khi xếp lịch. Dùng **Thêm dòng** và **Xóa dòng** trong từng bảng. Muốn thay danh sách môn, chọn **Nhập tệp** ở thẻ **Môn thi**. Ca và phòng đang nhập vẫn được giữ. Khi chỉnh dữ liệu, các chỉ số kết quả cũ trở về **∞**.
+Nếu lần đầu chưa có tệp ca, chương trình gợi ý hai ca có thể chỉnh sửa. Thêm phòng phù hợp trước khi xếp lịch. Dùng **Thêm dòng** và **Xóa dòng** trong từng bảng. Chọn **Nhập tệp** ở bất kỳ thẻ nào để bổ sung hoặc thay một bảng. Các bảng khác được giữ nguyên. Khi chỉnh dữ liệu, các chỉ số kết quả cũ trở về **∞**.
 
 Bấm **Lần chạy mới** để bỏ dữ liệu trên bảng và chọn lại từ đầu với cấu hình mặc định. ExamDesk hỏi trước khi bỏ các thay đổi chưa lưu. Lịch đã lưu không bị xóa. Bạn cũng có thể dùng lại dữ liệu đang có, chỉnh **Nâng cao** và chạy lại. Mỗi lần bấm **Bắt đầu xếp lịch** tạo một lần chạy độc lập.
 
@@ -32,9 +36,45 @@ Trên bảng, nhập danh sách mã cách nhau bằng dấu phẩy, ví dụ `C1
 
 Khi có lỗi ở ô nhập, sửa ô được đánh dấu rồi bấm **Tiếp tục**. Khi tệp có lỗi, ExamDesk chọn dòng cần sửa trong một bản tạm. Sửa nội dung rồi bấm **Kiểm tra lại**. Bấm **Hủy** để giữ nguyên bảng hiện tại. Tệp gốc trên đĩa luôn được giữ nguyên. Dòng tiêu đề và dòng trống đều được tính. Với một ô CSV nhiều dòng, số dòng chỉ vị trí bắt đầu của bản ghi.
 
+### Nhập bằng bàn phím
+
+- **Môn thi** → chọn một môn → **Sinh viên (F4)**. Dán danh sách mã và kiểm tra số lượng trước khi áp dụng. Mỗi sinh viên chỉ được đăng ký một lần trong cùng môn. Khi chỉ nhập sĩ số, ứng dụng tính được nhu cầu phòng nhưng thiếu mã để nhận ra sinh viên học nhiều môn. Hãy thêm danh sách đăng ký hoặc cung cấp các cặp môn cần thi khác ca.
+- **Ca thi** → **Tạo nhanh ca**. Chọn khoảng ngày, số ca mỗi ngày và giờ bắt đầu. Xem tổng số ca trước khi áp dụng. Với 4 ca mỗi ngày, giờ gợi ý là 07:30, 09:45, 13:00 và 15:15. Đối chiếu thời lượng môn thi và thời gian nghỉ của trường. Khi thay các ca đang có, kiểm tra các mã ca mà môn và phòng đang dùng.
+- **Phòng thi** → nhập mã phòng, tòa nhà, sức chứa và đánh dấu phòng máy nếu cần. Số giám thị mỗi ca phải đủ cho số phòng muốn mở.
+- **Kết quả** → gõ tên môn, tên phòng hoặc toàn bộ mã sinh viên đã đăng ký. Giữ đúng chữ hoa và chữ thường khi tra mã sinh viên. Muốn xuất toàn bộ lịch của lượt đang chọn, bấm **Xuất CSV**. Bộ lọc chỉ thay đổi bảng trên màn hình.
+
 ### Chọn tệp phù hợp
 
-Bấm **Tải tệp mẫu**, chọn **Danh sách môn**, **Đăng ký sinh viên** hoặc **Xung đột DIMACS** trong hộp thoại lưu. Lưu CSV dưới dạng UTF-8, dùng dấu phẩy hoặc chấm phẩy giữa các cột. Dùng dấu `|` để ngăn các mã trong cùng một ô, ví dụ `C1|C2`. Chọn một CSV, một DIMACS hoặc giữ **Ctrl** để chọn một tệp mỗi loại. Mỗi tệp tối đa 15 MiB. Tệp DIMACS có thể dùng đuôi `.col`, `.dimacs`, `.dim`, `.edge` hoặc `.txt`. Hai ví dụ CSV dưới đây là hai cách nhập thay thế nhau.
+Để nhập đủ dữ liệu ngay lần đầu, chọn **3 CSV**. Bấm từng ô, dùng **Chọn nhiều tệp** hoặc kéo thả cả nhóm. ExamDesk phân loại CSV theo tiêu đề. Kiểm tra tên tệp ở mỗi ô, bấm vào ô để đổi hoặc bấm **Bỏ** để bỏ chọn. Chọn **Nhập 3 tệp** để kiểm tra trước khi cập nhật bảng. Nếu đã có sẵn một số bảng, bạn chỉ cần chọn phần muốn thay.
+
+| Ô | Tệp | Nội dung |
+| --- | --- | --- |
+| Môn thi và đăng ký | 1 CSV | Chọn danh sách môn có sĩ số hoặc danh sách đăng ký có mã sinh viên. ExamDesk đếm sĩ số theo từng môn và kiểm tra nếu có cả hai cột. |
+| Ca thi | 1 CSV | Mỗi dòng là một ca. Dùng cùng ngày và 4 mã ca khác nhau để thi 4 ca trong ngày. |
+| Phòng thi | 1 CSV | Mỗi dòng là một phòng. Để trống `ca_mo_phong` khi phòng dùng được mọi ca. |
+| Xung đột môn thi | 1 DIMACS tùy chọn | Chỉ thêm khi cần khai báo cặp môn phải khác ca. Tệp có đuôi `.col`, `.dimacs`, `.dim`, `.edge` hoặc `.txt`. |
+
+Trong **Tải mẫu CSV**, chọn mẫu phù hợp rồi điền dữ liệu dưới hàng tiêu đề. Lưu CSV dưới dạng UTF-8, dùng dấu phẩy hoặc chấm phẩy giữa các cột. Dùng dấu `|` để ngăn các mã trong cùng một ô, ví dụ `C1|C2`. Mỗi tệp tối đa 15 MiB.
+
+**CSV ca thi**
+
+```csv
+ma_ca,ngay_thi,gio_bat_dau,so_giam_thi,so_phong_toi_da
+C1,04/01/2027,07:30,6,3
+C2,04/01/2027,09:45,6,3
+C3,04/01/2027,13:00,6,3
+C4,04/01/2027,15:15,6,3
+```
+
+**CSV phòng thi**
+
+```csv
+ma_phong,toa_nha,so_cho,phong_may,ca_mo_phong
+A101,A,60,0,
+M201,M,40,1,C1|C2
+```
+
+Hai ví dụ tiếp theo là hai cách nhập thay thế nhau cho ô **Môn thi và đăng ký**.
 
 **CSV môn thi** phù hợp khi chỉ có sĩ số. Mỗi dòng là một môn. Ví dụ có hai môn cần lần lượt 25 và 32 chỗ.
 
@@ -87,7 +127,9 @@ RL mặc định tắt. Khi bật, mô hình thử giảm điểm phạt của l
 
 ## Kết quả và lịch sử
 
-Lịch ban đầu được nhóm theo ca. Chọn lượt xếp muốn xem. Gõ tên môn, mã môn, tên giảng viên hoặc phòng vào ô tìm kiếm. Dùng bộ lọc môn và phòng để kiểm tra riêng một nhóm.
+Lịch ban đầu được nhóm theo ca. Chọn lượt xếp muốn xem. Gõ tên môn, mã môn, tên giảng viên hoặc phòng vào ô tìm kiếm. Dùng bộ lọc ca, môn và phòng để kiểm tra riêng một nhóm. Dải thông tin ở cuối bảng tính theo các dòng đang xem. Khi lọc phòng, số lượt thi chỉ tính những chỗ đã phân trong phòng đó. Số chỗ dư được cộng theo từng lần phòng được dùng.
+
+Mở **Thống kê** để đối chiếu thuật toán, seed, số ca, số phòng, điểm phạt và thời gian của từng lượt. Chọn một lượt hợp lệ rồi bấm **Xem lịch** để đổi phương án trước khi xuất CSV. Thao tác này dùng lại kết quả đã tính.
 
 Bấm **Xuất CSV** ngay trên màn hình kết quả, chọn xuất theo môn hoặc theo phòng. Tệp chứa **toàn bộ lịch của lượt đã chọn**, kể cả những dòng đang ẩn do tìm kiếm hoặc lọc.
 
@@ -99,13 +141,13 @@ Chọn **Lịch thi** để xem lại kết quả vừa chạy nếu dữ liệu
 | --- | --- |
 | **Ctrl + Enter** | Kích hoạt nút chính trên màn hình hiện tại. |
 | **F1** | Mở hướng dẫn nhanh. |
-| **Ctrl + O** | Chọn tệp CSV hoặc DIMACS ở bước 1. |
+| **Ctrl + O** | Mở màn hình nhập tệp ở bước 1. Bấm lần nữa để chọn nhiều tệp. |
 | **Insert** / **Ctrl + Delete** | Thêm dòng hoặc yêu cầu xóa dòng trong bảng đang mở. |
 | **F2** | Sửa ô đang chọn. |
-| **F4** | Chỉnh danh sách mã sinh viên của môn đang chọn trong cửa sổ lớn. |
+| **F4** | Mở danh sách mã sinh viên của môn đang chọn ở bảng Môn thi. |
 | **Ctrl + S** | Xuất CSV ở bước 3. |
 | **Esc** | Hủy khi bộ giải đang chạy. |
-| **Ctrl + F** | Đưa con trỏ vào ô tìm kiếm ở bước 3. |
+| **Ctrl + F** | Tìm trong bảng nhập liệu hoặc danh sách kết quả. Trong bảng nhập liệu, nhấn **Enter** để đến dòng khớp và **F3** để tìm tiếp. |
 | **Ctrl + H** | Mở lịch sử khi dữ liệu sẵn sàng. |
 
 ## Chuẩn bị máy
@@ -119,13 +161,21 @@ python -m pip install -r apps/desktop-native/requirements.txt
 
 Ứng dụng tìm Python theo thứ tự biến môi trường `PYTHON`, tệp `.venv\Scripts\python.exe` trong dự án rồi `python.exe` trên PATH. Nếu đã có `.venv`, dùng `.\.venv\Scripts\python.exe -m pip install -r apps/desktop-native/requirements.txt` để cài vào đúng môi trường.
 
-Đóng cửa sổ hoặc dùng [Dung.cmd](../../Dung.cmd) để yêu cầu ExamDesk thoát. Dữ liệu nhập dở chỉ có trong phiên hiện tại. Đóng ứng dụng sẽ bỏ các chỉnh sửa chưa chạy.
+Đóng cửa sổ hoặc dùng [Dung.cmd](../../tools/Dung.cmd) để yêu cầu ExamDesk thoát. Dữ liệu nhập dở chỉ có trong phiên hiện tại. Đóng ứng dụng sẽ bỏ các chỉnh sửa chưa chạy.
 
 ### Dữ liệu MongoDB
 
-Cấu hình mặc định dùng lại thư mục `.runtime/mongo-27183`, cơ sở dữ liệu `exam_timetabling` và replica set `examrs`. ExamDesk tự mở `mongod` khi cần và chỉ yêu cầu dừng tiến trình MongoDB do chính ứng dụng mở. Cổng 27183 phục vụ kết nối MongoDB bằng PyMongo.
+Mỗi bản WinForms dùng cơ sở dữ liệu `exam_timetabling` trên replica set `examrs`. Nếu không đặt `MONGODB_URI`, ứng dụng lấy cổng từ `MONGO_PORT`, tiếp đến là tệp `native-mongo.port` trong thư mục dữ liệu (`EXAM_DATA` hoặc `.runtime`). Nếu cả hai đều vắng mặt, ứng dụng dùng 27183. Bản web không đọc tệp này.
 
-Bản WinForms giữ nguyên dữ liệu MongoDB cũ và đọc lại các lịch đã lưu. Khi khởi động, chương trình không tự nạp dữ liệu từ danh mục hoặc bản nháp trước đây. Không cần chuyển dữ liệu.
+Ví dụ, tệp chứa `27184` trỏ đến thư mục dữ liệu `mongo-27184` ở cùng cấp. Tệp chỉ chọn một kho đã chuẩn bị sẵn. Việc thay số cổng hoặc đổi tên thư mục không chuyển dữ liệu và cấu hình replica set. Giữ lại dữ liệu gốc, sao lưu cả thư mục dữ liệu lẫn tệp chọn cổng sau khi ứng dụng đã đóng và MongoDB đã dừng.
+
+### Xem dữ liệu trong MongoDB Compass
+
+1. Mở ExamDesk và giữ cửa sổ này chạy. Mở **Lịch sử** để kiểm tra kết nối. Bản WinForms tự khởi động MongoDB khi cần và chỉ yêu cầu dừng tiến trình của chính nó khi đóng.
+2. Trong Compass, chọn kết nối đã lưu rồi bấm **Connect**. Nếu chưa có, bấm **Add new connection**. Với bản dùng cổng 27184, dán `mongodb://127.0.0.1:27184/exam_timetabling?replicaSet=examrs&directConnection=true` vào ô **URI**, đặt tên rồi chọn **Save & Connect**.
+3. Mở **exam_timetabling** ở cột trái. Chọn một bộ sưu tập rồi mở **Documents**. Bấm làm mới sau khi ExamDesk lưu lịch.
+
+Các bảng nhập tay và CSV đang soạn nằm trong bộ nhớ. Sau lần xếp lịch được lưu, mở `native_history` và xem `catalog.courses`, `catalog.enrollments`, `catalog.slots`, `catalog.rooms`. Xem kết quả theo thuật toán trong `native_runs`. Hai bộ sưu tập này có thể chưa xuất hiện trước lần lưu đầu tiên. Các bộ sưu tập `courses`, `enrollments` và `exam_rooms` ở cấp ngoài cùng chứa danh mục của bản cũ.
 
 | Bộ sưu tập | Dữ liệu |
 | --- | --- |
@@ -158,11 +208,8 @@ Lệnh đầu kiểm tra bộ nhập liệu, bộ giải và lưu trữ. Đọc 
 
 [verify.ps1](../../tests/desktop-native/verify.ps1) biên dịch chương trình kiểm tra WinForms và khởi chạy MongoDB thử nghiệm ở một cổng riêng. Chương trình lấy mẫu tiến trình con cùng các cổng 3000, 8000, 13070 và 18070 trước, trong và sau khi chạy. Nếu một cổng đã có dịch vụ lắng nghe, hãy kiểm tra tên dịch vụ trước khi thử lại. Tìm nhật ký `verification.log`, `stdout.log` và `stderr.log` trong thư mục con mới của `.runtime/native-tests`.
 
-Khi đối chiếu thủ công, làm lại ba bước đầu tài liệu trên dữ liệu mẫu và kiểm tra tệp CSV trong lúc các máy chủ HTTP của dự án vẫn dừng.
+Nếu cần giữ dịch vụ khác đang mở, thêm `-AllowExistingHttp` vào cuối lệnh chạy `verify.ps1`. Chế độ này ghi lại và bỏ qua các cổng đã có dịch vụ trước lúc thử, đồng thời vẫn giám sát các cổng còn lại và các tiến trình con. Dữ liệu thử có thư mục và cổng MongoDB riêng.
 
-### Kết quả kiểm tra ngày 14/12/2026
+Khi đối chiếu thủ công, làm lại ba bước đầu tài liệu với tệp CSV của bạn và kiểm tra tệp CSV trong lúc các máy chủ HTTP của dự án vẫn dừng.
 
-- Trên Windows x64, bản chạy thật đã mở dữ liệu mẫu, xếp lịch theo mặc định và lưu tệp qua hộp thoại **Xuất CSV**. Cả 4 lượt đều có lịch hợp lệ. Tệp theo môn có 6 dòng dữ liệu, tổng cộng 202 lượt dự thi, dùng 3 trong 4 ca. Suốt quy trình, mục **Nâng cao** vẫn đóng.
-- Bộ kiểm thử WinForms kiểm tra thao tác quay lại, sửa dòng CSV bị lỗi, nhập DIMACS, phím tắt, hủy khi đang chạy, thông báo thiếu chỗ, tìm và lọc, hai kiểu CSV và mở lịch sử. Khi lấy mẫu tiến trình và cổng mạng, không thấy trình duyệt con hoặc máy chủ HTTP của dự án.
-- Cả 25 kiểm thử Python đều đạt, gồm bộ nhập liệu, 9 thuật toán, RL và lưu trữ trên MongoDB thử nghiệm. Đã kiểm tra hai lần chạy độc lập trên MongoDB tạm. Dữ liệu gốc được đối chiếu bằng mã băm và giữ nguyên.
-- Bản sao chưa có lịch sử cũ. Việc đọc các lượt xếp lịch của phiên bản trước được thử với dữ liệu mô phỏng trong MongoDB. Đã kiểm tra cửa sổ thu nhỏ, chưa kiểm tra chuyển cửa sổ giữa hai màn hình có tỷ lệ thu phóng khác nhau. Chưa chạy từng tổ hợp thuật toán và RL qua giao diện.
+Để tự động kiểm tra thêm bộ CSV riêng và đối chiếu hai kết quả xuất, xem [kịch bản nghiệm thu](../../docs/testing/acceptance.md). [Báo cáo kiểm tra](../../docs/REPORT.md) ghi rõ phạm vi đã chạy trên Windows và các giới hạn.

@@ -29,7 +29,7 @@ namespace ExamDesk
         Control BuildReview()
         {
             reviewBody.Padding = Ui.Pad(0, 9);
-            reviewBody.Put(ReviewMetrics());
+            reviewBody.Put(Metrics(reviewStats, OpenEditor));
             var columns = reviewBody.Put(Ui.Table(new[] { -61, 15, -39 }, -100), 0, 2);
             var list = Ui.Stack(54, -100);
             columns.Put(Ui.Paper(list, 20, 14));
@@ -46,7 +46,8 @@ namespace ExamDesk
             overview.Add("staff", "Giám thị", 73);
             overview.Add("capacity", "Sức chứa", 78);
             overview.Columns[2].ToolTipText = "Số phòng tối đa có thể sử dụng trong ca";
-            overview.RowTemplate.Height = Ui.U(51);
+            overview.RowHeight = 51;
+            overview.RowTemplate.Height = Ui.U(overview.RowHeight);
             overview.CellFormatting += (sender, e) =>
             {
                 if (e.ColumnIndex != 0 || e.RowIndex < 0 || overview.Columns[0].Width >= Ui.U(193)) return;
@@ -133,9 +134,13 @@ namespace ExamDesk
                 var open = data.rooms.Where(r => r.availableSlotIds.Contains(s.slotId)).ToArray();
                 int max = Math.Min(open.Length, Math.Min(s.maxRooms, s.invigilators / data.invigilatorsPerRoom));
                 long seats = open.OrderByDescending(r => r.capacity).Take(max).Sum(r => (long)r.capacity);
-                int index = overview.Rows.Add(s.Label(), string.Join(", ", open.Select(r => r.roomId)), max, s.invigilators, seats + " chỗ");
+                string codes = string.Join(", ", open.Select(r => r.roomId));
+                string roomText = open.Length == 0 ? "Chưa mở phòng" : codes.Length <= 20 ? codes :
+                    open.Length == data.rooms.Length ? "Tất cả " + open.Length + " phòng" : open.Length + " / " + data.rooms.Length + " phòng";
+                int index = overview.Rows.Add(s.Label(), roomText, max, s.invigilators, seats + " chỗ");
                 overview.Rows[index].Tag = s;
                 overview.Rows[index].Cells[0].ToolTipText = s.Label();
+                overview.Rows[index].Cells[1].ToolTipText = codes;
                 overview.Rows[index].Cells[2].ToolTipText = "Tối đa " + max + " phòng trong ca này";
             }
 
@@ -143,7 +148,7 @@ namespace ExamDesk
             meter.Visible = false;
             meter.Value = 0;
             runMessage.ForeColor = Ui.Green;
-            runMessage.Text = "ExamDesk sẽ chọn lịch hợp lệ tốt nhất. Bạn có thể bắt đầu ngay.";
+            runMessage.Text = "Ưu tiên lịch dùng ít ca.\r\nNếu bằng nhau, chọn lịch ít điểm phạt hơn.";
         }
 
         void ShowProblem(string message, Reply issue)

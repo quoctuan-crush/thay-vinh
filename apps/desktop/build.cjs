@@ -123,7 +123,7 @@ function compile(csc, out, kind, paths, entry) {
   ])
 }
 try {
-  if (process.platform !== 'win32') throw Error('Dùng node run.cjs cho bản web trên máy này.')
+  if (process.platform !== 'win32') throw Error('Dùng node tools/legacy-web/run.cjs cho bản web trên máy này.')
   if (process.argv.includes('--prepare')) {
     fs.mkdirSync(output, { recursive: true })
     prepare()

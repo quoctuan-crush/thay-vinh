@@ -32,7 +32,8 @@ namespace ExamDesk
         {
             int index = Array.IndexOf(Symbols, name), d = Ui.U(size);
             if (index < 0) return;
-            ImageAt(g, Icons, new Rectangle(x - d / 2, y - d / 2, d, d), new Rectangle(index * 48, tone * 48, 48, 48));
+            int unit = Icons.Width / Symbols.Length;
+            ImageAt(g, Icons, new Rectangle(x - d / 2, y - d / 2, d, d), new Rectangle(index * unit, tone * unit, unit, unit));
         }
 
         public static void Brand(Graphics g, int x, int y)
@@ -43,8 +44,9 @@ namespace ExamDesk
         public static void Building(Graphics g, int variant, Rectangle dest)
         {
             if (dest.Width < 12 || dest.Height < 12) return;
-            int w = Math.Min(480, dest.Width * 270 / dest.Height), h = Math.Min(270, dest.Height * 480 / dest.Width);
-            var crop = new Rectangle(480 * (variant % 3) + (480 - w) / 2, 270 * (variant / 3) + (270 - h) / 2, w, h);
+            int tileW = Campus.Width / 3, tileH = Campus.Height / 2;
+            int w = Math.Min(tileW, dest.Width * tileH / dest.Height), h = Math.Min(tileH, dest.Height * tileW / dest.Width);
+            var crop = new Rectangle(tileW * (variant % 3) + (tileW - w) / 2, tileH * (variant / 3) + (tileH - h) / 2, w, h);
             var state = g.Save();
             using (var clip = Ui.Round(dest, Ui.U(26)))
             {
@@ -184,6 +186,64 @@ namespace ExamDesk
         }
     }
 
+    internal sealed class StepTrail : Control
+    {
+        static readonly string[] Labels = { "Nhập dữ liệu", "Xếp lịch", "Kết quả" };
+        int current;
+
+        public StepTrail()
+        {
+            DoubleBuffered = ResizeRedraw = true;
+            Dock = DockStyle.Fill;
+            Margin = Padding.Empty;
+            AccessibleRole = AccessibleRole.StaticText;
+            TabStop = false;
+        }
+
+        public void ShowStep(int value)
+        {
+            current = value;
+            AccessibleName = "Bước " + (current + 1) + " trên 3, " + Labels[current];
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(Ui.Mist);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            int x = Ui.U(2), y = Height / 2, diameter = Ui.U(20);
+            using (var regular = Ui.DrawFont(10))
+            using (var bold = Ui.DrawFont(10, true))
+            using (var muted = new SolidBrush(Color.FromArgb(214, 220, 216)))
+            using (var green = new SolidBrush(Ui.Forest))
+            {
+                if (Width < Ui.U(350))
+                {
+                    Art.Text(g, AccessibleName, bold, Ui.Forest, ClientRectangle);
+                    return;
+                }
+                for (int i = 0; i < Labels.Length; i++)
+                {
+                    if (i != 0)
+                    {
+                        Art.Symbol(g, "ChevronRight", x + Ui.U(13), y, 14, 5);
+                        x += Ui.U(27);
+                    }
+                    var chip = new Rectangle(x, y - diameter / 2, diameter, diameter);
+                    g.FillEllipse(i <= current ? green : muted, chip);
+                    if (i < current) Art.Symbol(g, "Check", x + diameter / 2, y, 13, 1);
+                    else Art.Text(g, (i + 1).ToString(), bold, i == current ? Color.White : Ui.Dim, chip, true);
+                    x += diameter + Ui.U(6);
+                    var font = current == i ? bold : regular;
+                    int width = TextRenderer.MeasureText(g, Labels[i], font, Size.Empty, TextFormatFlags.NoPadding).Width + Ui.U(3);
+                    Art.Text(g, Labels[i], font, current == i ? Ui.Forest : Ui.Dim, new Rectangle(x, 0, width, Height));
+                    x += width;
+                }
+            }
+        }
+    }
+
     internal sealed class BrandButton : ActionButton
     {
         public BrandButton()
@@ -209,7 +269,8 @@ namespace ExamDesk
     {
         readonly int kind;
         readonly string label;
-        string number = "0", tag;
+        string number = "∞", tag = "";
+        public string Value { get { return number; } }
         static readonly string[] Signs = { "BookOpen", "CalendarDays", "Building2" };
         static readonly Color[] Tints = { Ui.Pale, Color.FromArgb(237,233,247), Color.FromArgb(251,240,221) };
 
@@ -224,9 +285,14 @@ namespace ExamDesk
 
         public void ShowCount(int total, string caption)
         {
-            number = total.ToString("N0");
+            ShowValue(total, caption);
+        }
+
+        public void ShowValue(int? total, string caption)
+        {
+            number = total.HasValue ? total.Value.ToString("N0") : "∞";
             tag = caption;
-            AccessibleName = label + " · " + number + " · " + caption;
+            AccessibleName = label + " · " + (total.HasValue ? number : "Chưa có kết quả") + " · " + caption;
             Invalidate();
         }
 
@@ -247,8 +313,8 @@ namespace ExamDesk
             using (var pen = new Pen(hot ? Ui.Green : Ui.Line))
                 g.DrawEllipse(pen, right - Ui.U(14), y - Ui.U(14), Ui.U(28), Ui.U(28));
             Art.Symbol(g, "ArrowUpRight", right, y, 16, 2);
-            using (var large = Ui.Font(small ? 22 : 28, true))
-            using (var hint = Ui.Font(9.5f, true))
+            using (var large = Ui.DrawFont(small ? 22 : 28, true))
+            using (var hint = Ui.DrawFont(9.5f, true))
             {
                 Art.Text(g, number, large, Ui.Ink, new Rectangle(pad, bottom - Ui.U(28), Width - pad, Ui.U(56)));
                 x = pad + Ui.U(10) + TextRenderer.MeasureText(g, number, large, Size.Empty, TextFormatFlags.NoPadding).Width;

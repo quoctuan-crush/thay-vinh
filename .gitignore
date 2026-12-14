@@ -17,3 +17,4 @@ ml/artifacts/
 playwright-report/
 test-results/
 .vs/
+.vscode/

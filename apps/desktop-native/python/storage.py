@@ -59,7 +59,12 @@ def catalog(db, request, session):
 def history(db):
     result = []
     for table, prefix in ((db.batches, LEGACY), (db.native_history, "")):
-        for row in table.find({}, {field: 1 for field in SUMMARY}):
+        projection = {field: 1 for field in SUMMARY}
+        if not prefix:
+            # Return small summaries even for older snapshots. Never send the roster to the list.
+            for field, key in (("courseCount", "$catalog.courses"), ("slotCount", "$catalog.slots")):
+                projection[field] = {"$cond": [{"$isArray": key}, {"$size": key}, None]}
+        for row in table.find({}, projection):
             row["id"] = prefix + str(row.pop("_id"))
             created = row["createdAt"].astimezone(timezone.utc)
             row["createdAt"] = created.isoformat(timespec="milliseconds").replace("+00:00", "Z")

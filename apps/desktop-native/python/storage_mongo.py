@@ -30,6 +30,29 @@ def mongod_path():
     return shutil.which("mongod") or "mongod"
 
 
+def local_port(state):
+    """All WinForms workers use the same data-root-specific port after migration."""
+    port = os.getenv("MONGO_PORT")
+    pinned = state / "native-mongo.port"
+    if port:
+        value = port
+    else:
+        try:
+            value = pinned.read_text(encoding="utf-8-sig").strip()
+        except FileNotFoundError:
+            return 27183
+        except (OSError, UnicodeError) as exc:
+            raise StorageError(f"Không đọc được cấu hình {pinned}.") from exc
+    if not (value.isascii() and value.isdecimal() and len(value) <= 5 and 1 <= int(value) <= 65535):
+        raise StorageError("Cổng MongoDB phải là số nguyên từ 1 đến 65535.")
+    number = int(value)
+    if not port:
+        folder = state / f"mongo-{number}"
+        if not (folder / "WiredTiger").is_file():
+            raise StorageError(f"Không thấy dữ liệu tại {folder}. Kiểm tra native-mongo.port trước khi mở lại.")
+    return number
+
+
 class Database:
     """Reuse the legacy replica set and only manage processes started by this app."""
 
@@ -39,10 +62,8 @@ class Database:
         if self.external:
             self.uri = self.external
             return
-        self.port = int(os.getenv("MONGO_PORT") or 27183)
-        if not 1 <= self.port <= 65535:
-            raise StorageError("Số cổng MongoDB không hợp lệ.")
         self.state = (ROOT / (os.getenv("EXAM_DATA") or ".runtime")).resolve()
+        self.port = local_port(self.state)
         self.folder = self.state / f"mongo-{self.port}"
         self.marker = self.state / f"native-mongo-{self.port}.pid"
         self.host = f"mongodb://127.0.0.1:{self.port}"

@@ -9,10 +9,10 @@ namespace ExamDesk
     internal static class Ui
     {
         public static readonly Color Green = Color.FromArgb(37, 83, 65), Forest = Color.FromArgb(23, 62, 49),
-            Ink = Color.FromArgb(25, 27, 25), Dim = Color.FromArgb(95, 100, 95),
-            Mist = Color.FromArgb(236, 235, 231), Line = Color.FromArgb(230, 232, 228),
+            Ink = Color.FromArgb(25, 27, 25), Dim = Color.FromArgb(70, 79, 74),
+            Mist = Color.FromArgb(236, 235, 231), Line = Color.FromArgb(219, 224, 219),
             Pale = Color.FromArgb(232, 240, 235), Rust = Color.FromArgb(163, 55, 20);
-        public static float Dpi;
+        public static float Dpi, BaseDpi;
         public static int U(int px)
         {
             return (int)Math.Round(px * Dpi / 96f);
@@ -25,7 +25,22 @@ namespace ExamDesk
 
         public static Font Font(float size, bool bold = false)
         {
-            return new Font(bold && size < 15 ? "Segoe UI Semibold" : "Segoe UI", size, bold && size >= 15 ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Point);
+            return Face(size, bold, BaseDpi > 0 ? Dpi / BaseDpi : 1f);
+        }
+
+        static Font Face(float size, bool bold, float ratio)
+        {
+            // 10.5 pt corresponds to a 14-pixel em at 96 DPI. Keep captions legible.
+            return new Font(bold && size < 15 ? "Segoe UI Semibold" : "Segoe UI",
+                Math.Max(10.5f, size) * ratio, bold && size >= 15 ? FontStyle.Bold : FontStyle.Regular,
+                GraphicsUnit.Point);
+        }
+
+        // TextRenderer uses the system DPI for point sizes. Fonts created while painting
+        // and cell styles are outside the automatic WinForms control scaling pass.
+        public static Font DrawFont(float size, bool bold = false)
+        {
+            return Face(size, bold, Dpi / BaseDpi);
         }
 
         public static void Window(Form f, string title, int width, int height)
@@ -281,6 +296,7 @@ namespace ExamDesk
             DataGridViewColumn c = check ? (DataGridViewColumn)new DataGridViewCheckBoxColumn() : new DataGridViewTextBoxColumn();
             c.HeaderText = title;
             c.Name = name;
+            c.Tag = width;
             c.Width = Ui.U(width);
             c.SortMode = DataGridViewColumnSortMode.NotSortable;
             if (fill)
@@ -296,6 +312,42 @@ namespace ExamDesk
             }
 
             Columns.Add(c);
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            // A table first opened on a secondary monitor may still have the startup font.
+            if (Ui.Dpi != Ui.BaseDpi && Columns.Count > 0) FitDpi();
+        }
+
+        public int RowHeight = 42;
+
+        public void FitDpi()
+        {
+            SuspendLayout();
+            try
+            {
+                foreach (DataGridViewColumn c in Columns)
+                {
+                    int width = c.Tag is int ? (int)c.Tag : c.Name == "index" ? 44 : 0;
+                    if (width == 0) continue;
+                    if (c.AutoSizeMode == DataGridViewAutoSizeColumnMode.Fill) c.MinimumWidth = Ui.U(width);
+                    else c.Width = Ui.U(width);
+                }
+                ColumnHeadersHeight = Ui.U(38);
+                RowTemplate.Height = Ui.U(RowHeight);
+                ColumnHeadersDefaultCellStyle.Font = Ui.DrawFont(10, true);
+                // A detached grid can inherit the form's old default font on
+                // reattachment. Keep an explicit row font at the monitor DPI.
+                RowsDefaultCellStyle.Font = DefaultCellStyle.Font = Ui.DrawFont(10.5f);
+                foreach (DataGridViewRow row in Rows)
+                {
+                    row.Height = RowTemplate.Height;
+                    if (row.Tag is Exam) row.Cells[0].Style.Font = ColumnHeadersDefaultCellStyle.Font;
+                }
+            }
+            finally { ResumeLayout(true); }
         }
 
         public void FocusCell(int row, string column)
