@@ -1,3 +1,4 @@
+from copy import copy
 from time import monotonic
 
 from ..graph.bounds import precheck
@@ -20,11 +21,20 @@ def solve(snapshot, algorithm="DSATUR", seed=0, limit_ms=2000):
 
     if algorithm not in ALGORITHMS:
         return finish("FAILED", "UNKNOWN_ALGORITHM")
-    if algorithm == "EXACT" and len(snapshot["courses"]) > MAX_EXACT_COURSES:
+    prepared = isinstance(snapshot, Problem)
+    courses = snapshot.courses if prepared else snapshot["courses"]
+    if algorithm == "EXACT" and len(courses) > MAX_EXACT_COURSES:
         return finish("SKIPPED", "EXACT_SIZE_LIMIT")
     try:
-        p = Problem(snapshot, started + limit_ms/1000)
-        precheck(p)
+        deadline = started + limit_ms / 1000
+        if prepared:
+            # The batch shares read-only graph and resource tables, never a run's clock.
+            p = copy(snapshot)
+            p.deadline = deadline
+            p.check_time()
+        else:
+            p = Problem(snapshot, deadline)
+            precheck(p)
         if algorithm == "EXACT":
             schedule = exact(p, seed)
         elif algorithm in ("GA","ACO"):

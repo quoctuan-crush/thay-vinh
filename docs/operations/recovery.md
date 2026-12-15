@@ -1,71 +1,60 @@
-# Chạy và khôi phục
+# Vận hành và khôi phục ExamDesk
 
-## WinForms · Giữ đúng dữ liệu từng thư mục
+[Hướng dẫn mở ứng dụng](../../README.md) · [Vòng đời lịch sử](../REPORT.md#muc-08) · [Nghiệm thu](../testing/acceptance.md)
 
-Nếu đang có kết quả chưa lưu được, hãy **xuất CSV trước** và giữ cửa sổ đang mở để có thể **Thử lưu lại**. Bảng đang soạn và lượt chờ lưu chỉ ở trong bộ nhớ. CSV kết quả không thay thế bản sao lưu đầy đủ.
+## Nếu còn kết quả chưa lưu
 
-| Dấu hiệu | Kiểm tra và xử lý |
-| --- | --- |
-| Báo cổng đang dùng cho thư mục MongoDB khác | Hai bản cài có thể cùng chọn 27183. Đọc cấu hình từ đúng thư mục đang chạy. Không dừng tiến trình của bản khác hoặc gán cổng bất kỳ cho dữ liệu cũ. |
-| Mở lịch sử thấy trống | Kiểm tra `MONGODB_URI`, `EXAM_DATA`, `MONGO_PORT` và tệp `native-mongo.port`. Đối chiếu thư mục `mongo-<cổng>` có tệp `WiredTiger` trước khi mở lại. Đổi số cổng đơn thuần có thể dẫn đến một thư mục trống. |
-| Lỗi khi lưu | Kiểm tra kết nối và replica set. Bấm **Thử lưu lại**. Gói lưu giữ nguyên mã lần chạy, tránh tạo bản sao khi lần trước đã ghi nhưng mất phản hồi. Nếu một tài liệu vượt 16 MiB, xuất CSV trước và giảm quy mô dữ liệu. |
-| Không tìm thấy Python hoặc thư viện | Kiểm tra biến `PYTHON`, tiếp theo là `.venv\Scripts\python.exe` rồi `python.exe` trong PATH. Cài requirements bằng đúng trình thông dịch. |
-| Có cập nhật trong khi ứng dụng đang mở | Lưu kết quả, đóng ExamDesk bình thường rồi mở lại bằng `Khoi-dong.cmd`. Trình khởi động sẽ biên dịch khi mã C# hoặc tài nguyên mới hơn tệp chạy. |
+**Giữ cửa sổ mở và xuất cả hai CSV.** Khi máy chủ trả về một đợt chưa ghi được, cửa sổ giữ gói dữ liệu trong bộ nhớ. Khôi phục kết nối rồi bấm **Lưu lại vào Lịch sử**. Mở đợt vừa ghi trong Lịch sử để kiểm tra số lượt và lịch đã chọn.
 
-### Xem đúng cơ sở dữ liệu trên máy
+Gói thử lại giữ nguyên mã. Nếu giao dịch đã thành công nhưng mất phản hồi, gửi lại đúng gói không nhân đôi đợt. Đóng cửa sổ hoặc tải lại trang có thể làm mất gói chưa lưu. CSV giữ lịch đã chọn nhưng thiếu dữ liệu cần để khôi phục toàn bộ đợt.
 
-Nếu dùng `MONGODB_URI`, ứng dụng kết nối máy chủ bên ngoài. Với MongoDB do ExamDesk quản lý, kiểm tra từ thư mục gốc trong PowerShell. Đoạn sau chỉ đọc cấu hình và trạng thái cổng.
+## Xác định đúng kho
+
+Ứng dụng xem `MONGODB_URI` trước. Nếu có, phần lưu trữ kết nối tới kho ngoài. Nếu dùng kho cục bộ, thư mục gốc là `EXAM_DATA` hoặc `.runtime`. Thứ tự chọn cổng là `MONGO_PORT`, tệp `native-mongo.port` rồi giá trị mặc định 27183. Cổng của giao diện và cổng của MongoDB là hai giá trị độc lập.
+
+Đoạn PowerShell sau chạy từ thư mục dự án, chỉ đọc cấu hình và không in chuỗi kết nối.
 
 ```powershell
-$data = if ($env:EXAM_DATA) { $env:EXAM_DATA } else { '.runtime' }
-$pin = Join-Path $data 'native-mongo.port'
-$port = if ($env:MONGO_PORT) { $env:MONGO_PORT } elseif (Test-Path -LiteralPath $pin) { (Get-Content -LiteralPath $pin -Raw).Trim() } else { '27183' }
-Join-Path $data "mongo-$port"
-Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+if ($env:MONGODB_URI) {
+    Write-Output 'Đang dùng kho MongoDB bên ngoài.'
+} else {
+    $root = if ($env:EXAM_DATA) { $env:EXAM_DATA } else { '.runtime' }
+    $pin = Join-Path $root 'native-mongo.port'
+    $port = if ($env:MONGO_PORT) { $env:MONGO_PORT } elseif (Test-Path -LiteralPath $pin) {
+        (Get-Content -LiteralPath $pin -Raw).Trim()
+    } else { '27183' }
+    if ($port -notmatch '^[0-9]{1,5}$' -or [int]$port -lt 1 -or [int]$port -gt 65535) {
+        throw 'Cổng MongoDB không hợp lệ.'
+    }
+    $folder = Join-Path $root "mongo-$port"
+    Write-Output $folder
+    Test-Path -LiteralPath (Join-Path $folder 'WiredTiger')
+}
 ```
 
-Giữ ExamDesk mở. Trong MongoDB Compass, chọn **Add new connection**, nhập địa chỉ tương ứng rồi chọn **Connect**. Ví dụ với cổng 27184, dùng `mongodb://127.0.0.1:27184/exam_timetabling?replicaSet=examrs&directConnection=true`. Mở `exam_timetabling → native_history → Documents` và `native_runs` sau khi đã lưu một lần xếp. Dữ liệu web cũ có thể nằm ở các collection khác.
+Kết quả `False` trên máy mới có thể là chưa tạo kho. Nếu từng có dữ liệu, kiểm tra lại thư mục và cổng trước khi tiếp tục. Tệp ghim trỏ sai sẽ làm khởi tạo báo lỗi. Giữ nguyên kho ban đầu trong quá trình tìm nguyên nhân.
 
-Khi cần chuyển nơi lưu, sao lưu nhất quán bằng công cụ MongoDB, phục hồi thử ở nơi riêng rồi đối chiếu số bản ghi, chỉ mục và kết quả đọc lịch trước khi chuyển cấu hình. Giữ bản gốc để có thể quay lại. Không sao chép trực tiếp các tệp WiredTiger trong lúc máy chủ đang ghi.
+## Các lỗi thường gặp
 
----
+| Dấu hiệu | Cách xử lý |
+|---|---|
+| Không tìm thấy Python | Kiểm tra `python --version` và `.venv\Scripts\python.exe`. Cài thư viện bằng đúng trình thông dịch mà CMD sử dụng |
+| Cửa sổ trống hoặc không mở được | Xem `desktop-app.log` trong thư mục dữ liệu. Kiểm tra trình duyệt và cổng `EXAMDESK_PORT` nếu đã đặt |
+| Báo thiếu mongod | Kiểm tra cài đặt MongoDB Server và `MONGOD_PATH`. Tập lệnh cài thư viện Python không cài máy chủ MongoDB |
+| Cổng thuộc kho khác | Kiểm tra thư mục, cổng, phiên cũ. Không dừng tiến trình của phần mềm khác |
+| Lịch sử trống | Kiểm tra URI, thư mục và tệp ghim. Đối chiếu dữ liệu trước khi chuyển cổng |
+| Không ghi được | Xem nhật ký MongoDB, trạng thái replica set và quyền ghi. Nếu một tài liệu quá lớn, lưu CSV và xem lại quy mô dữ liệu |
+| Thiếu lượt khi mở một đợt | Giữ bản ghi để kiểm tra. Đối chiếu số lượt trong đợt với danh sách khóa, ưu tiên phục hồi từ bản sao |
+| Mô hình không sẵn sàng | Có thể dùng lịch gốc. Kiểm tra `RL_MODEL_DIR`, `model-manifest.json` và JSON trọng số cùng phiên bản |
+| Mất luồng giữa chừng | Kiểm tra Lịch sử trước khi chạy lại. Một yêu cầu xếp lịch mới sẽ tạo mã mới |
 
-## Bản web cũ
+## Sao lưu và thử phục hồi kho cục bộ
 
-Các lệnh bên dưới dành cho phiên web độc lập. [Cách chạy WinForms](../../README.md) không cần máy chủ HTTP.
+1. Xử lý mọi gói chờ, đóng cửa sổ và dùng `tools\Dung.cmd` nếu cần. Chờ đúng tiến trình MongoDB do ứng dụng quản lý thoát hoàn toàn.
+2. Khi kho đã dừng sạch, sao chép trọn thư mục `mongo-<cổng>` và tệp `native-mongo.port` nếu có, ghi lại phiên bản MongoDB cùng đường dẫn và cổng gốc. Giữ bản sao ở nơi hạn chế truy cập.
+3. Thử phục hồi trên một bản sao trong thư mục riêng. Dùng phiên bản MongoDB tương thích, giữ đúng cấu trúc và số cổng đã ghi. Bảo đảm cổng đó trống và không có biến URI chuyển hướng sang kho khác.
+4. Đặt `EXAM_DATA` cho phiên thử trỏ tới thư mục cha chứa bản sao. Mở bằng CMD, xác nhận số đợt, mở một lịch đã biết, so sánh số môn và thử xuất CSV.
+5. Dừng phiên thử với cùng biến môi trường. Chỉ sử dụng bản phục hồi khi đã đối chiếu kết quả. Giữ kho ban đầu để có thể quay lại.
 
-## Cấu hình
+Với kho ngoài, dùng quy trình sao lưu và khôi phục của người quản trị kho. Các bước sao chép thư mục trên chỉ áp dụng cho kho cục bộ đã dừng sạch.
 
-`tools/legacy-web/run.cjs` đọc các biến môi trường của tiến trình. Ở mặc định, MongoDB của dự án chỉ lắng nghe tại 127.0.0.1 trên cổng 27183 và giữ dữ liệu ở `.runtime/mongo-27183`. Trình khởi động tạo replica set một thành viên để sử dụng giao dịch. Dữ liệu của mỗi thư mục độc lập.
-
-| Biến | Mặc định hoặc mục đích |
-| --- | --- |
-| API_PORT, SOLVER_PORT, MONGO_PORT | 3000, 8000, 27183 |
-| EXAM_DATA | Thư mục .runtime của dự án |
-| PYTHON, MONGOD_PATH | Đường dẫn chương trình khi cần chọn thủ công |
-| SEED_DEMO | 1 tạo ví dụ HK01 khi danh sách học kỳ còn trống. Dùng 0 để bắt đầu trống. |
-| MONGODB_URI | Nếu đặt, dùng replica set đã có và không khởi động MongoDB của dự án. Chỉ trỏ vào cơ sở dữ liệu dành riêng cho ứng dụng. |
-| SCHEDULER_AI_INTERNAL_URL, INTERNAL_TOKEN | Dùng khi tách dịch vụ xếp lịch riêng. Hai đầu cần cùng khóa. Trình chạy cục bộ tự sinh khóa mỗi phiên. |
-| WORKER_CONCURRENCY | 2 lượt đồng thời, tối đa 8 |
-| WRITE_LIMIT_PER_MINUTE | 120 yêu cầu ghi trên mỗi địa chỉ IP ở một tiến trình API |
-| RETENTION_DAYS | 0 cho phép xóa thủ công đợt đã đóng. Đặt lớn hơn 0 để yêu cầu giữ lịch sử trong số ngày đã chọn. |
-
-## Xử lý sự cố
-
-- **Cổng bận**. Kiểm tra [sức khỏe hệ thống](http://127.0.0.1:3000/api/v1/health). Nếu dịch vụ đã chạy, mở ứng dụng. Dùng tools/legacy-web/Dung-web.cmd tại đúng thư mục khi muốn dừng. Không dừng MongoDB của phần mềm khác.
-- **Máy vừa khởi động lại**. Chạy tools/legacy-web/Khoi-dong-web.cmd tại thư mục cũ, kiểm tra database và solver đều true. Khi tiến trình bị ngắt, lượt PENDING có thể được nhận tiếp. Lượt RUNNING hết hạn được đánh dấu INTERRUPTED. Khi mọi lượt đã đóng, đợt có ít nhất một lịch hợp lệ sẽ hoàn tất, đợt còn lại chuyển FAILED. Có thể tạo đợt mới trong cùng học kỳ.
-- **Mất kết nối sau khi gửi**. Đọc lịch sử hoặc gửi lại cùng yêu cầu và cùng khóa. Khi gặp 409, kiểm tra mã lỗi để phân biệt kỳ bận, danh mục vừa đổi hoặc khóa đã được dùng với nội dung khác. 429 kèm Retry-After. Với 5xx, ghi lại traceId, kiểm tra kết nối và trạng thái đợt trước khi gửi lại.
-- **Mất mô hình**. Kiểm tra [trạng thái](http://127.0.0.1:3000/api/v1/models/status). Nếu không sẵn sàng, có thể xếp lịch bằng bộ giải gốc.
-- **Sao lưu**. Dừng sạch bộ chạy và chờ mongod thoát trước khi sao chép toàn bộ thư mục dữ liệu cục bộ. Không đưa thư mục này, CSV đăng ký hoặc khóa nội bộ lên Git. Để thử khôi phục, dùng một bản sao và đặt EXAM_DATA trỏ vào thư mục cha chứa mongo-27183.
-
-## Chạy bằng Docker Compose
-
-Dùng Docker có Compose v2. Dừng bản cục bộ trên cổng 3000 trước. Mở PowerShell từ thư mục gốc và giữ nguyên cửa sổ cho cả lệnh khởi động và dừng.
-
-```powershell
-$env:INTERNAL_TOKEN=[guid]::NewGuid().ToString('N')
-docker compose -f infra/compose.yaml up --build -d --wait
-docker compose -f infra/compose.yaml ps
-```
-
-Mở [ExamDesk](http://127.0.0.1:3000). Chỉ cổng giao diện và API được công bố trên máy cục bộ. MongoDB dùng volume mongo-data riêng. Để dừng và giữ dữ liệu, chạy `docker compose -f infra/compose.yaml down`.

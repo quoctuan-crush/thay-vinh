@@ -1,4 +1,6 @@
 @echo off
 setlocal
 cd /d "%~dp0.."
-if exist ".runtime\native\ExamDesk.exe" start "" ".runtime\native\ExamDesk.exe" --close
+set "PY=python"
+if exist ".venv\Scripts\python.exe" set "PY=.venv\Scripts\python.exe"
+"%PY%" -X utf8 -B apps\desktop-app\launcher.py --stop >nul 2>&1

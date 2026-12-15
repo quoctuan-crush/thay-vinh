@@ -1,45 +1,38 @@
-# ExamDesk · Xếp lịch thi và gán phòng
+# ExamDesk · Xếp lịch thi và phân phòng
 
-Ứng dụng chạy cục bộ cho người phụ trách kỳ thi. Bạn có thể nhập từng môn hoặc tải dữ liệu từ CSV và DIMACS, cấu hình ca và phòng, chạy nhiều thuật toán, so sánh kết quả rồi xuất CSV theo môn hoặc phòng.
+Mở **[Khoi-dong.cmd](Khoi-dong.cmd)** trên Windows để nhập môn, chọn ca, khai báo phòng, so sánh lịch và xuất CSV.
 
-**[Lưu đồ và mã nguồn](docs/architecture/decisions.md)** · **[Báo cáo kiểm thử](docs/REPORT.md)** · **[Xử lý sự cố](docs/operations/recovery.md)**
+[Đọc báo cáo HTML](docs/REPORT.html) · [Bản Markdown](docs/REPORT.md) · [Mở lưu đồ](docs/legacy/luong-xep-lich-thi.html) · [Tra cấu trúc tệp](docs/legacy/luong-xep-lich-thi.html#thu-muc) · [Kiểm thử](docs/testing/acceptance.md) · [Khôi phục dữ liệu](docs/operations/recovery.md)
 
-## Mở trên Windows
+## Chạy lần đầu
 
-1. Mở **[Khoi-dong.cmd](Khoi-dong.cmd)**. Chọn **Nhập dữ liệu → Chọn nhiều tệp** để nạp 3 CSV gồm môn hoặc đăng ký, ca thi, phòng thi. Bấm **Nhập 3 tệp**. Ô DIMACS dùng khi có thêm cặp môn phải khác ca. Nếu nhập thủ công, dùng **Sinh viên (F4)** để tự tính sĩ số từ mã sinh viên và **Tạo nhanh ca** để thiết lập nhiều ngày thi. Kiểm tra các bảng rồi bấm **Tiếp tục**.
-2. Kiểm tra số môn, ca, phòng rồi bấm **Bắt đầu xếp lịch**. Các tùy chọn riêng nằm trong **Nâng cao**. Dùng **Esc** để hủy.
-3. Xem lịch theo ca, tìm theo tên hoặc mã sinh viên đầy đủ, lọc ca, môn hoặc phòng. Mở **Thống kê** để so sánh và chọn lượt xếp. **Xuất CSV** lưu toàn bộ lượt được chọn. **Lịch sử** mở riêng và giữ nguyên dữ liệu đang soạn.
+- Khuyến nghị Python từ 3.12 để phù hợp các gói trong dự án. CMD ưu tiên `.venv\Scripts\python.exe` rồi đến `python` trên PATH. Nếu thiếu thư viện, lần mở đầu cần kết nối để cài [các phụ thuộc](apps/desktop-app/requirements.txt).
+- Ứng dụng dùng Edge hoặc Chrome để hiển thị cửa sổ. Nếu không tìm thấy, trình duyệt mặc định sẽ mở địa chỉ cục bộ.
+- Muốn lưu và mở lịch sử, cài MongoDB Server có `mongod` hoặc cấu hình `MONGODB_URI` trỏ đến kho hỗ trợ giao dịch. Khi kho chưa sẵn sàng, vẫn có thể xếp lịch và xuất CSV.
+- Mô hình RL mẫu đã đi kèm. PyTorch chỉ cần cho việc huấn luyện và kiểm tra tương đương với mạng khi học.
 
-Mỗi lần mở, **Tổng quan** hiển thị **∞** cho đến khi bạn xếp được lịch hoặc mở một kết quả trong **Lịch sử**. Nút **Lần chạy mới** đưa bạn về bước chọn dữ liệu và giữ nguyên lịch sử.
+## Chạy thử trong vài phút
 
-Cần Windows x64, .NET Framework 4.8, Python 3.11 trở lên và MongoDB. Cài thư viện Python một lần trong thư mục dự án nếu chưa có.
+1. Mở `Khoi-dong.cmd`. Chọn **Trợ giúp → Chạy thử với dữ liệu mẫu**.
+2. Kiểm tra 6 môn, 4 ca và 3 phòng. Có 202 lượt đăng ký của 164 sinh viên.
+3. Bấm **Tiếp tục xếp lịch**. Mặc định DSATUR và WP thử với seed 17 và 31, tổng cộng 4 lượt.
+4. Bấm **Bắt đầu xếp lịch tự động**. Chọn phương án để xem số ca, điểm phạt và phân phòng.
+5. Xuất CSV theo môn và theo phòng. Bộ mẫu có 6 dòng môn và 7 dòng phân phòng, không tính tiêu đề.
+6. Xác nhận đã lưu và mở lại trong **Lịch sử**. Nếu còn gói chờ, giữ cửa sổ mở và bấm **Lưu lại vào Lịch sử** sau khi khôi phục kết nối.
 
-```powershell
-python -m pip install -r apps/desktop-native/requirements.txt
-.\Khoi-dong.cmd
-```
+## Dùng dữ liệu riêng
 
-[Hướng dẫn sử dụng](apps/desktop-native/README.md) có hướng dẫn điền CSV trống, phím tắt, cách cài môi trường riêng và xử lý lỗi. Đóng cửa sổ để thoát hoặc dùng [tools/Dung.cmd](tools/Dung.cmd).
+Nhập trực tiếp hoặc dùng mẫu CSV cho môn, ca và phòng. Có thể bổ sung đồ thị xung đột DIMACS. Muốn phát hiện sinh viên trùng lịch, cung cấp danh sách đăng ký. Nếu chỉ có sĩ số, hãy khai báo những cặp môn cần tách ca.
 
-Để sửa mã C# trong Visual Studio, mở [ExamDesk.sln](ExamDesk.sln) và chọn nền tảng **x64**. Visual Studio cần .NET Framework 4.7.2 Targeting Pack để biên dịch dự án. Nếu chỉ chạy ứng dụng bằng **Khoi-dong.cmd**, bạn không cần cài Visual Studio.
+Giao diện chạy trong `apps/desktop-app/ui`. Máy chủ Python mở trên `127.0.0.1`, chuyển từng đợt cho `python/solve.py` và truyền tiến độ về cửa sổ. MongoDB lưu bản dữ liệu và các lượt sau khi giải. Cửa sổ có thể tự đóng phiên khi thoát. Dùng [tools/Dung.cmd](tools/Dung.cmd) nếu cần dừng thủ công sau khi lưu xong.
 
-## Cấu trúc bản desktop
+## Đọc mã
 
-| Thành phần | Vai trò |
-| --- | --- |
-| [WinForms](apps/desktop-native/ExamDesk.csproj) | Nhập và sửa dữ liệu, xem tiến độ, kết quả, lịch sử và xuất CSV bằng điều khiển Windows. |
-| [Cầu nối tiến trình](apps/desktop-native/Python.cs) | Chạy Python nền, gửi một yêu cầu JSON UTF-8 qua stdin và đọc các sự kiện JSON từ stdout. |
-| [Đọc tệp](apps/desktop-native/python/intake.py) | Kiểm tra từng dòng CSV, DIMACS và dữ liệu nhập tay. |
-| [Bộ giải](apps/desktop-native/python/solve.py) | Gọi trực tiếp chín thuật toán và RL có sẵn. Tối đa hai lượt chạy đồng thời trong cùng tiến trình. |
-| [Lưu trữ](apps/desktop-native/python/storage.py) | Dùng PyMongo đọc lịch cũ và lưu độc lập từng lần chạy vào `native_history` và `native_runs`. |
+- [Luồng từ nút chạy đến kết quả](docs/REPORT.md#muc-07)
+- [Chín thuật toán và cách tính điểm](docs/REPORT.md#muc-03)
+- [Học tăng cường và kiểm định lịch](docs/REPORT.md#muc-09)
+- [Hướng dẫn thí nghiệm ngoại tuyến](ml/README.md)
+- [Danh mục tệp và tác dụng](docs/REPORT.md#muc-b)
 
-Giữ nguyên thư mục dữ liệu và tệp `.runtime/native-mongo.port` nếu có. Bản WinForms đọc cổng riêng của thư mục này, mặc định là 27183 khi chưa cấu hình. Xem [cách mở dữ liệu trong MongoDB Compass](apps/desktop-native/README.md#xem-dữ-liệu-trong-mongodb-compass). Khi đóng cửa sổ, ứng dụng chỉ dừng MongoDB do nó khởi động.
+Dữ liệu cá nhân, tệp trạng thái, hồ sơ cửa sổ và các kho cục bộ nằm ngoài mã nguồn. Giữ nguyên `.runtime` khi cập nhật ứng dụng.
 
-## Kiểm thử
-
-```powershell
-python -X utf8 -B -m unittest discover -s tests/desktop-native
-powershell -NoProfile -ExecutionPolicy Bypass -File tests/desktop-native/verify.ps1
-```
-
-Xem [kiểm thử trên Windows](apps/desktop-native/README.md#kiểm-tra-trên-windows). [Bản web, API và WebView2 cũ](docs/legacy/WEB-LEGACY.md) vẫn ở nhánh này để đối chiếu, cùng [lưu đồ HTTP cũ](docs/legacy/luong-xep-lich-thi.html). Các lệnh chạy và dừng bản web nằm trong [tools/legacy-web](tools/legacy-web).

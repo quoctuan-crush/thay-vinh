@@ -1,5 +1,0 @@
-[project]
-name = "examdesk-scheduler"
-version = "1.0.0"
-requires-python = ">=3.12"
-dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.32,<1", "pydantic>=2.10,<3", "numpy>=1.26,<3"]

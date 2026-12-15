@@ -70,7 +70,7 @@ class TestPolicy(unittest.TestCase):
         self.assertEqual(self.call(seconds=-1)["reason"], "RL_TIMEOUT")
 
     def test_absent_corrupt_and_incompatible_model(self):
-        with tempfile.TemporaryDirectory(dir=ROOT / "packages" / "rl-policy" / "tests") as directory:
+        with tempfile.TemporaryDirectory() as directory:
             with patch.dict(os.environ, {"RL_MODEL_DIR": directory}):
                 self.assertEqual(self.call()["reason"], "MODEL_NOT_READY")
                 source = ROOT / "ml" / "registry"
@@ -88,7 +88,7 @@ class TestPolicy(unittest.TestCase):
 
     def test_no_split_overlap(self):
         read_splits()
-        with tempfile.TemporaryDirectory(dir=ROOT / "packages" / "rl-policy" / "tests") as directory:
+        with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "split.json"
             path.write_text(json.dumps(dict(source="synthetic-v1", TRAIN=[1], VAL=[2], TEST=[1])))
             with self.assertRaises(ValueError):

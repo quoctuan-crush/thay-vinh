@@ -39,13 +39,20 @@ def _load():
     return _cached(str(directory), raw, model.read_bytes())
 
 
-def model_status():
+def load_policy():
+    """Read and verify a single model for all runs of a batch."""
     try:
-        return _load()[1].copy()
+        weights, metadata = _load()
+        return weights, metadata.copy()
     except FileNotFoundError:
-        return {"ready": False, "version": None, "reason": "MODEL_NOT_READY"}
+        reason = "MODEL_NOT_READY"
     except (OSError, KeyError, ValueError, TypeError, OverflowError, RecursionError):
-        return {"ready": False, "version": None, "reason": "MODEL_INVALID"}
+        reason = "MODEL_INVALID"
+    return None, {"ready": False, "version": None, "reason": reason}
+
+
+def model_status():
+    return load_policy()[1]
 
 
 def refine(weights, snapshot, schedule, baseline_penalty, max_steps, deadline, evaluate, seed):
@@ -75,7 +82,7 @@ def refine(weights, snapshot, schedule, baseline_penalty, max_steps, deadline, e
                 reason="NO_STRICT_IMPROVEMENT", rlSteps=env.steps, rlTrace=trace)
 
 
-def optimize(snapshot, schedule, baseline_penalty, max_steps, deadline, *, evaluate, seed=0):
+def optimize(snapshot, schedule, baseline_penalty, max_steps, deadline, *, evaluate, seed=0, policy=None):
     def keep(reason):
         return dict(schedule=schedule, finalPenalty=baseline_penalty,
                     optimization="BASELINE_KEPT", reason=reason, rlSteps=0)
@@ -86,12 +93,9 @@ def optimize(snapshot, schedule, baseline_penalty, max_steps, deadline, *, evalu
         return keep("NO_STRICT_IMPROVEMENT")
     if monotonic() >= deadline:
         return keep("RL_TIMEOUT")
-    try:
-        weights, meta = _load()
-    except FileNotFoundError:
-        return keep("MODEL_NOT_READY")
-    except (OSError, KeyError, ValueError, TypeError, OverflowError, RecursionError):
-        return keep("MODEL_INVALID")
+    weights, meta = load_policy() if policy is None else policy
+    if not meta["ready"]:
+        return keep(meta["reason"])
     try:
         result = refine(weights, snapshot, schedule, baseline_penalty, max_steps, deadline, evaluate, seed)
         return dict(result, modelVersion=meta["version"])
@@ -102,4 +106,4 @@ def optimize(snapshot, schedule, baseline_penalty, max_steps, deadline, *, evalu
         return keep("RL_INFERENCE_FAILED")
 
 
-__all__ = ["model_status", "optimize"]
+__all__ = ["load_policy", "model_status", "optimize"]
