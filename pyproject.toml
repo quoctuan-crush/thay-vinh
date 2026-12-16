@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "examdesk"
-version = "2.0.0"
-description = "Exam scheduling with a local FastAPI server and a vanilla JavaScript interface"
+version = "3.0.0"
+description = "Exam scheduling with a Python worker for NestJS"
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
 

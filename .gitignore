@@ -11,3 +11,7 @@ __pycache__/
 scripts/ml/artifacts/
 *.egg-info/
 .vscode/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo

@@ -38,6 +38,7 @@ Kết quả `False` trên máy mới có thể là chưa tạo kho. Nếu từng
 
 | Dấu hiệu | Cách xử lý |
 |---|---|
+| Lỗi Node.js hoặc npm | Kiểm tra `node -v` và `npm -v`, dùng Node.js từ 22.12. Từ gốc dự án chạy `npm ci` và `npm run build` |
 | Không tìm thấy Python | Kiểm tra `python --version` và `.venv\Scripts\python.exe`. Cài thư viện bằng đúng trình thông dịch mà CMD sử dụng |
 | Cửa sổ trống hoặc không mở được | Xem `desktop-app.log` trong thư mục dữ liệu. Kiểm tra trình duyệt và cổng `EXAMDESK_PORT` nếu đã đặt |
 | Báo thiếu mongod | Kiểm tra cài đặt MongoDB Server và `MONGOD_PATH`. Tập lệnh cài thư viện Python không cài máy chủ MongoDB |

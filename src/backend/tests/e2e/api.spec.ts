@@ -1,0 +1,197 @@
+import { createApp } from "../../app/main";
+import { NestExpressApplication } from "@nestjs/platform-express";
+import { MongoStore } from "../../src/infra/mongo";
+import { SolverService } from "../../src/services/solver.service";
+import { HistoryRepository } from "../../src/repositories/history.repository";
+import { CatalogService } from "../../src/services/catalog.service";
+import type { Catalog, Intake, Result } from "../../../shared/contracts";
+
+let app: NestExpressApplication, url: string;
+let catalog: Catalog;
+const config = {
+  algorithms: ["DSATUR", "WP"],
+  seeds: [17, 31],
+  limitMs: 10000,
+};
+function post(path: string, payload: unknown, headers = {}) {
+  return fetch(url + "/api/" + path, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...headers },
+    body: JSON.stringify(payload),
+  });
+}
+beforeAll(async () => {
+  app = await createApp();
+  // This suite must never use a developer's database even if .env is configured.
+  jest
+    .spyOn(app.get(MongoStore), "connect")
+    .mockRejectedValue(new Error("offline"));
+  await app.listen(0, "127.0.0.1");
+  url = await app.getUrl();
+  const d = app.get(CatalogService).sample();
+  const slots = d.slots.map((s) => ({
+    ...s,
+    date: s.date.split("/").reverse().join("-"),
+    invigilators: +s.invigilators,
+    maxRooms: +s.maxRooms,
+  }));
+  const rooms = d.rooms.map((r) => ({
+    ...r,
+    capacity: +r.capacity,
+    availableSlotIds: slots.map((s) => s.slotId),
+  }));
+  const { rows } = (await (
+    await post("intake/validate", { slots, rows: d.courses })
+  ).json()) as Intake;
+  catalog = {
+    slots,
+    rooms,
+    invigilatorsPerRoom: 2,
+    courses: rows,
+    enrollments: rows.flatMap((c) =>
+      c.studentIds.map((studentId) => ({ courseId: c.courseId, studentId })),
+    ),
+  };
+});
+afterAll(async () => {
+  jest.restoreAllMocks();
+  await app?.close();
+});
+test("documents all 14 HTTP operations and sends request ids", async () => {
+  const res = await fetch(url + "/openapi.json");
+  const spec = await res.json();
+  expect(
+    Object.values(spec.paths as Record<string, object>).reduce(
+      (n, x) => n + Object.keys(x).length,
+      0,
+    ),
+  ).toBe(14);
+  expect(
+    (await post("heartbeat", {})).headers.get("x-request-id"),
+  ).toBeTruthy();
+});
+test("heartbeat returns serving PID", async () =>
+  expect((await (await post("heartbeat", {})).json()).pid).toBe(process.pid));
+test("rejects foreign origin before shutdown", async () =>
+  expect(
+    (await post("shutdown", {}, { Origin: "https://example.org" })).status,
+  ).toBe(403));
+test("rejects malformed catalog before streaming", async () => {
+  for (const body of [
+    { catalog: 1 },
+    { catalog: [], config: {} },
+    { catalog: {}, extra: true },
+    {},
+  ])
+    expect((await post("solve/stream", body)).status).toBe(400);
+});
+test("retry accepts only a save, never a delete", async () => {
+  expect((await post("storage/retry-save", { action: "delete" })).status).toBe(
+    400,
+  );
+});
+test("rejects a forged success without a schedule", async () => {
+  const res = await post("storage/retry-save", {
+    id: "invalid",
+    action: "save",
+    catalog,
+    config,
+    runs: [],
+    status: "COMPLETED",
+  });
+  expect(res.status).toBe(400);
+});
+test("legacy snapshots cannot be deleted", async () => {
+  expect(
+    (await fetch(url + "/api/history/legacy%3Aabc", { method: "DELETE" }))
+      .status,
+  ).toBe(403);
+});
+test("parses CSV and identifies the invalid source line", async () => {
+  const res = await post("intake/parse", {
+    csv: "ma_mon,ten_mon,so_sv\nM1,Toán,-5",
+    slots: catalog.slots,
+  });
+  expect(res.status).toBe(400);
+  expect(await res.json()).toMatchObject({
+    type: "error",
+    line: 2,
+    field: "enrolled",
+  });
+});
+test("imports three CSV files and keeps the common student", async () => {
+  const res = await post("intake/parse", {
+    csv: "ma_sv,ma_mon,ten_mon\nSV01,M1,Toán\nSV01,M2,Web",
+    slotCsv:
+      "ma_ca,ngay_thi,gio_bat_dau,so_giam_thi,so_phong_toi_da\nC1,21/12/2026,07:30,6,3\nC2,21/12/2026,13:30,6,3",
+    roomCsv: "ma_phong,toa_nha,so_cho,phong_may,ca_mo_phong\nA101,Tòa A,45,0,",
+  });
+  expect(res.status).toBe(200);
+  const data = await res.json();
+  expect(
+    data.rows.map((row: { studentIds: string[] }) => row.studentIds),
+  ).toEqual([["SV01"], ["SV01"]]);
+  expect(data.rooms).toHaveLength(1);
+});
+test("streams 4 results, retries after disconnection and exports both formats", async () => {
+  const res = await post("solve/stream", { catalog, config });
+  expect(res.headers.get("content-type")).toContain("ndjson");
+  const events = (await res.text())
+    .trim()
+    .split("\n")
+    .map((s) => JSON.parse(s));
+  expect(
+    events.filter((e) => e.type === "progress").length,
+  ).toBeGreaterThanOrEqual(4);
+  const out = events.at(-1) as Result;
+  expect(out.status).toBe("COMPLETED");
+  expect(out.runs).toHaveLength(4);
+  expect(out.saved).toBe(false);
+  expect(out.pendingSave?.id).toBe(out.id);
+  const save = jest
+    .spyOn(app.get(HistoryRepository), "save")
+    .mockResolvedValue(undefined);
+  try {
+    expect((await post("storage/retry-save", out.pendingSave)).status).toBe(
+      200,
+    );
+    expect(save).toHaveBeenCalledWith(out.pendingSave);
+  } finally {
+    save.mockRestore();
+  }
+  for (const byRoom of [true, false]) {
+    const result = await post("export/csv", {
+      catalog,
+      run: out.runs[0],
+      byRoom,
+    });
+    const bytes = Buffer.from(await result.arrayBuffer());
+    expect(bytes.subarray(0, 3).toString("hex")).toBe("efbbbf");
+    expect(bytes.toString().trim().split("\r\n")).toHaveLength(byRoom ? 8 : 7);
+  }
+});
+test("rejects a concurrent batch, then cancels the actual Python process", async () => {
+  const service = app.get(SolverService);
+  const stream = service.solve({
+    catalog,
+    config: {
+      ...config,
+      algorithms: ["GA"],
+      seeds: Array.from({ length: 120 }, (_, i) => i),
+    },
+  });
+  try {
+    const first = await stream.next();
+    expect(first.value.type).toBe("progress");
+    const other = await post("solve/stream", { catalog, config });
+    expect((await other.json()).type).toBe("error");
+    expect((await post("solve/cancel", {})).ok).toBe(true);
+    let last;
+    for await (const evt of stream) last = evt;
+    expect(last).toMatchObject({ status: "CANCELLED", runs: [] });
+  } finally {
+    service.cancel();
+    await stream.return(undefined);
+  }
+  expect(service.busy).toBe(false);
+});

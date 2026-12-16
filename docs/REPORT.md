@@ -6,7 +6,7 @@
 |---|---|
 | Ngày rà soát | 16/12/2026 |
 | Điểm khởi động | [Khoi-dong.cmd](../Khoi-dong.cmd) trên Windows |
-| Phiên bản | Ứng dụng cục bộ, giao diện HTML/CSS/JavaScript thuần, FastAPI, bộ giải Python, lịch sử MongoDB |
+| Phiên bản | React và NestJS viết bằng TypeScript strict, bộ giải Python, lịch sử MongoDB |
 | Tài liệu đồng hành | [Lưu đồ 48 bước](legacy/luong-xep-lich-thi.html) · [Cây thư mục](legacy/luong-xep-lich-thi.html#thu-muc) · [Nghiệm thu](testing/acceptance.md) · [Khôi phục](operations/recovery.md) |
 | Đã kiểm tra | Mã nguồn hiện tại, dữ liệu mẫu, kiểm thử tự động và một phiên chạy trên kho dữ liệu riêng |
 | Giới hạn | Chưa thử trên toàn bộ dữ liệu một kỳ thi thật. Các kế hoạch ở mục 13, 14 và 18 là đề xuất |
@@ -31,7 +31,7 @@
 | [04. Cấu trúc thư mục và ranh giới mã nguồn](#muc-04) | [15. Cài đặt, vận hành và tích hợp liên tục](#muc-15) |
 | [05. Quy tắc phụ thuộc và trách nhiệm](#muc-05) | [16. Danh mục rủi ro](#muc-16) |
 | [06. Giao diện và quá trình chuẩn bị dữ liệu](#muc-06) | [17. Điều kiện hoàn thành và kịch bản bảo vệ](#muc-17) |
-| [07. Máy chủ Python và hợp đồng API](#muc-07) | [18. Phương án khi yêu cầu thay đổi](#muc-18) |
+| [07. Máy chủ NestJS và hợp đồng API](#muc-07) | [18. Phương án khi yêu cầu thay đổi](#muc-18) |
 | [08. MongoDB và vòng đời lịch sử](#muc-08) | [19. Quy trình bảo trì và hướng dẫn giải thích mã](#muc-19) |
 | [09. Deep Learning và học tăng cường](#muc-09) | [20. Đánh giá cuối cùng](#muc-20) |
 | [10. Luồng xử lý từ đầu đến cuối](#muc-10) | [21. Danh sách tự kiểm khi đọc và bàn giao](#muc-21) |
@@ -76,15 +76,15 @@ Ví dụ xuyên suốt báo cáo là môn Toán có 46 sinh viên trong khi phò
 
 ## 01.1. Phạm vi phiên bản
 
-Đường chạy bắt đầu tại `Khoi-dong.cmd`. Tập lệnh gọi `app.py`. Mô-đun `launcher.py` dùng Uvicorn để phục vụ FastAPI trên `127.0.0.1`, sau đó mở cửa sổ bằng Edge hoặc Chrome. HTML, CSS và JavaScript đi kèm ứng dụng. Bài toán được giải trong một tiến trình Python riêng.
+Mở `Khoi-dong.cmd`. [app.mts](../app.mts) kiểm tra các gói và biên dịch nếu cần. [launcher.ts](../src/backend/app/launcher.ts) dùng lại phiên hiện có hoặc mở NestJS trên 127.0.0.1. Trình duyệt tải ứng dụng React từ cùng địa chỉ. Bộ giải chạy trong một tiến trình Python riêng.
 
-Bản web triển khai độc lập đã được loại khỏi dự án. Cửa sổ vẫn cần thư mục `src/frontend`. File HTML trong `docs/legacy` là lưu đồ đọc ngoại tuyến, tách khỏi ứng dụng.
+Ứng dụng phục vụ giao diện và API trên cùng cổng. Lưu đồ và báo cáo HTML trong `docs` có thể đọc ngoại tuyến.
 
 | Câu hỏi | Đối chiếu mã | Kết luận |
 |---|---|---|
-| Bấm CMD gọi gì đầu tiên? | `Khoi-dong.cmd` và `launcher.start_app` | Kiểm tra Python, tìm phiên có sẵn hoặc mở phiên mới |
-| Giao diện gọi bộ giải bằng cách nào? | `runSolverStream → api.solve → FastAPI` | Gửi HTTP nội bộ đến Python |
-| Tạo đợt trong DB khi nào? | `stream_solve_events` | Tạo mã trong bộ nhớ, giải rồi thử lưu |
+| Bấm CMD gọi gì đầu tiên? | `Khoi-dong.cmd` và `launcher.ts → main` | Kiểm tra Python, tìm phiên có sẵn hoặc mở phiên mới |
+| Giao diện gọi bộ giải bằng cách nào? | `useExam → run → api.solve → NestJS` | Gửi HTTP cục bộ đến NestJS |
+| Tạo đợt trong DB khi nào? | `SolverService.solve` | Tạo mã trong bộ nhớ, giải rồi thử lưu |
 | Tiến độ lấy từ đâu? | `emit`, stdout, `TextDecoder` | Truyền sự kiện trên cùng phản hồi HTTP |
 | Mô hình có học khi bấm xếp lịch? | `solve_run.py` và `scripts/ml/training` | Ứng dụng đọc trọng số có sẵn. Huấn luyện chạy riêng |
 | Lịch cũ được mở thế nào? | `storage.history` và `storage.load` | Liệt kê tóm tắt, nạp chi tiết theo mã đợt |
@@ -114,13 +114,13 @@ Mỗi dòng giải thích một lựa chọn đang có trong mã và giới hạ
 
 | Mã | Quyết định | Lý do | Đánh đổi |
 |---|---|---|---|
-| ADR-01 | Một điểm mở bằng CMD | Người dùng chỉ mở một tệp | Máy cần Python và thư viện tương thích |
-| ADR-02 | HTML, CSS, JavaScript cục bộ | Dùng được bảng và chức năng tải tệp của trình duyệt | Cửa sổ phụ thuộc trình duyệt |
-| ADR-03 | FastAPI chạy trên Uvicorn | Router tách theo nghiệp vụ, Pydantic kiểm tra yêu cầu, StreamingResponse trả dần tiến độ | Cần cài thêm thư viện và quản lý vòng đời máy chủ |
+| ADR-01 | Một điểm mở bằng CMD | Người dùng chỉ mở một tệp | Máy cần Node.js, npm và Python |
+| ADR-02 | React + TypeScript, Vite | Component nhận dữ liệu có kiểu, Zustand quản lý bản nháp, TanStack Query đồng bộ lịch sử | Mã TSX cần được biên dịch trước khi trình duyệt chạy |
+| ADR-03 | NestJS trên Express | Controller nhận HTTP, service điều phối, Mongoose quản lý giao dịch | Cần kiểm soát cả tiến trình Node.js và Python |
 | ADR-04 | Tách tiến trình giải | Dừng cả đợt khi giao diện vẫn hoạt động | Tốn thời gian khởi tạo và truyền JSON |
 | ADR-05 | Pydantic kiểm tra kiểu, lõi kiểm tra nghiệp vụ | Phân biệt lỗi cấu trúc và mâu thuẫn tài nguyên | Cần đồng bộ khi đổi trường |
 | ADR-06 | Dựng đồ thị một lần cho một đợt | Các thuật toán dùng cùng đầu vào | Bảng dùng chung phải được coi là chỉ đọc |
-| ADR-07 | Tối đa hai lượt đồng thời | Giới hạn số lượt cạnh tranh tài nguyên | Hai luồng Python không bảo đảm tăng tốc gấp đôi |
+| ADR-07 | Mặc định tối đa hai lượt đồng thời | Giới hạn số lượt cạnh tranh tài nguyên | Hai luồng Python không bảo đảm tăng tốc gấp đôi |
 | ADR-08 | Truyền NDJSON | Hiện tiến độ ngay khi có lượt xong | Phải ghép lại dữ liệu giữa nhiều lần đọc |
 | ADR-09 | Kiểm định độc lập với thuật toán | Dùng cùng chuẩn để kiểm tra chín bộ giải và RL | Tốn thêm thời gian kiểm tra |
 | ADR-10 | Học với PyTorch, suy luận bằng NumPy | Người dùng thông thường không phải cài PyTorch | Cần kiểm thử hai cách tính Q tương đương |
@@ -256,31 +256,32 @@ Sau tinh chỉnh, AI301 và DB202 chuyển sang D2. Không còn cặp môn chung
 ExamDesk/
 ├── src/
 │   ├── backend/
-│   │   ├── app/                 launcher.py và main.py
+│   │   ├── app/                 launcher.ts và main.ts
 │   │   ├── tests/
 │   │   │   ├── e2e/             HTTP, vòng đời cửa sổ và tệp CSV
 │   │   │   ├── integration/     tiến trình bộ giải và MongoDB
 │   │   │   └── unit/            quy tắc, thuật toán, mô hình
 │   │   └── src/
-│   │       ├── api/             các router FastAPI
+│   │       ├── api/             các controller NestJS
 │   │       ├── middleware/      kiểm tra Host và Origin
 │   │       ├── infra/           MongoDB và tiến trình con
 │   │       ├── dto/             cấu trúc yêu cầu HTTP
 │   │       ├── schemas/         bản chụp và cấu hình bộ giải
 │   │       ├── repositories/    lưu và đọc lịch sử
 │   │       └── services/        điều phối, exam_core, rl_policy
+│   ├── shared/contracts.ts      dữ liệu chung của React và NestJS
 │   └── frontend/
 │       ├── src/
-│       │   ├── app.js           khởi tạo và chọn màn hình
+│       │   ├── app.tsx          khởi tạo và chọn màn hình
 │       │   ├── entities/        trạng thái và dữ liệu dùng chung
-│       │   ├── types/           kiểu JSDoc và quy ước tệp
+│       │   ├── types/           kiểu TypeScript và quy ước tệp
 │       │   ├── hooks/           xử lý sự kiện và điều phối
 │       │   ├── screens/         10 màn hình
 │       │   ├── components/      bảng, thanh công cụ và thông báo
 │       │   ├── services/        fetch, kiểm tra ô, giải mã NDJSON
 │       │   └── styles/          CSS
 │       ├── assets/              logo và ảnh nền
-│       ├── tests/               kiểm thử JavaScript
+│       ├── tests/               kiểm thử React
 │       └── index.html
 ├── config/                      cấu hình, manifest và trọng số RL
 ├── docs/                        báo cáo, lưu đồ và hướng dẫn
@@ -291,31 +292,33 @@ ExamDesk/
 ├── .gitignore
 ├── README.md
 ├── Khoi-dong.cmd
-├── app.py
+├── app.mts
+├── package.json và package-lock.json
+├── eslint.config.mjs
 ├── config.yaml
 ├── pyproject.toml
 └── requirements.txt
 ```
 
-### Cách lần theo một lần bấm xếp lịch
+### Cách lần theo nút xếp lịch
 
-1. [layout.js](../src/frontend/src/components/layout.js) gắn sự kiện cho nút trên [màn hình cấu hình](../src/frontend/src/screens/review.js). [hooks/solver.js](../src/frontend/src/hooks/solver.js) lấy danh mục đã duyệt và danh sách thuật toán.
-2. [api.js](../src/frontend/src/services/api.js) gửi `POST /api/solve/stream`. [main.py](../src/backend/app/main.py) ghép tiền tố `/api` với router. [local.py](../src/backend/src/middleware/local.py) kiểm tra nguồn.
-3. [requests.py](../src/backend/src/dto/requests.py) kiểm tra lớp ngoài của yêu cầu. [api/scheduling.py](../src/backend/src/api/scheduling.py) trả luồng do [services/scheduling.py](../src/backend/src/services/scheduling.py) tạo.
-4. Tiến trình [solve.py](../src/backend/src/services/solve.py) đọc [Batch](../src/backend/src/schemas/solver.py), dựng đồ thị và chạy bộ giải. Nó phát tiến độ qua stdout. Kết quả đi qua [session.py](../src/backend/src/services/session.py), [storage.py](../src/backend/src/repositories/storage.py) rồi [storage_mongo.py](../src/backend/src/infra/storage_mongo.py).
-5. Sau khi MongoDB xác nhận hoặc báo lỗi, FastAPI gửi `result`. [stream.js](../src/frontend/src/services/stream.js) ghép dòng. [results.js](../src/frontend/src/screens/results.js) hiển thị lịch. Khi lưu lỗi, cửa sổ giữ `pendingSave` để thử lại.
+1. [Layout.tsx](../src/frontend/src/components/Layout.tsx) nhận click trong khi [Review.tsx](../src/frontend/src/screens/Review.tsx) hiển thị cấu hình. [useExam.ts](../src/frontend/src/hooks/useExam.ts) đọc [Zustand](../src/frontend/src/entities/store.ts) rồi gọi [api.solve](../src/frontend/src/services/api.ts).
+2. [main.ts](../src/backend/app/main.ts) nhận `POST /api/solve/stream`. [LocalMiddleware](../src/backend/src/middleware/local.ts) kiểm tra nguồn. [ResponsePolicy](../src/backend/src/middleware/response.interceptor.ts) gắn mã yêu cầu. `ValidationPipe` đối chiếu JSON với [SolveDto](../src/backend/src/dto/requests.ts).
+3. [SchedulingController](../src/backend/src/api/scheduling.controller.ts) mở NDJSON và duyệt bộ sinh bất đồng bộ của [SolverService](../src/backend/src/services/solver.service.ts). Node dùng `spawn` để mở [solve.py](../src/backend/src/services/solve.py), ghi đầu vào qua stdin và đọc từng dòng stdout.
+4. [HistoryService](../src/backend/src/services/history.service.ts) kiểm tra kết quả. [HistoryRepository](../src/backend/src/repositories/history.repository.ts) dùng [mô hình Mongoose](../src/backend/src/schemas/history.ts) để lưu cả đợt và các lượt trên [MongoDB](../src/backend/src/infra/mongo.ts).
+5. NestJS trả `result` có trạng thái lưu. [readEvents](../src/frontend/src/services/api.ts) tách dòng. Zustand cập nhật kết quả, [Results.tsx](../src/frontend/src/screens/Results.tsx) hiện lịch và TanStack Query làm mới [lịch sử](../src/frontend/src/screens/History.tsx). Nếu kho lỗi, giữ `pendingSave` để thử lại mà không chạy lại thuật toán.
 
 ## 04.1. Tìm đúng nơi khi cần sửa
 
 | Muốn thay đổi | Mở tệp đầu tiên | Sau đó đối chiếu |
 |---|---|---|
-| Cách mở cửa sổ | `launcher.py` | `Khoi-dong.cmd`, `scripts/Dung.cmd` |
-| Thêm cột dữ liệu môn | `services/intake.py` | `components/tables.js`, `schemas/solver.py`, `problem.py`, CSV |
+| Cách mở cửa sổ | `launcher.ts` | `Khoi-dong.cmd`, `scripts/Dung.cmd` |
+| Thêm cột dữ liệu môn | `services/intake.py` | `screens/Editor.tsx`, `schemas/solver.py`, `problem.py`, CSV |
 | Điều kiện tách ca | `graph/conflicts.py` | `graph/bounds.py`, `validation/validate_schedule.py` |
 | Chia phòng | `rooms/allocate.py` | `rooms/capacity.py` và kiểm định |
 | Thay trọng số | `scoring/penalty.py` | Mặc định UI, schema, máy chủ, Problem và dữ liệu ML |
-| Cách xếp hạng | `services/solve.py` | `storage.run_order` cho bản ghi cũ và màn hình so sánh |
-| Hợp đồng trả về | `services/scheduling.py` | `hooks/solver.js`, `storage.RUN_FIELDS` và kiểm thử HTTP |
+| Cách xếp hạng | `services/solve.py` | `history.repository.ts → ordered` cho bản ghi cũ và màn hình so sánh |
+| Hợp đồng trả về | `services/solver.service.ts` | `hooks/useExam.ts`, `schemas/history.ts` và kiểm thử HTTP |
 | Mô hình | `config/registry/model-manifest.json` | `checkpoint.py`, `environment.py` và kết quả VAL |
 
 <a id="muc-05"></a>
@@ -354,16 +357,16 @@ ExamDesk/
 
 ## 06.1. Tổ chức giao diện
 
-[index.html](../src/frontend/index.html) tạo khung cửa sổ. [app.js](../src/frontend/src/app.js) chọn hàm dựng trong `screens/`. Các hàm dùng chung trong `components/` tạo bảng, thanh công cụ và thông báo. [style.css](../src/frontend/src/styles/style.css) quy định cách hiển thị.
+[index.html](../src/frontend/index.html) cung cấp phần tử root. [app.tsx](../src/frontend/src/app.tsx) gắn React và QueryClientProvider. [Layout.tsx](../src/frontend/src/components/Layout.tsx) chọn màn hình. [style.css](../src/frontend/src/styles/style.css) định dạng cửa sổ.
 
-Khi người dùng bấm nút, các hàm trong `hooks/` đọc [state.js](../src/frontend/src/entities/state.js), gọi [api.js](../src/frontend/src/services/api.js) nếu cần máy chủ và cập nhật trạng thái. [navigation.js](../src/frontend/src/hooks/navigation.js) điều phối màn hình. `hooks` ở đây là các hàm JavaScript thuần.
+[store.ts](../src/frontend/src/entities/store.ts) giữ bản nháp, phương án và tiến độ trong Zustand. TanStack Query quản lý vòng đời truy vấn khởi tạo và lịch sử. [contracts.ts](../src/shared/contracts.ts) chia sẻ kiểu dữ liệu giữa React và NestJS. DTO tại máy chủ kiểm tra dữ liệu thực nhận.
 
 ```text
 Thao tác người dùng
   → nút hoặc ô nhập trong màn hình
   → hàm điều phối trong hooks/
   → kiểm tra cục bộ và cập nhật state
-  → fetch nếu cần Python xử lý
+  → services/api.ts gửi yêu cầu tới NestJS
   → dữ liệu trả về hoặc thông báo lỗi
   → cập nhật state và hiển thị
 ```
@@ -372,18 +375,18 @@ Thao tác người dùng
 
 | Màn hình và khóa | Hàm dựng chính | Người dùng làm gì | Dữ liệu chuyển tiếp |
 |---|---|---|---|
-| Tổng quan · `home` | `renderHomeView` | Bắt đầu mới hoặc tiếp tục dữ liệu đang có | Nguồn nhập hoặc bảng hiện tại |
-| Nguồn dữ liệu · `sources` | `renderSourcesView` | Chọn tệp, tải mẫu biểu, sửa phần nhập lỗi | Các dòng đã đọc hoặc vị trí lỗi |
-| Môn thi · `courses` | `renderCoursesTableHtml` | Nhập sĩ số, danh sách, giảng viên, hạn chế ca | `state.courses` |
-| Ca thi · `slots` | `renderSlotsTableHtml` | Chọn ngày giờ, giám thị, giới hạn phòng | `state.slots` |
-| Phòng thi · `rooms` | `renderRoomsTableHtml` | Điền sức chứa, tòa, phòng máy, thời gian mở | `state.rooms` |
-| Rà soát · `review` | `renderReviewView` | Xem thống kê, chọn thuật toán, seed, trọng số và RL | `preparedCatalog` và `config` |
-| Kết quả · `results` | `renderResultsView` | Chọn phương án, lọc lịch, tải CSV | `outcomeCatalog`, `activeRunIndex` và bộ lọc |
-| So sánh · `compare` | `renderCompareView` | Đối chiếu số ca, điểm, thời gian và trạng thái | Phương án người dùng muốn xem |
-| Lịch sử · `history` | `renderHistoryView` | Mở lịch đã lưu hoặc xác nhận xóa một đợt | Bản chụp và các lượt đã lưu |
-| Trợ giúp · `help` | `renderHelpView` | Đọc hướng dẫn và thử bộ mẫu | `loadSampleDataset` nạp dữ liệu vào bảng |
+| Tổng quan · `home` | `Home` | Bắt đầu mới hoặc tiếp tục dữ liệu đang có | Nguồn nhập hoặc bảng hiện tại |
+| Nguồn dữ liệu · `sources` | `Sources` | Chọn tệp, tải mẫu biểu, sửa phần nhập lỗi | Các dòng đã đọc hoặc vị trí lỗi |
+| Môn thi · `courses` | `Editor · courses` | Nhập sĩ số, danh sách, giảng viên, hạn chế ca | `draft.courses` |
+| Ca thi · `slots` | `Editor · slots` | Chọn ngày giờ, giám thị, giới hạn phòng | `draft.slots` |
+| Phòng thi · `rooms` | `Editor · rooms` | Điền sức chứa, tòa, phòng máy, thời gian mở | `draft.rooms` |
+| Rà soát · `review` | `Review` | Xem thống kê, chọn thuật toán, seed, trọng số và RL | `prepared` và `config` |
+| Kết quả · `results` | `Results` | Chọn phương án, lọc lịch, tải CSV | `batch.catalog`, `selected` và bộ lọc |
+| So sánh · `compare` | `Compare` | Đối chiếu số ca, điểm, thời gian và trạng thái | Phương án người dùng muốn xem |
+| Lịch sử · `history` | `History` | Mở lịch đã lưu hoặc xác nhận xóa một đợt | Bản chụp và các lượt đã lưu |
+| Hướng dẫn nhanh · `help` | `Help` | Đọc hướng dẫn và thử bộ mẫu | `sample` nạp dữ liệu vào bảng |
 
-Ba màn hình môn, ca và phòng dùng chung `renderEditorView`. Khi thuyết trình, có thể mở hàm này trước rồi lần tới từng hàm dựng bảng.
+Ba màn hình môn, ca và phòng dùng chung `Editor`. Khi thuyết trình, có thể mở hàm này trước rồi lần tới từng hàm dựng bảng.
 
 ## 06.3. Bốn nguồn tệp đầu vào
 
@@ -412,21 +415,21 @@ Lệnh `python -m scripts.convert --help` mô tả cách chuẩn bị dữ liệ
 
 | Trạng thái | Khi nào ghi | Khi nào dùng | Lưu ý |
 |---|---|---|---|
-| `stagedFiles` | Chọn tệp | Trước khi nhập | Có thể chỉnh dữ liệu lỗi rồi đọc lại |
+| `uploads` | Chọn tệp | Trước khi nhập | Có thể chỉnh dữ liệu lỗi rồi đọc lại |
 | `courses, slots, rooms` | Thêm, sửa, nhập tệp hoặc nạp mẫu | Khi chuyển sang rà soát | Bản đang biên tập |
-| `preparedCatalog` | `proceedToReview` hoàn tất | Khi bấm chạy | Tách danh sách thành từng đăng ký |
-| `solving` | Ngay trước `fetch` | Khóa nút hoặc chặn chuyển màn hình | Được xóa trong `finally` |
-| `solveProgress` | Mỗi sự kiện progress | Cập nhật bộ đếm | 100% lượt xong vẫn cần chờ kết quả lưu |
-| `runs, outcomeCatalog` | Kết quả thành công hoặc mở lịch sử | So sánh, lọc, xuất CSV | Dùng đúng dữ liệu của kết quả |
-| `pendingSaves` | MongoDB chưa lưu được | Bấm lưu lại | Chỉ tồn tại trong bộ nhớ cửa sổ |
+| `prepared` | `review → prepare` hoàn tất | Khi bấm chạy | Tách danh sách thành từng đăng ký |
+| `busy` | Ngay trước `fetch` | Khóa nút hoặc chặn chuyển màn hình | Được xóa trong `finally` |
+| `progress` | Mỗi sự kiện progress | Cập nhật bộ đếm | 100% lượt xong vẫn cần chờ kết quả lưu |
+| `runs, batch.catalog` | Kết quả thành công hoặc mở lịch sử | So sánh, lọc, xuất CSV | Dùng đúng dữ liệu của kết quả |
+| `pending` | MongoDB chưa lưu được | Bấm lưu lại | Chỉ tồn tại trong bộ nhớ cửa sổ |
 
 ## 06.5. Tối ưu thao tác và xử lý gián đoạn
 
-Khi đang chạy, mã chỉ sửa ba phần tử tiến độ gồm thông điệp, số lượt và độ rộng thanh. Bảng thuật toán và tùy chọn được giữ ổn định. Khi người dùng nhấn Esc hoặc bấm dừng, giao diện gửi yêu cầu riêng cho máy chủ. Nếu kết nối kết thúc bất thường trước sự kiện cuối, giao diện nhắc kiểm tra Lịch sử trước khi chạy lại.
+Mỗi sự kiện progress cập nhật Zustand. React hiển thị thông điệp và số lượt đã xong. Esc hoặc nút Dừng gửi một yêu cầu hủy riêng. Nếu luồng mất kết nối trước khi có kết quả, kiểm tra Lịch sử trước khi chạy lại.
 
 <a id="muc-07"></a>
 
-# 07. Máy chủ Python và hợp đồng API
+# 07. Máy chủ NestJS và hợp đồng API
 
 ## 07.1. Đọc endpoint từ trái sang phải
 
@@ -435,7 +438,7 @@ Lấy ví dụ `POST http://127.0.0.1:13790/api/solve/stream`. Cổng thực t�
 | Thành phần | Ý nghĩa trong ứng dụng |
 |---|---|
 | `POST` | Gửi dữ liệu để thực hiện thao tác |
-| `http` | Giao thức giữa cửa sổ và tiến trình Python |
+| `http` | Giao thức giữa React và NestJS |
 | `127.0.0.1` | Máy đang chạy ứng dụng |
 | `13790` | Cổng ưu tiên của máy chủ cục bộ |
 | `/api` | Nhóm đường dẫn xử lý dữ liệu |
@@ -446,28 +449,28 @@ Lấy ví dụ `POST http://127.0.0.1:13790/api/solve/stream`. Cổng thực t�
 
 Với `GET /api/history/{id}`, phần `{id}` là chỗ thay bằng mã thật của đợt. Với `DELETE` trên cùng đường dẫn, hành động là xóa bản ghi được phép xóa. Phương thức và đường dẫn cùng quyết định chức năng.
 
-Mở `/openapi.json` trên cùng địa chỉ của ứng dụng để xem các tuyến đã đăng ký và cấu trúc yêu cầu. FastAPI dùng DTO để kiểm tra JSON trước khi chạy dịch vụ. Nếu thân yêu cầu sai cấu trúc, ứng dụng trả HTTP 400 kèm `type` và `message`.
+Mở `/docs` để xem Swagger UI hoặc `/openapi.json` trên cùng địa chỉ của ứng dụng để xem các tuyến đã đăng ký và cấu trúc yêu cầu. NestJS dùng DTO để kiểm tra JSON trước khi chạy dịch vụ. Nếu thân yêu cầu sai cấu trúc, ứng dụng trả HTTP 400 kèm `type` và `message`.
 
 ## 07.2. Từng lớp khi bấm xếp lịch
 
 | Thứ tự | Điểm đi qua | Công việc chính | Dữ liệu đưa tiếp |
 |---:|---|---|---|
 | 1 | `#cta-solve` | Nhận click | Trạng thái hiện tại |
-| 2 | `runSolverStream` | Kiểm tra seed, số lượt và khóa gửi | `catalog, config` |
-| 3 | `services/api.js → fetch` | Mã hóa JSON, gửi POST | Byte UTF-8 |
-| 4 | `Uvicorn` | Nhận HTTP trên 127.0.0.1 và chuyển thành yêu cầu ASGI | Phương thức, đường dẫn, tiêu đề và thân |
-| 5 | `middleware/local.py → LocalOnly` | Kiểm tra Host và Origin, từ chối nguồn lạ với 403 | Yêu cầu cùng nguồn |
-| 6 | `api/scheduling.py → solve` | FastAPI chọn router và Pydantic đọc SolveRequest | catalog và config đã qua kiểm tra cấu trúc |
-| 7 | `stream_solve_events` | Tạo mã, kiểm tra tiến trình, dựng snapshot | JSON đầu vào bộ giải |
-| 8 | `infra/process.py → start_python` | Mở `solve.py` bằng cùng Python | stdin và stdout |
+| 2 | `useExam → run` | Kiểm tra seed, số lượt và khóa gửi | `catalog, config` |
+| 3 | `services/api.ts → fetch` | Mã hóa JSON, gửi POST | Byte UTF-8 |
+| 4 | `NestJS và Express` | Nhận kết nối chỉ trên 127.0.0.1 | Phương thức, đường dẫn và tiêu đề |
+| 5 | `LocalMiddleware → ResponsePolicy` | Kiểm tra nguồn, gắn mã yêu cầu | Dữ liệu JSON cho bước kiểm tra DTO |
+| 6 | `SchedulingController.stream` | NestJS chọn controller, ValidationPipe kiểm tra SolveDto | catalog và config đã qua kiểm tra cấu trúc |
+| 7 | `SolverService.solve` | Tạo mã, kiểm tra tiến trình, dựng snapshot | JSON đầu vào bộ giải |
+| 8 | `child_process.spawn` | Mở `solve.py` bằng Python trong .venv hoặc trên PATH | stdin và stdout |
 | 9 | `solve.main → parse → validate` | Xác thực cấu hình và dựng đồ thị | Problem đã kiểm tra |
 | 10 | `process → run_one → solve_run` | Phân công cặp thuật toán và seed | Trạng thái từng lượt |
 | 11 | `registry.solve → verify` | Tạo lịch và kiểm định | Lịch gốc, điểm, số ca |
 | 12 | `refine → optimize` | Tùy chọn cải thiện, kiểm định lại | Lịch được giữ lại |
 | 13 | `emit → stdout` | Phát tiến độ, xếp hạng và trả lượt | JSON từng dòng |
-| 14 | `AppState.data → storage.handle` | Ghi giao dịch khi có kết quả | Trạng thái đã lưu hoặc chờ lưu |
-| 15 | `StreamingResponse → Uvicorn` | Gửi dòng cuối của phản hồi NDJSON | Sự kiện `result` |
-| 16 | `readEvents → renderResultsView` | Ghép dòng, lọc kết quả, hiện lịch | Bảng, so sánh, CSV |
+| 14 | `HistoryService.save → HistoryRepository.save` | Ghi giao dịch khi có kết quả | Trạng thái đã lưu hoặc chờ lưu |
+| 15 | `SchedulingController → Express` | Gửi dòng cuối của phản hồi NDJSON | Sự kiện `result` |
+| 16 | `readEvents → Results` | Ghép dòng, lọc kết quả, hiện lịch | Bảng, so sánh, CSV |
 
 Các bước 9–13 diễn ra khi máy chủ vẫn đọc stdout. Tiến độ có thể quay lại cửa sổ trước lúc có dữ liệu lịch sử được ghi.
 
@@ -482,24 +485,24 @@ Các bước 9–13 diễn ra khi máy chủ vẫn đọc stdout. Tiến độ c
 | POST | `/api/solve/stream` | `catalog, config` | `progress` rồi `result` hoặc `error` | 400 nếu sai cấu trúc cơ bản, lỗi nghiệp vụ nằm trong luồng |
 | POST | `/api/solve/cancel` | Không | `ok` | Xác nhận nhận lệnh. Đọc trạng thái cuối để biết kết quả |
 | GET | `/api/history` | Không | `items` đã sắp mới trước | 503 khi không đọc được kho lưu |
-| GET | `/api/history/{id}` | Mã đợt | `catalog, config, runs, status` | 404 nếu không tải được |
-| DELETE | `/api/history/{id}` | Mã đã xác nhận | `ok` | 400 với bản ghi bảo vệ hoặc thiếu lượt |
-| POST | `/api/storage/retry-save` | Gói chờ với `action = save` | `saved` | 400 nếu sai dạng, 503 nếu chưa lưu được |
+| GET | `/api/history/{id}` | Mã đợt | `catalog, config, runs, status` | 404 nếu không tìm thấy, 409 nếu thiếu lượt |
+| DELETE | `/api/history/{id}` | Mã đã xác nhận | `ok` | 403 nếu được bảo vệ, 404 nếu thiếu đợt, 409 nếu thiếu lượt |
+| POST | `/api/storage/retry-save` | Gói chờ với `action = save` | `saved` | 400 nếu sai dạng, 409 nếu mã trùng khác dữ liệu, 503 nếu kho lỗi |
 | POST | `/api/export/csv` | `catalog, run, byRoom` | CSV tải xuống | 400 nếu thiếu lịch hoặc sai dữ liệu |
 
 ## 07.4. Đường dẫn quản lý phiên và tài nguyên
 
 | Phương thức | Đường dẫn | Bên gọi và công dụng |
 |---|---|---|
-| GET | `/` | Mở `ui/index.html`, đánh dấu cửa sổ đã xuất hiện |
-| GET | `/static/{file}` | Nạp JavaScript và CSS trong ui |
-| GET | `/assets/{file}` | Nạp ảnh và tài nguyên trong assets |
-| GET | `/favicon.ico` | Nạp biểu tượng ứng dụng |
+| GET | `/` | Mở `dist/frontend/index.html` do Vite tạo |
+| GET | `/docs` | Swagger UI cho 14 thao tác HTTP |
+| GET | `/assets/{file}` | Nạp JavaScript, CSS, ảnh và biểu tượng |
+| GET | `/openapi.json` | Đặc tả OpenAPI đọc được bằng máy |
 | POST | `/api/heartbeat` | Launcher đối chiếu PID, cửa sổ duy trì phiên mỗi 5 giây |
 | POST | `/api/window-closed` | Cửa sổ báo pagehide, máy chủ ghi mốc đóng |
 | POST | `/api/shutdown` | Công cụ dừng yêu cầu máy chủ kết thúc phiên |
 
-Khi khởi động thông thường, bộ theo dõi kiểm tra định kỳ. Sau tín hiệu đóng cửa sổ khoảng 3,5 giây hoặc mất nhịp hơn 25 giây trong lúc rảnh, máy chủ có thể tự dừng. Nếu chưa nhận tín hiệu từ cửa sổ, giới hạn chờ là 90 giây. Chế độ thử `--no-browser` tắt cơ chế tự thoát này.
+Khi khởi động thông thường, bộ theo dõi kiểm tra định kỳ. Sau tín hiệu đóng cửa sổ khoảng 3,5 giây hoặc mất nhịp hơn 25 giây trong lúc rảnh, máy chủ có thể tự dừng. Chế độ thử `--no-browser` tắt cơ chế tự thoát này.
 
 ## 07.5. Yêu cầu đã chạy thử
 
@@ -580,7 +583,7 @@ Một sự kiện có thể bị chia làm nhiều phần truyền. Giao diện 
 
 ## 08.1. Chọn kho lưu
 
-[storage_mongo.py](../src/backend/src/infra/storage_mongo.py) ưu tiên `MONGODB_URI` nếu đã đặt. Nếu dùng MongoDB cục bộ, chương trình lấy thư mục từ `EXAM_DATA` hoặc `.runtime`. Cổng đến từ `MONGO_PORT`, tiếp theo là tệp `native-mongo.port`, cuối cùng mới tới mặc định 27183.
+[mongo.ts](../src/backend/src/infra/mongo.ts) ưu tiên `MONGODB_URI` nếu đã đặt. Nếu dùng MongoDB cục bộ, chương trình lấy thư mục từ `EXAM_DATA` hoặc `.runtime`. Cổng đến từ `MONGO_PORT`, tiếp theo là tệp `native-mongo.port`, cuối cùng mới tới mặc định 27183.
 
 Nếu tệp ghim cổng đã tồn tại nhưng trỏ tới thư mục thiếu dữ liệu, khởi tạo dừng. Việc này hạn chế tình huống người dùng tưởng mất lịch sử vì vô tình mở kho mới rỗng.
 
@@ -590,13 +593,13 @@ Nếu tệp ghim cổng đã tồn tại nhưng trỏ tới thư mục thiếu d
 |---|---|---|
 | `native_history` | `_id = mã đợt` | Thời điểm UTC, trạng thái, catalog, config, tổng lượt, số lượt đạt và digest |
 | `native_runs` | `_id = mã đợt + dấu hai chấm + ordinal` | Thuật toán, seed, lịch, điểm, trạng thái, thời gian, lý do và thông tin RL |
-| `native_drafts` | Mã học kỳ | Bản nháp trong đường tương thích có học kỳ. Đợt độc lập hiện hành không cần tạo bản nháp |
+| `native_drafts` | Mã học kỳ | Dữ liệu của ứng dụng trước đây được giữ nguyên. Phiên mới giữ bản nháp trong bộ nhớ React |
 | `batches` | Mã đợt cũ | Đọc tóm tắt, thêm tiền tố `legacy:` khi trả cho cửa sổ |
 | `dataset_snapshots` | `snapshotId` của đợt cũ | Phục hồi đầu vào của lịch cũ |
 | `solver_runs` | `batchId` | Đọc các lượt thuộc đợt cũ |
-| `semesters, courses, exam_rooms, enrollments` | `semesterId` | Đọc tên và danh mục cũ khi cần |
+| `semesters` | `semesterId` | Đọc tên học kỳ khi mở lại lịch cũ |
 
-Đường chạy độc lập ghi hai bộ sưu tập đầu. Mã dùng chỉ mục `_id` để tìm đúng đợt và tập khóa lượt. Danh sách lịch sử hiện đọc các trường tóm tắt rồi sắp xếp tại Python. Phân trang và chỉ mục phục vụ truy vấn theo thời gian là hướng cải tiến nếu số đợt tăng lớn.
+Đường chạy độc lập ghi hai bộ sưu tập đầu. Mã dùng chỉ mục `_id` để tìm đúng đợt và tập khóa lượt. Danh sách lịch sử hiện đọc các trường tóm tắt rồi sắp xếp tại Node.js. Phân trang và chỉ mục phục vụ truy vấn theo thời gian là hướng cải tiến nếu số đợt tăng lớn.
 
 ## 08.3. Ghi, thử lại và chống ghi trùng
 
@@ -742,9 +745,9 @@ Không dùng kết quả TEST để chọn lại mô hình trong cùng phép đ�
 
 ```mermaid
 flowchart LR
-    A[Khoi-dong.cmd] --> B[app.py và launcher.py]
+    A[Khoi-dong.cmd] --> B[app.mts và launcher.ts]
     B --> C[Cửa sổ ExamDesk]
-    B --> D[FastAPI]
+    B --> D[NestJS]
     C -->|HTTP JSON| D
     D -->|Kiểm tra dữ liệu| E[intake.py]
     E --> D
@@ -768,7 +771,7 @@ Cửa sổ và máy chủ cùng chạy trên máy người dùng. Máy chủ m�
 sequenceDiagram
     actor U as Cán bộ khảo thí
     participant UI as Giao diện
-    participant S as Máy chủ Python
+    participant S as Máy chủ NestJS
     participant W as Bộ giải
     participant DB as MongoDB
     U->>UI: Tiếp tục xếp lịch
@@ -817,7 +820,7 @@ Kết quả sau RL dùng C2, C3 và C4. Ca C1 trống. Trong C3, Toán dùng hai
 1. `loadHistoryList` gọi `GET /api/history` để lấy danh sách nhẹ.
 2. Người dùng chọn một đợt. `openHistoryRecord` mã hóa id và gọi `GET /api/history/{id}`.
 3. Máy chủ đọc catalog của đợt và các lượt theo đúng ordinal. Không mở tiến trình xếp lịch.
-4. Giao diện gán `outcomeCatalog` và `runs` rồi mở kết quả. Bảng đang soạn được giữ riêng.
+4. Giao diện gán `batch.catalog` và `runs` rồi mở kết quả. Bảng đang soạn được giữ riêng.
 5. `downloadCsv(byRoom)` gửi lịch đã chọn cùng catalog tới `POST /api/export/csv`.
 6. `build_schedule_csv` sắp theo ngày, giờ và mã môn. Cờ `byRoom` quyết định mỗi dòng là một môn hay một lượt phân phòng.
 
@@ -855,18 +858,18 @@ split-manifest.json → dataset.py → lịch gốc và môi trường
 | Thành phần | Công nghệ | Vai trò | Căn cứ trong dự án |
 |---|---|---|---|
 | Khởi động | Windows CMD | Chọn trình thông dịch, kiểm tra thư viện | `Khoi-dong.cmd` |
-| Cửa sổ | Edge hoặc Chrome | Hiển thị dạng ứng dụng, tải CSV | `launcher._open_app_window` |
-| Giao diện | HTML, CSS, JavaScript | Bảng, điều hướng, luồng dữ liệu | `src/frontend` |
-| HTTP | FastAPI và Uvicorn | Nhận yêu cầu, trả tệp và luồng NDJSON | `app/main.py`, `api/` |
-| Tiến trình | `subprocess` | Chạy và hủy một đợt độc lập | `stream_solve_events` |
-| Điều phối | `ThreadPoolExecutor` | Mặc định tối đa 2 lượt đồng thời | `solve.process` |
+| Cửa sổ | Edge hoặc Chrome | Hiển thị dạng ứng dụng, tải CSV | `launcher.ts → show` |
+| Giao diện | React, TypeScript và Vite | Bản nháp Zustand và truy vấn TanStack Query | `src/frontend/src` |
+| HTTP | NestJS và Express | Nhận yêu cầu, trả tệp và luồng NDJSON | `app/main.ts`, `api/` |
+| Tiến trình | `node:child_process` | Chạy và hủy một đợt độc lập | `SolverService.solve` |
+| Điều phối | `ThreadPoolExecutor` | Mặc định 2 luồng cho mỗi đợt | `solve.process` |
 | Kiểu dữ liệu | Pydantic 2.10 đến dưới 3 | Kiểm tra kiểu và miền giá trị | `schemas/solver.py` |
 | Tính số | NumPy 1.26 đến dưới 3 | Đặc trưng và tính Q | `environment.py, checkpoint.py` |
-| Lưu trữ | PyMongo 4.8 đến dưới 5 | Kết nối, giao dịch MongoDB | `storage.py, storage_mongo.py` |
+| Lưu trữ | Mongoose 8 | Giao dịch và đọc lại MongoDB | `repositories/history.repository.ts` và `infra/mongo.ts` |
 | Huấn luyện | PyTorch từ 2.2 | Dựng mạng và cập nhật trọng số | `pyproject.toml` |
-| Kiểm thử | unittest và node:test | Chạy bộ kiểm thử, phát hiện lỗi JS | `.github/workflows/ci.yml` |
+| Kiểm thử | Jest, Vitest và unittest | Kiểm tra API, giao diện và bộ giải | `.github/workflows/ci.yml` |
 
-CMD và `pyproject.toml` cùng yêu cầu Python từ 3.11. Máy rà soát dùng Python 3.15.0, NumPy 2.5.5, Pydantic 2.14.4 và PyMongo 4.20.2. Kiểm thử giao diện dùng Chrome chạy ẩn. Node chỉ tham gia công cụ kiểm tra.
+Node.js 22.12 trở lên chạy cả trình mở ứng dụng và máy chủ. Python từ 3.11 chạy nhóm thuật toán. Phiên kiểm tra trên Windows dùng Node.js 24.21.0 và Python 3.15.0.
 
 <a id="muc-12"></a>
 
@@ -876,17 +879,18 @@ CMD và `pyproject.toml` cùng yêu cầu Python từ 3.11. Máy rà soát dùng
 
 | Nhóm | Đã qua | Nội dung |
 |---|---:|---|
-| `src/backend/tests/unit` | 40 | 19 ca lõi, 14 ca nhập dữ liệu và 7 ca chính sách RL |
-| `src/backend/tests/integration` | 18 | Giao tiếp với tiến trình giải, chọn cổng và giao dịch MongoDB |
-| `src/backend/tests/e2e` | 10 | Mở lại phiên, HTTP, CSV, luồng kết quả, hủy, chống gửi trùng và lưu lại |
-| `src/frontend/tests` | 6 | Ngày, seed, nhận dạng tệp, trạng thái nháp, NDJSON và yêu cầu HTTP |
-| **Tổng** | **74** | 68 bài Python và 6 bài JavaScript |
+| Python · unittest | 49 | 40 bài quy tắc nhập, thuật toán, RL và 9 bài giao tiếp tiến trình |
+| NestJS · Jest | 22 | Cấu hình, CSV, API, hủy, nhập tệp, lưu lại, lịch cũ và giao dịch |
+| React · Vitest | 9 | Giải mã NDJSON, dữ liệu, điều hướng, chỉnh bảng và hiển thị lỗi |
+| **Tổng** | **80** | Đã chạy trên máy phát triển với MongoDB tạm |
 
-Ngoài bộ kiểm thử tự động, phiên chạy từ CMD trong Chrome ẩn đã dùng dữ liệu mẫu với RL, tải hai tệp CSV, nạp lại cửa sổ, mở lịch sử và xóa đợt trên kho thử. Lưu đồ có 48 bước cùng cây tệp liên kết với mã nguồn.
+Bài thử ngoài bộ tự động đã mở ứng dụng từ CMD trong Chrome ẩn, chạy mẫu với RL, xuất hai tệp CSV và mở lại lịch sử. Lần thử thứ hai nhập ba CSV, xếp hai môn có chung sinh viên và mở bảng so sánh.
 
 ```powershell
+npm run lint
+npm run build
+npm test
 python -B -X utf8 -m unittest discover -s src/backend/tests -v
-node --test src/frontend/tests/frontend.test.mjs
 ```
 
 ## 12.2. So sánh chín bộ giải trên cùng bộ mẫu
@@ -952,7 +956,7 @@ Danh sách phòng và ca của mỗi thuật toán giữ nguyên trong phép đo
 | T04 | Ca cuối ngày | Không vượt nửa đêm | `test_duration_exact_fit_unsorted_slots_and_midnight` |
 | T05 | Nhiều cặp thuật toán và seed | Dựng đồ thị và nạp chính sách một lần | `test_graph_and_policy_prepared_once_per_batch` |
 | T06 | Đề xuất sai hoặc bằng điểm | Bảo toàn lịch gốc | `test_equal_or_invalid_proposal_never_replaces_baseline` |
-| T07 | Luồng HTTP thật | Đọc được nhiều phần phản hồi | `test_live_http_keepalive_and_chunked_streaming` |
+| T07 | Luồng HTTP thật | Đọc được nhiều phần phản hồi | `api.spec.ts` |
 | T08 | Mã đợt gần giống, một đợt thiếu lượt | Xóa đúng mã, hủy giao dịch lỗi | `test_delete_only_exact_batch_and_rollback_on_missing_run` |
 | T09 | Gửi lại gói đã lưu | Không nhân đôi, không ghi đè dữ liệu mới | `test_retry_never_reverts_newer_draft_or_overwrites_the_snapshot` |
 | T10 | Xuất theo môn và phòng | Khớp bản đăng ký | `test_sample_solve_stream_and_excel_csv_exports` |
@@ -1050,14 +1054,14 @@ Mở bản bàn giao trong môi trường thử riêng. Đối chiếu phiên b�
 
 | Yêu cầu | Vị trí thực hiện | Bước lưu đồ | Bằng chứng |
 |---|---|---|---|
-| Mở ứng dụng bằng CMD | `Khoi-dong.cmd, app.py, launcher.py` | 01–03 | Chạy CMD với máy chủ thử và dùng lại phiên |
-| Nhập dữ liệu và chỉ vị trí lỗi | `intake.py, hooks/files.js` | 04–10 | `test_intake.py` |
+| Mở ứng dụng bằng CMD | `Khoi-dong.cmd, app.mts, launcher.ts` | 01–03 | Chạy CMD với máy chủ thử và dùng lại phiên |
+| Nhập dữ liệu và chỉ vị trí lỗi | `intake.py, screens/Sources.tsx` | 04–10 | `test_intake.py` |
 | Tách ca môn chung sinh viên | `conflicts.py, problem.py` | W2–W3 | Ví dụ SV02 ở mục 07.5 |
 | Phân đúng phòng máy | `capacity.py, allocate.py` | W6–W8 | `test_lab_and_reassignment` |
 | Chỉ dùng đề xuất tốt hơn | `solve_run.py, rl_policy` | W9–W12 | `test_improvement_is_valid_and_strict` |
-| Theo dõi tiến độ | `services/scheduling.py, hooks/solver.js` | 20–28 | `test_live_http_keepalive_and_chunked_streaming` |
-| Lưu đúng đợt và số lượt | `storage.py` | W14–W16 | `test_storage.py` |
-| Đọc và xuất lịch | `hooks/export.js, services/export.py` | 29–32 | Hai CSV và phiên mở lại từ MongoDB thử |
+| Theo dõi tiến độ | `services/solver.service.ts, hooks/useExam.ts` | 20–28 | `api.spec.ts` |
+| Lưu đúng đợt và số lượt | `history.repository.ts` | W14–W16 | `mongo.spec.ts` |
+| Đọc và xuất lịch | `services/api.ts, services/catalog.service.ts` | 29–32 | Hai CSV và phiên mở lại từ MongoDB thử |
 
 ## 14.2. Mẫu ghi nhận một thay đổi
 
@@ -1080,13 +1084,13 @@ Trước khi sửa, mô tả dữ liệu tái hiện và kết quả mong đợi
 
 ## 15.1. Mở ứng dụng
 
-Mở [Khoi-dong.cmd](../Khoi-dong.cmd) từ thư mục gốc. Nếu có `.venv`, tập lệnh ưu tiên Python ở đó. Nếu thiếu thư viện, tập lệnh gọi pip theo [requirements.txt](../requirements.txt). MongoDB cần được cài riêng hoặc có URI tới kho hỗ trợ giao dịch. Lỗi kho không ngăn chức năng xếp và xuất lịch trong phiên hiện tại.
-
-Để chuẩn bị một môi trường Python tách biệt trên Windows, dùng PowerShell từ thư mục gốc.
+Cài Node.js từ 22.12 kèm npm và Python từ 3.11. Cần MongoDB Server hoặc một URI replica set để lưu lịch sử. Nhấp [Khoi-dong.cmd](../Khoi-dong.cmd). Lần đầu cần mạng để tải thư viện. Lần sau, app.mts kiểm tra phiên bản phụ thuộc và thời gian sửa mã để quyết định khi nào cần biên dịch.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+npm ci
+npm run build
 .\Khoi-dong.cmd
 ```
 
@@ -1096,23 +1100,23 @@ python -m venv .venv
 
 | Tên | Bên đọc | Khi dùng |
 |---|---|---|
-| `EXAM_DATA` | launcher và storage_mongo | Chọn thư mục dữ liệu. Mặc định là `.runtime` |
+| `EXAM_DATA` | launcher và infra/mongo.ts | Chọn thư mục dữ liệu. Mặc định là `.runtime` |
 | `EXAMDESK_PORT` | launcher | Chỉ định cổng HTTP. Nếu không đặt, thử 13790 rồi tìm cổng trống |
-| `EXAMDESK_AUTO_EXIT` | app/main.py | Launcher đặt theo chế độ mở cửa sổ |
-| `MONGOD_PATH` | storage_mongo | Chỉ vị trí chương trình mongod nếu máy cài ở chỗ khác |
-| `MONGO_PORT` | storage_mongo | Chọn cổng MongoDB cục bộ. Tác động tới thư mục dữ liệu được mở |
-| `MONGODB_URI` | storage_mongo | Dùng kho ngoài khi được cấu hình. Giữ kín thông tin kết nối |
+| `EXAMDESK_AUTO_EXIT` | `session.service.ts` | Launcher đặt theo chế độ mở cửa sổ |
+| `MONGOD_PATH` | infra/mongo.ts | Chỉ vị trí chương trình mongod nếu máy cài ở chỗ khác |
+| `MONGO_PORT` | infra/mongo.ts | Chọn cổng MongoDB cục bộ. Tác động tới thư mục dữ liệu được mở |
+| `MONGODB_URI` | infra/mongo.ts | Dùng kho ngoài khi được cấu hình. Giữ kín thông tin kết nối |
 | `RL_MODEL_DIR` | rl_policy | Chọn thư mục có manifest và trọng số đi kèm |
 
 ## 15.3. Chu trình dừng và mở lại
 
-`scripts/Dung.cmd` gọi `app.py --stop`. Launcher đọc mã tiến trình và cổng của phiên, xác minh qua heartbeat rồi yêu cầu máy chủ dừng. Máy chủ dừng tiến trình con còn chạy và kiểm tra trước khi đóng MongoDB do ứng dụng quản lý. Với kho ngoài, vòng đời cơ sở dữ liệu do người vận hành quản lý.
+`scripts/Dung.cmd` gọi `node dist/backend/app/launcher.js --stop`. Launcher đọc mã tiến trình và cổng của phiên, xác minh qua heartbeat rồi yêu cầu máy chủ dừng. Máy chủ dừng tiến trình con còn chạy và kiểm tra trước khi đóng MongoDB do ứng dụng quản lý. Với kho ngoài, vòng đời cơ sở dữ liệu do người vận hành quản lý.
 
 Trước khi dừng, hãy chờ các lượt cần giữ hoàn tất, kiểm tra trạng thái lưu và giải quyết các gói đang chờ. Đồng hồ tự đóng không bảo vệ dữ liệu chưa ghi khi người dùng buộc dừng tiến trình.
 
 ## 15.4. CI và kiểm tra trước phát hành
 
-[ci.yml](../.github/workflows/ci.yml) khai báo trình chạy Windows, Node cho sáu bài kiểm thử giao diện và Python cho ba nhóm kiểm thử. Quy trình kiểm tra dự án được kích hoạt khi đẩy mã, tạo yêu cầu hợp nhất hoặc chạy thủ công. Kết quả nêu trong báo cáo đến từ lần chạy cục bộ. Chưa xác nhận kết quả của dịch vụ CI từ xa.
+[ci.yml](../.github/workflows/ci.yml) cài phụ thuộc, chạy ESLint, biên dịch TypeScript, rồi chạy Jest, Vitest và unittest trên Windows. Thử nghiệm Chrome và kiểm tra bản HTML chạy riêng. Nhóm tích hợp MongoDB cần mongod. Bài đối chiếu huấn luyện cần PyTorch.
 
 Các trường hợp phụ thuộc mongod hoặc PyTorch cần được xem riêng trong nhật ký. Một lần chạy có ca bỏ qua không chứng minh các chức năng đó đã được thử. Kịch bản điều khiển Chrome và kiểm tra HTML là các phép kiểm tra bổ sung ngoài workflow.
 
@@ -1170,13 +1174,13 @@ Các trường hợp phụ thuộc mongod hoặc PyTorch cần được xem riê
 
 | Thời lượng | Thao tác trên màn hình | Điều cần giải thích |
 |---|---|---|
-| 0–30 giây | Mở CMD và vào Trợ giúp | Một lần mở khởi động cửa sổ và máy chủ cục bộ |
+| 0–30 giây | Mở CMD và vào Hướng dẫn nhanh | Một lần mở khởi động cửa sổ và máy chủ cục bộ |
 | 30–75 giây | Bấm Chạy thử với dữ liệu mẫu | 6 môn, 164 sinh viên, 202 lượt đăng ký, 3 phòng |
 | 75–120 giây | Chỉ Toán và Web | 19 người chung tạo một cạnh. Toán phải chia phòng |
 | 120–165 giây | Tiếp tục, xem tùy chọn, chạy mặc định | Hai thuật toán nhân hai seed tạo bốn lượt |
 | 165–210 giây | Đối chiếu điểm và thử bật RL | Tính P theo bốn thành phần, chỉ nhận lịch hợp lệ giảm điểm |
 | 210–255 giây | Xem kết quả và tải hai CSV | Một dòng môn có thể tương ứng nhiều dòng phòng |
-| 255–300 giây | Mở lại Lịch sử và lưu đồ | Python đọc bản lưu mà không giải lại. Chỉ vị trí HTTP, tiến trình và DB |
+| 255–300 giây | Mở lại Lịch sử và lưu đồ | NestJS đọc bản lưu qua Mongoose mà không giải lại. Chỉ vị trí HTTP, tiến trình và DB |
 
 Nếu điều kiện demo hạn chế, có thể dùng sẵn lịch trong kho thử và bảng ở mục 10.3. Nêu rõ khi nào đang xem bản lưu, khi nào vừa tạo đợt mới.
 
@@ -1230,7 +1234,7 @@ Xác định màn hình, thao tác, trạng thái đầu vào và tệp đầu t
 
 | Nội dung | Nguồn bằng chứng | Kết luận cho phép |
 |---|---|---|
-| Các lớp và dữ liệu đi qua | Mã Python, JavaScript và lưu đồ | Có thể lần từ nút chạy đến kết quả |
+| Các lớp và dữ liệu đi qua | Mã TypeScript, Python và lưu đồ | Có thể lần từ nút chạy đến kết quả |
 | Điều kiện lịch hợp lệ | Bộ kiểm định và ca thử | Áp dụng trong phạm vi dữ liệu và luật đã khai báo |
 | Lịch sáu môn | Chạy thử CMD, Chrome và MongoDB tách biệt | Luồng chính hoạt động trên bộ mẫu |
 | Mô hình được chọn ở tập 24 | Manifest kèm dự án | Thông tin của phiên bản đã lưu, chưa huấn luyện lại trong lần rà soát |
@@ -1254,7 +1258,7 @@ Giữ bộ giải truyền thống làm đường cơ sở. Bật RL khi cần �
 | Vì sao tổng ghế đủ vẫn thất bại? | 03.3–03.4 | Nêu được ví dụ phòng máy hoặc giám thị |
 | Một ca liền kề tính bao nhiêu điểm? | 03.5 | Tính được 3 + 1 cho mỗi sinh viên chung |
 | Vì sao 4 lượt chưa chắc ra 4 lịch khác nhau? | 03.6 | Giải thích tác dụng seed và thuật toán xác định |
-| Lịch đi qua những tệp nào? | 07.2, phụ lục A | Lần được từ hooks/solver.js đến MongoDB rồi trở lại |
+| Lịch đi qua những tệp nào? | 07.2, phụ lục A | Lần được từ hooks/useExam.ts đến MongoDB rồi trở lại |
 | Vì sao 100% tiến độ vẫn phải chờ? | 07.6, 08 | Phân biệt xong lượt và xong lưu |
 | RL có thể làm sai lịch không? | 09 | Nêu được mặt nạ, kiểm định lại và giữ lịch gốc |
 | RL có luôn tốt nhất không? | 12.3 | So sánh điểm và thời gian với hai đối chứng |
@@ -1283,54 +1287,54 @@ Mỗi mã dưới đây tương ứng với một ô trong [lưu đồ](legacy/l
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 01 | **Mở ứng dụng** · Người dùng nhấp đúp tập lệnh tại thư mục gốc. | CMD chọn Python, kiểm tra thư viện rồi gọi app.py. Launcher đọc cấu hình và dùng lại phiên đang chạy hoặc mở FastAPI qua Uvicorn. | Ứng dụng tìm phiên cục bộ còn hoạt động hoặc mở máy chủ mới. | [Khoi-dong.cmd](../Khoi-dong.cmd) |
-| 02 | **Mở cửa sổ** · Địa chỉ 127.0.0.1 và cổng mà launcher chọn. | Launcher xác minh PID qua heartbeat rồi mở cửa sổ. FastAPI trả index.html. Trình duyệt nạp CSS và các mô-đun JavaScript qua app.js. | boot() dựng giao diện và thanh điều hướng. | [app.js](../src/frontend/src/app.js) |
-| 03 | **Kiểm tra phiên** · Giao diện gọi POST /api/init. | Python kiểm tra kho lưu lịch sử và trạng thái tệp mô hình. Mỗi 5 giây cửa sổ gửi heartbeat. | dbReady, dbError, rlReady và rlVersion. | [api.js](../src/frontend/src/services/api.js) |
-| 04 | **Chọn đầu vào** · Môn thi, ca, phòng và danh sách đăng ký. | Nhập trực tiếp, đọc các tệp CSV và DIMACS hoặc dùng GET /api/sample. Bộ mẫu có 6 môn, 4 ca và 3 phòng. | Các bảng có thể sửa trong cửa sổ hiện tại. | [home.js](../src/frontend/src/screens/home.js) |
-| 05 | **Đọc tệp** · Nội dung tệp đã chọn. Bước này dành cho người dùng nhập tệp. | POST /api/intake/parse gọi intake.handle. Python nhận diện cột, ánh xạ đỉnh đồ thị và kiểm tra tham chiếu. | Các dòng môn, ca và phòng được đưa về biểu mẫu. | [intake.py](../src/backend/src/services/intake.py) |
-| 06 | **Rà soát bảng** · Người dùng chọn Tiếp tục xếp lịch. | proceedToReview kiểm tra có môn, phòng, ca và chuyển về đúng bảng khi thiếu. | Bộ dữ liệu tạm sẵn sàng để chuẩn hóa. | [editor.js](../src/frontend/src/screens/editor.js) |
+| 01 | **Mở ứng dụng** · Người dùng nhấp đúp tập lệnh tại thư mục gốc. | CMD kiểm tra Node.js và Python. app.mts cài đúng phụ thuộc npm, biên dịch khi cần và gọi launcher.ts đã biên dịch. | Ứng dụng tìm phiên cục bộ còn hoạt động hoặc mở máy chủ mới. | [Khoi-dong.cmd](../Khoi-dong.cmd) |
+| 02 | **Mở cửa sổ** · Địa chỉ 127.0.0.1 và cổng mà launcher chọn. | Launcher kiểm tra PID qua heartbeat. NestJS phục vụ dist/frontend. React dựng Layout và kết nối Zustand với TanStack Query. | Cửa sổ ExamDesk mở ở trang Tổng quan. | [app.tsx](../src/frontend/src/app.tsx) |
+| 03 | **Kiểm tra phiên** · Giao diện gọi POST /api/init. | NestJS kiểm tra kho lưu lịch sử và trạng thái tệp mô hình. Mỗi 5 giây cửa sổ gửi heartbeat. | dbReady, dbError, rlReady và rlVersion. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| 04 | **Chọn đầu vào** · Môn thi, ca, phòng và danh sách đăng ký. | Nhập trực tiếp, đọc các tệp CSV và DIMACS hoặc dùng GET /api/sample. Bộ mẫu có 6 môn, 4 ca và 3 phòng. | Các bảng có thể sửa trong cửa sổ hiện tại. | [Home.tsx](../src/frontend/src/screens/Home.tsx) |
+| 05 | **Đọc tệp** · Nội dung tệp đã chọn. Bước này dành cho người dùng nhập tệp. | POST /api/intake/parse gọi intake.handle. Python nhận diện cột, ánh xạ đỉnh đồ thị và kiểm tra tham chiếu. | Các dòng môn, ca và phòng được đưa về biểu mẫu. | [Sources.tsx](../src/frontend/src/screens/Sources.tsx) |
+| 06 | **Rà soát bảng** · Người dùng chọn Tiếp tục xếp lịch. | proceedToReview kiểm tra có môn, phòng, ca và chuyển về đúng bảng khi thiếu. | Bộ dữ liệu tạm sẵn sàng để chuẩn hóa. | [Editor.tsx](../src/frontend/src/screens/Editor.tsx) |
 
 ## 07–13 · Giao diện gửi
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 07 | **Chuẩn hóa ca** · Ngày dạng ngày/tháng/năm, giờ bắt đầu và số giám thị. | Đổi ngày sang dạng ISO, phát hiện giờ trùng trong ngày và kiểm tra mỗi ngày có 2–6 ca. | Mảng slots xếp theo thời gian. | [review.js](../src/frontend/src/hooks/review.js) |
-| 08 | **Kiểm tra phòng** · Mã phòng, tòa nhà, số ghế, loại phòng và ca mở. | Kiểm tra từng ô rồi mở rộng ô ca trống thành danh sách tất cả ca. | Mảng rooms có availableSlotIds. | [review.js](../src/frontend/src/hooks/review.js) |
-| 09 | **Kiểm tra môn** · Bảng môn và các ca đã chuẩn hóa. | POST /api/intake/validate gọi read_grid. Python kiểm tra mã, sĩ số, đăng ký và các cặp cần tách ca. | rows chứa dữ liệu đúng kiểu và danh sách studentIds. | [intake.py](../src/backend/src/services/intake.py) |
-| 10 | **Ghép dữ liệu** · Các dòng đã kiểm tra, phòng, ca và định mức giám thị. | Tách mỗi studentId thành một đăng ký gắn với courseId. Sĩ số độc lập vẫn được giữ nếu thiếu danh sách. | state.preparedCatalog có courses, enrollments, slots, rooms và invigilatorsPerRoom. | [review.js](../src/frontend/src/hooks/review.js) |
-| 11 | **Chọn thuật toán** · Màn hình rà soát và mục tùy chọn thuật toán. | Mặc định thử DSATUR và WP với seed 17 và 31, giới hạn 20 giây mỗi lượt. RL là tùy chọn. | Cấu hình đi cùng bản dữ liệu vừa kiểm tra. | [review.js](../src/frontend/src/screens/review.js) |
-| 12 | **Khóa lần gửi** · Người dùng bấm Bắt đầu xếp lịch tự động. | runSolverStream kiểm tra state.solving, khóa nút và đổi thời gian từ giây sang mili giây. | Thanh tiến độ bắt đầu từ 0 trên tổng số lượt. | [solver.js](../src/frontend/src/hooks/solver.js) |
-| 13 | **Gửi yêu cầu** · Đối tượng catalog và config. | hooks/solver.js gọi api.solve. services/api.js mã hóa catalog và config thành JSON, đặt Content-Type và gửi POST cùng nguồn. | Python nhận một yêu cầu và sẽ truyền nhiều sự kiện trong cùng phản hồi. | [api.js](../src/frontend/src/services/api.js) |
+| 07 | **Chuẩn hóa ca** · Ngày dạng ngày/tháng/năm, giờ bắt đầu và số giám thị. | Đổi ngày sang dạng ISO, phát hiện giờ trùng trong ngày và kiểm tra mỗi ngày có 2–6 ca. | Mảng slots xếp theo thời gian. | [catalog.ts](../src/frontend/src/services/catalog.ts) |
+| 08 | **Kiểm tra phòng** · Mã phòng, tòa nhà, số ghế, loại phòng và ca mở. | Kiểm tra từng ô rồi mở rộng ô ca trống thành danh sách tất cả ca. | Mảng rooms có availableSlotIds. | [catalog.ts](../src/frontend/src/services/catalog.ts) |
+| 09 | **Kiểm tra môn** · Bảng môn và các ca đã chuẩn hóa. | POST /api/intake/validate gọi read_grid. Python kiểm tra mã, sĩ số, đăng ký và các cặp cần tách ca. | rows chứa dữ liệu đúng kiểu và danh sách studentIds. | [catalog.ts](../src/frontend/src/services/catalog.ts) |
+| 10 | **Ghép dữ liệu** · Các dòng đã kiểm tra, phòng, ca và định mức giám thị. | Tách mỗi studentId thành một đăng ký gắn với courseId. Sĩ số độc lập vẫn được giữ nếu thiếu danh sách. | state.prepared có courses, enrollments, slots, rooms và invigilatorsPerRoom. | [catalog.ts](../src/frontend/src/services/catalog.ts) |
+| 11 | **Chọn thuật toán** · Màn hình rà soát và mục tùy chọn thuật toán. | Mặc định thử DSATUR và WP với seed 17 và 31, giới hạn 20 giây mỗi lượt. RL là tùy chọn. | Cấu hình đi cùng bản dữ liệu vừa kiểm tra. | [Review.tsx](../src/frontend/src/screens/Review.tsx) |
+| 12 | **Khóa lần gửi** · Người dùng bấm Bắt đầu xếp lịch tự động. | useExam.run kiểm tra busy, khóa nút và đổi thời gian từ giây sang mili giây. | Thanh tiến độ bắt đầu từ 0 trên tổng số lượt. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| 13 | **Gửi yêu cầu** · Đối tượng catalog và config. | hooks/useExam.ts gọi api.solve. services/api.ts mã hóa catalog và config thành JSON, đặt Content-Type và gửi POST cùng nguồn. | NestJS nhận yêu cầu và sẽ truyền nhiều sự kiện trong cùng phản hồi. | [api.ts](../src/frontend/src/services/api.ts) |
 
-## 14–19 · FastAPI tiếp nhận
+## 14–19 · NestJS tiếp nhận
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 14 | **Nhận HTTP** · POST /api/solve/stream. | Uvicorn nhận HTTP trên 127.0.0.1. Middleware LocalOnly kiểm tra Host và Origin trước khi FastAPI chọn router. | Yêu cầu hợp lệ được chuyển đến API xếp lịch. | [main.py](../src/backend/app/main.py) |
-| 15 | **Kiểm tra DTO** · Đường dẫn xếp lịch và hai đối tượng dữ liệu. | FastAPI ghép đường dẫn với hàm solve. Pydantic kiểm tra SolveRequest. Hàm trả StreamingResponse để chuyển từng dòng NDJSON. | stream_solve_events bắt đầu xử lý đợt. | [scheduling.py](../src/backend/src/api/scheduling.py) |
-| 16 | **Đặt mã đợt** · Danh mục đã chuẩn hóa và cấu hình. | Tạo mã UUID cho lần chạy. Đặt semesterId kỹ thuật bằng mã này và catalogVersion bằng 1 trong snapshot. | Dữ liệu cho bộ giải gồm snapshot và config. | [scheduling.py](../src/backend/src/services/scheduling.py) |
-| 17 | **Kiểm tra lượt chạy** · Trạng thái active_proc của máy chủ. | proc_lock bảo vệ việc kiểm tra tiến trình và tạo tiến trình mới. | Đợt được chạy nếu chưa có bộ giải đang hoạt động. | [scheduling.py](../src/backend/src/services/scheduling.py) |
-| 18 | **Mở bộ giải** · Trình thông dịch hiện tại và đường dẫn solve.py. | start_python mở mô-đun services.solve bằng đúng Python của ứng dụng. stdin nhận JSON, stdout trả từng dòng, stderr đi theo nhật ký. | Máy chủ giữ tham chiếu để có thể dừng bộ giải. | [scheduling.py](../src/backend/src/services/scheduling.py) |
-| 19 | **Chuyển dữ liệu** · Chuỗi JSON UTF-8 của một đợt. | Máy chủ ghi dữ liệu rồi đóng stdin. Bắt đầu nhánh W1 để tính lịch và nhánh 20 để đọc sự kiện. | Hai nhánh cùng phục vụ một đợt, gặp nhau ở bước 29. | [scheduling.py](../src/backend/src/services/scheduling.py) |
+| 14 | **Nhận HTTP** · POST /api/solve/stream. | NestJS dùng Express nhận yêu cầu trên 127.0.0.1. LocalMiddleware kiểm tra Host và Origin trước khi phân tích dữ liệu. | Yêu cầu hợp lệ được chuyển đến API xếp lịch. | [main.ts](../src/backend/app/main.ts) |
+| 15 | **Kiểm tra DTO** · Đường dẫn xếp lịch và hai đối tượng dữ liệu. | ResponsePolicy gắn mã yêu cầu. ValidationPipe kiểm tra SolveDto bằng class-validator. SchedulingController mở luồng phản hồi và gọi SolverService.solve. | SolverService.solve bắt đầu xử lý đợt. | [scheduling.controller.ts](../src/backend/src/api/scheduling.controller.ts) |
+| 16 | **Đặt mã đợt** · Danh mục đã chuẩn hóa và cấu hình. | Tạo mã UUID cho lần chạy. Đặt semesterId kỹ thuật bằng mã này và catalogVersion bằng 1 trong snapshot. | Dữ liệu cho bộ giải gồm snapshot và config. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
+| 17 | **Kiểm tra lượt chạy** · Trạng thái active_proc của máy chủ. | SolverService kiểm tra current rồi gán tiến trình ngay trước lần chờ đầu tiên. Nếu đã bận, trả sự kiện error cho yêu cầu sau. | Đợt được chạy nếu chưa có bộ giải đang hoạt động. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
+| 18 | **Mở bộ giải** · Trình thông dịch hiện tại và đường dẫn solve.py. | Node.js dùng child_process.spawn gọi mô-đun Python services.solve. Tiến trình tách riêng cho phép dừng đợt đang chạy. | Máy chủ giữ tham chiếu để có thể dừng bộ giải. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
+| 19 | **Chuyển dữ liệu** · Chuỗi JSON UTF-8 của một đợt. | Máy chủ ghi dữ liệu rồi đóng stdin. Bắt đầu nhánh W1 để tính lịch và nhánh 20 để đọc sự kiện. | Hai nhánh cùng phục vụ một đợt, gặp nhau ở bước 29. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
 
 ## 20–23 · Truyền sự kiện
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 20 | **Đọc sự kiện** · stdout của solve.py trong khi các lượt chạy. | Máy chủ phân biệt progress, result và error. Mỗi tiến độ hợp lệ cập nhật mốc hoạt động. | Số lượt đã xử lý và thông báo hiện tại. | [scheduling.py](../src/backend/src/services/scheduling.py) |
-| 21 | **Truyền tiến độ** · Một sự kiện progress. | StreamingResponse nhận từng dòng từ stream_solve_events. Uvicorn chuyển ngay tới cửa sổ mà không chờ đủ các lượt. | Cửa sổ có thể đọc khi bộ giải còn chạy. | [scheduling.py](../src/backend/src/api/scheduling.py) |
-| 22 | **Xử lý lệnh dừng** · Người dùng có thể bấm Dừng xếp lịch hoặc Esc. | POST /api/solve/cancel đặt cờ và dừng tiến trình con nếu còn chạy. Nếu không hủy, hệ thống tiếp tục đọc. | Đợt đã dừng có trạng thái CANCELLED và danh sách lượt trống. | [scheduling.py](../src/backend/src/api/scheduling.py) |
-| 23 | **Chuyển phản hồi** · Thông báo tiến độ, lỗi hoặc kết quả sau bước W16. | Uvicorn trả HTTP/1.1 dạng chunked trên cùng kết nối. Một bản ghi NDJSON có thể bị chia giữa nhiều phần. | Trình duyệt nhận dần các byte UTF-8. | [scheduling.py](../src/backend/src/api/scheduling.py) |
+| 20 | **Đọc sự kiện** · stdout của solve.py trong khi các lượt chạy. | Máy chủ phân biệt progress, result và error. Mỗi tiến độ hợp lệ cập nhật mốc hoạt động. | Số lượt đã xử lý và thông báo hiện tại. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
+| 21 | **Truyền tiến độ** · Một sự kiện progress. | Controller duyệt từng sự kiện. Express ghi một dòng NDJSON và chờ drain nếu vùng đệm gửi đã đầy. | Cửa sổ có thể đọc khi bộ giải còn chạy. | [scheduling.controller.ts](../src/backend/src/api/scheduling.controller.ts) |
+| 22 | **Xử lý lệnh dừng** · Người dùng có thể bấm Dừng xếp lịch hoặc Esc. | POST /api/solve/cancel đặt cờ và dừng tiến trình con nếu còn chạy. Nếu không hủy, hệ thống tiếp tục đọc. | Đợt đã dừng có trạng thái CANCELLED và danh sách lượt trống. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
+| 23 | **Chuyển phản hồi** · Thông báo tiến độ, lỗi hoặc kết quả sau bước W16. | Express trả HTTP/1.1 dạng chunked trên cùng kết nối. Một bản ghi NDJSON có thể bị chia giữa nhiều phần. | Trình duyệt nhận dần các byte UTF-8. | [scheduling.controller.ts](../src/backend/src/api/scheduling.controller.ts) |
 
 ## 24–28 · Theo dõi tiến độ
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 24 | **Đọc phản hồi** · Đối tượng Response từ yêu cầu ở bước 13. | Kiểm tra mã HTTP và lấy bộ đọc từ resp.body. | ReadableStream cung cấp từng phần dữ liệu. | [solver.js](../src/frontend/src/hooks/solver.js) |
-| 25 | **Giải mã UTF-8** · Các byte nhận qua reader.read(). | readEvents ghép các đoạn byte bằng TextDecoder, tách từng dòng hoàn chỉnh rồi gọi JSON.parse. | Mỗi dòng trở thành một sự kiện có trường type. | [stream.js](../src/frontend/src/services/stream.js) |
-| 26 | **Cập nhật tiến độ** · progress gồm finished, total và message. | Cập nhật nội dung, bộ đếm và chiều rộng thanh tiến độ. Không vẽ lại bảng cấu hình sau mỗi lượt. | Ví dụ 3 trong 4 lượt tương ứng 75%. | [solver.js](../src/frontend/src/hooks/solver.js) |
-| 27 | **Phân loại kết quả** · Các giá trị type từ luồng. | progress tiếp tục chờ. error hiển thị thông báo. result chuyển dữ liệu sang bước xử lý kết quả. | Cửa sổ giữ được dữ liệu nhập và trạng thái chạy. | [solver.js](../src/frontend/src/hooks/solver.js) |
-| 28 | **Chờ kết quả cuối** · Máy chủ hoàn thành hoặc đã thử lưu lịch sử. | Cửa sổ nhận sự kiện cuối qua chính kết nối ở bước 13. Không cần gọi lặp API để hỏi trạng thái. | Mã đợt, danh sách lượt, trạng thái lưu và gói chờ lưu nếu có. | [solver.js](../src/frontend/src/hooks/solver.js) |
+| 24 | **Đọc phản hồi** · Đối tượng Response từ yêu cầu ở bước 13. | Kiểm tra mã HTTP và lấy bộ đọc từ resp.body. | ReadableStream cung cấp từng phần dữ liệu. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| 25 | **Giải mã UTF-8** · Các byte nhận qua reader.read(). | readEvents ghép các đoạn byte bằng TextDecoder, tách từng dòng hoàn chỉnh rồi gọi JSON.parse. | Mỗi dòng trở thành một sự kiện có trường type. | [api.ts](../src/frontend/src/services/api.ts) |
+| 26 | **Cập nhật tiến độ** · progress gồm finished, total và message. | useExam cập nhật progress trong Zustand. React dựng thanh tiến độ và số lượt đã hoàn tất. | Ví dụ 3 trong 4 lượt tương ứng 75%. | [Review.tsx](../src/frontend/src/screens/Review.tsx) |
+| 27 | **Phân loại kết quả** · Các giá trị type từ luồng. | progress tiếp tục chờ. error hiển thị thông báo. result chuyển dữ liệu sang bước xử lý kết quả. | Cửa sổ giữ được dữ liệu nhập và trạng thái chạy. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| 28 | **Chờ kết quả cuối** · Máy chủ hoàn thành hoặc đã thử lưu lịch sử. | Cửa sổ nhận sự kiện cuối qua chính kết nối ở bước 13. Không cần gọi lặp API để hỏi trạng thái. | Mã đợt, danh sách lượt, trạng thái lưu và gói chờ lưu nếu có. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
 
 ## W1–W4 · Chuẩn bị đợt
 
@@ -1364,24 +1368,24 @@ Mỗi mã dưới đây tương ứng với một ô trong [lưu đồ](legacy/l
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
 | W13 | **Xếp hạng các lượt** · Các lượt kết thúc theo thứ tự thực tế. | Phát progress sau mỗi lượt. Khi đủ lượt, ưu tiên thành công, ít ca, điểm thấp, thời gian ngắn, rồi tên thuật toán và seed. | Tiến trình con ghi result ra stdout. | [solve.py](../src/backend/src/services/solve.py) |
-| W14 | **Chuẩn bị lưu** · Máy chủ nhận kết quả từ tiến trình con. | Gắn mã đợt, catalog, config, runs và trạng thái. storage.save tính SHA-256 để đối chiếu khi thử lưu lại. | Gói lưu cho MongoDB. | [scheduling.py](../src/backend/src/services/scheduling.py) |
-| W15 | **Ghi MongoDB** · Gói dữ liệu cùng danh sách lượt đã sắp. | Lưu bản dữ liệu vào native_history và một tài liệu cho mỗi lượt vào native_runs. Commit với chế độ majority. | Xác nhận giao dịch hoặc thông báo chưa lưu. | [storage.py](../src/backend/src/repositories/storage.py) |
-| W16 | **Trả về cửa sổ** · Kết quả xếp lịch và kết quả ghi dữ liệu. | services/scheduling.py bổ sung saved, saveError và pendingSave. FastAPI trả sự kiện result trên luồng hiện có để giao diện hiển thị. | Bước 29 hiển thị lịch và tình trạng lưu. | [scheduling.py](../src/backend/src/services/scheduling.py) |
+| W14 | **Chuẩn bị lưu** · Máy chủ nhận kết quả từ tiến trình con. | SolverService gom catalog, config, runs và trạng thái. HistoryService kiểm tra tính nhất quán. Repository tính SHA-256 để chống lưu trùng. | Gói lưu cho MongoDB. | [history.service.ts](../src/backend/src/services/history.service.ts) |
+| W15 | **Ghi MongoDB** · Gói dữ liệu cùng danh sách lượt đã sắp. | HistoryRepository dùng giao dịch Mongoose để ghi native_history và từng native_runs. Khi một thao tác lỗi, giao dịch hoàn tác. | Xác nhận giao dịch hoặc thông báo chưa lưu. | [history.repository.ts](../src/backend/src/repositories/history.repository.ts) |
+| W16 | **Trả về cửa sổ** · Kết quả xếp lịch và kết quả ghi dữ liệu. | services/solver.service.ts bổ sung saved, saveError và pendingSave. NestJS trả sự kiện result trên luồng hiện có để giao diện hiển thị. | Bước 29 hiển thị lịch và tình trạng lưu. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
 
 ## 29–32 · Xem và xuất lịch
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 29 | **Nhận lịch** · result chứa runs, status, saved và pendingSave. | Giữ các gói chưa lưu trong hàng đợi của cửa sổ. Chọn lượt thành công có lịch để hiển thị. | Trang kết quả hoặc thông báo chưa tìm được lịch. | [solver.js](../src/frontend/src/hooks/solver.js) |
-| 30 | **So sánh phương án** · Các lượt đã được sắp thứ tự ở bước W13. | Giao diện cho đổi phương án, lọc theo môn, ca hoặc phòng và so sánh điểm phạt. | Lịch đang chọn và bản dữ liệu đi cùng để xuất tệp. | [compare.js](../src/frontend/src/screens/compare.js) |
-| 31 | **Xuất CSV** · Lịch được chọn, catalog và cờ byRoom. | POST /api/export/csv tạo CSV UTF-8 có BOM. Mỗi dòng là một môn hoặc một lần gán phòng. | Với bộ mẫu có 6 dòng môn và 7 dòng phân phòng. | [export.py](../src/backend/src/services/export.py) |
-| 32 | **Mở lịch sử** · GET /api/history và mã đợt do người dùng chọn. | GET /api/history/{id} đọc bản dữ liệu, cấu hình và các lượt đã lưu. Người dùng có thể xem và xuất lại. | Lịch cũ mở được mà không phải chạy lại bộ giải. | [history.js](../src/frontend/src/screens/history.js) |
+| 29 | **Nhận lịch** · result chứa runs, status, saved và pendingSave. | Giữ các gói chưa lưu trong hàng đợi của cửa sổ. Chọn lượt thành công có lịch để hiển thị. | Trang kết quả hoặc thông báo chưa tìm được lịch. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| 30 | **So sánh phương án** · Các lượt đã được sắp thứ tự ở bước W13. | Giao diện cho đổi phương án, lọc theo môn, ca hoặc phòng và so sánh điểm phạt. | Lịch đang chọn và bản dữ liệu đi cùng để xuất tệp. | [Results.tsx](../src/frontend/src/screens/Results.tsx) |
+| 31 | **Xuất CSV** · Lịch được chọn, catalog và cờ byRoom. | POST /api/export/csv tạo CSV UTF-8 có BOM. Mỗi dòng là một môn hoặc một lần gán phòng. | Với bộ mẫu có 6 dòng môn và 7 dòng phân phòng. | [catalog.service.ts](../src/backend/src/services/catalog.service.ts) |
+| 32 | **Mở lịch sử** · GET /api/history và mã đợt do người dùng chọn. | GET /api/history/{id} đọc bản dữ liệu, cấu hình và các lượt đã lưu. Người dùng có thể xem và xuất lại. | Lịch cũ mở được mà không phải chạy lại bộ giải. | [History.tsx](../src/frontend/src/screens/History.tsx) |
 
 <a id="muc-b"></a>
 
 # Phụ lục B. Danh mục tệp và trách nhiệm
 
-Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử và tài liệu. Ghép tiêu đề nhóm với đường dẫn trong bảng để tìm tệp từ thư mục gốc. Cột cuối cho biết các bước sử dụng tệp trên [lưu đồ](legacy/luong-xep-lich-thi.html#thu-muc).
+Danh mục gồm 121 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử và tài liệu. Ghép tiêu đề nhóm với đường dẫn trong bảng để tìm tệp từ thư mục gốc. Cột cuối cho biết các bước sử dụng tệp trên [lưu đồ](legacy/luong-xep-lich-thi.html#thu-muc).
 
 ## Gốc
 
@@ -1390,18 +1394,28 @@ Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | [`.env.example`](../.env.example) | Danh sách biến môi trường có thể ghi vào .env để đổi cổng, vị trí dữ liệu hoặc mô hình. | 01 |
 | [`.gitattributes`](../.gitattributes) | Quy định xuống dòng cho tập lệnh Windows và mã nguồn. | — |
 | [`.gitignore`](../.gitignore) | Loại môi trường, dữ liệu máy và tệp sinh tự động khỏi Git. | — |
-| [`app.py`](../app.py) | Nhận tham số --no-browser hoặc --stop và chuyển lệnh cho launcher. | 01 |
+| [`app.mts`](../app.mts) | Kiểm tra thư viện npm, biên dịch khi nguồn thay đổi và gọi trình mở phiên Node.js. | 01 |
 | [`config.yaml`](../config.yaml) | Giá trị mặc định cho hai cổng, số luồng giải và thời gian chờ cửa sổ. | 01 |
-| [`Khoi-dong.cmd`](../Khoi-dong.cmd) | Chọn Python, kiểm tra thư viện trong requirements.txt rồi chạy app.py. | 01 |
+| [`eslint.config.mjs`](../eslint.config.mjs) | Kiểm tra mã TypeScript bằng ESLint và typescript-eslint. | — |
+| [`Khoi-dong.cmd`](../Khoi-dong.cmd) | Kiểm tra Node.js, Python và chạy app.mts từ thư mục gốc. | 01 |
+| [`package-lock.json`](../package-lock.json) | Ghim phiên bản phụ thuộc để npm ci tái tạo cùng môi trường. | — |
+| [`package.json`](../package.json) | Phụ thuộc của React, NestJS và các lệnh build, test, lint, format. | 01 |
 | [`pyproject.toml`](../pyproject.toml) | Phiên bản Python, phụ thuộc tùy chọn cho huấn luyện và cách tìm bộ kiểm thử. | — |
 | [`README.md`](../README.md) | Hướng dẫn cài đặt và chạy thử nhanh. | — |
-| [`requirements.txt`](../requirements.txt) | Thư viện cần cho FastAPI, Uvicorn, cấu hình, MongoDB và suy luận. | 01 |
+| [`requirements.txt`](../requirements.txt) | NumPy, Pydantic và PyYAML cho bộ giải Python. | 01 |
+| [`src/backend/tsconfig.json`](../src/backend/tsconfig.json) | Bật TypeScript strict và metadata của decorator cho NestJS. | — |
+
+## src/shared
+
+| Tệp | Tác dụng | Bước liên quan |
+|---|---|---|
+| [`contracts.ts`](../src/shared/contracts.ts) | Kiểu Catalog, Config, Run, Save, HistoryEntry và ba loại sự kiện NDJSON. | 10, 13 |
 
 ## .github
 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
-| [`workflows/ci.yml`](../.github/workflows/ci.yml) | Cài thư viện và chạy các nhóm kiểm thử Python cùng JavaScript trên Windows. | — |
+| [`workflows/ci.yml`](../.github/workflows/ci.yml) | Chạy ESLint, biên dịch, Jest, Vitest và unittest trên Windows. | — |
 
 ## config
 
@@ -1410,7 +1424,7 @@ Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | [`manifests/split-manifest.json`](../config/manifests/split-manifest.json) | Tách nguồn dữ liệu TRAIN, VAL và TEST trước khi tạo biến thể. | — |
 | [`registry/dqn-3c820cb57d49.json`](../config/registry/dqn-3c820cb57d49.json) | Tensor số của mô hình đã duyệt. Đọc kèm model-manifest.json. | — |
 | [`registry/model-manifest.json`](../config/registry/model-manifest.json) | Mã băm, phiên bản, kiến trúc và kết quả thẩm định mô hình mẫu. | W9 |
-| [`settings.py`](../config/settings.py) | Đọc YAML, kiểm tra kiểu dữ liệu, xác định thư mục gốc và nạp .env khi khởi động. | 01 |
+| [`settings.py`](../config/settings.py) | Đọc số luồng giải trong config.yaml và đường dẫn tới gốc dự án. | — |
 | [`training.json`](../config/training.json) | Seed, số lần huấn luyện, dung lượng bộ nhớ và tham số học. | — |
 
 ## docs
@@ -1428,7 +1442,7 @@ Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
 | [`convert.py`](../scripts/convert.py) | Đổi STU và CRS thành CSV, hoặc chuyển đồ thị DIMACS thành JSON để kiểm tra. | — |
-| [`Dung.cmd`](../scripts/Dung.cmd) | Gọi app.py --stop để dừng đúng phiên đã xác minh bằng PID. | — |
+| [`Dung.cmd`](../scripts/Dung.cmd) | Gọi launcher đã biên dịch với --stop để tắt phiên đúng PID. | — |
 | [`ml/dataset.py`](../scripts/ml/dataset.py) | Tạo bộ dữ liệu tổng hợp và kiểm tra các tập dữ liệu không chồng lấn. | — |
 | [`ml/evaluation/compare.py`](../scripts/ml/evaluation/compare.py) | So sánh bảy cách tạo hoặc cải thiện lịch trên tập TEST. | — |
 | [`ml/README.md`](../scripts/ml/README.md) | Hướng dẫn huấn luyện và so sánh các chính sách. | — |
@@ -1439,8 +1453,9 @@ Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
-| [`launcher.py`](../src/backend/app/launcher.py) | Chọn cổng, kiểm tra PID và dùng lại phiên hiện có hoặc mở cửa sổ mới. | 01, 02 |
-| [`main.py`](../src/backend/app/main.py) | Tạo FastAPI, gắn middleware, các router và tệp giao diện. Quản lý Uvicorn và thời điểm tắt. | 02, 14 |
+| [`app.module.ts`](../src/backend/app/app.module.ts) | Đăng ký controller, dịch vụ và kho dữ liệu để NestJS cung cấp các phụ thuộc. | 14 |
+| [`launcher.ts`](../src/backend/app/launcher.ts) | Chọn cổng, xác minh phiên bằng heartbeat, mở cửa sổ hoặc yêu cầu dừng. | 01 |
+| [`main.ts`](../src/backend/app/main.ts) | Khởi tạo NestJS, đăng ký kiểm tra nguồn, DTO, OpenAPI, tệp tĩnh và đóng phiên. | 02, 14 |
 
 ## src/backend/tests
 
@@ -1448,12 +1463,13 @@ Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 |---|---|---|
 | [`__init__.py`](../src/backend/tests/__init__.py) | Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối. | — |
 | [`e2e/__init__.py`](../src/backend/tests/e2e/__init__.py) | Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối. | — |
+| [`e2e/api.spec.ts`](../src/backend/tests/e2e/api.spec.ts) | Jest kiểm tra HTTP thật, DTO, nguồn truy cập, nhập tệp, giải, hủy và CSV. | — |
 | [`e2e/check_exports.py`](../src/backend/tests/e2e/check_exports.py) | Đối chiếu tệp xuất theo môn và theo phòng với dữ liệu đăng ký. | 31 |
-| [`e2e/test_desktop_server.py`](../src/backend/tests/e2e/test_desktop_server.py) | Thử vòng đời máy chủ, API, NDJSON, hủy, lưu lại và xuất CSV. | — |
 | [`integration/__init__.py`](../src/backend/tests/integration/__init__.py) | Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối. | — |
+| [`integration/mongo.spec.ts`](../src/backend/tests/integration/mongo.spec.ts) | Đọc lịch cũ, thử lưu trùng và kiểm tra giao dịch trên MongoDB tạm. | — |
 | [`integration/test_solver.py`](../src/backend/tests/integration/test_solver.py) | Chạy tiến trình thật, kiểm tra sự kiện và điều kiện giữ lịch gốc. | — |
-| [`integration/test_storage.py`](../src/backend/tests/integration/test_storage.py) | Kiểm tra giao dịch và bảo vệ lịch sử bằng kho MongoDB thử riêng. | — |
 | [`unit/__init__.py`](../src/backend/tests/unit/__init__.py) | Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối. | — |
+| [`unit/backend.spec.ts`](../src/backend/tests/unit/backend.spec.ts) | Kiểm tra cổng, dữ liệu mẫu, mã băm và định dạng CSV. | — |
 | [`unit/test_course_input.py`](../src/backend/tests/unit/test_course_input.py) | Kiểm tra thời lượng, xung đột và sĩ số từ nhiều nguồn. | — |
 | [`unit/test_intake.py`](../src/backend/tests/unit/test_intake.py) | Kiểm tra tệp và bảng nhập, bao gồm vị trí lỗi. | — |
 | [`unit/test_parsers.py`](../src/backend/tests/unit/test_parsers.py) | Kiểm tra các bộ đọc định dạng dữ liệu. | — |
@@ -1478,7 +1494,7 @@ Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | [`rl_env/environment.py`](../src/backend/src/services/exam_core/rl_env/environment.py) | Biểu diễn trạng thái, che hành động sai và tính phần thưởng. | W10 |
 | [`rooms/__init__.py`](../src/backend/src/services/exam_core/rooms/__init__.py) | Định nghĩa gói Python rooms và các tên có thể nhập từ gói. | — |
 | [`rooms/allocate.py`](../src/backend/src/services/exam_core/rooms/allocate.py) | Tìm tổ hợp phòng, quay lui nếu cần và lập danh sách chỗ cho từng môn. | W7 |
-| [`rooms/capacity.py`](../src/backend/src/services/exam_core/rooms/capacity.py) | Tính giới hạn phòng theo ca, giám thị và số ghế khả dụng. | 08, W3, W7 |
+| [`rooms/capacity.py`](../src/backend/src/services/exam_core/rooms/capacity.py) | Tính giới hạn phòng theo ca, giám thị và số ghế khả dụng. | W3, W7 |
 | [`scoring/__init__.py`](../src/backend/src/services/exam_core/scoring/__init__.py) | Định nghĩa gói Python scoring và các tên có thể nhập từ gói. | — |
 | [`scoring/penalty.py`](../src/backend/src/services/exam_core/scoring/penalty.py) | Đếm bốn thành phần và tính tổng điểm phạt có trọng số. | W8, W12 |
 | [`solvers/__init__.py`](../src/backend/src/services/exam_core/solvers/__init__.py) | Định nghĩa gói Python solvers và các tên có thể nhập từ gói. | — |
@@ -1494,7 +1510,7 @@ Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
-| [`__init__.py`](../src/backend/src/services/rl_policy/__init__.py) | Nạp chính sách, xác minh tệp và giữ lịch gốc khi suy luận thất bại. | 03, W4, W9, W11 |
+| [`__init__.py`](../src/backend/src/services/rl_policy/__init__.py) | Nạp chính sách, xác minh tệp và giữ lịch gốc khi suy luận thất bại. | W4, W9, W11 |
 | [`attention_dqn.py`](../src/backend/src/services/rl_policy/attention_dqn.py) | Mạng PyTorch dùng cơ chế chú ý để chấm các hành động hợp lệ. | W11 |
 | [`checkpoint.py`](../src/backend/src/services/rl_policy/checkpoint.py) | Kiểm tra hình dạng tensor, xuất trọng số và tính Q bằng NumPy. | W11 |
 
@@ -1502,72 +1518,60 @@ Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
-| [`api/history.py`](../src/backend/src/api/history.py) | Liệt kê, đọc, xóa lịch và thực hiện lại gói lưu bị gián đoạn. | 32, W14 |
-| [`api/intake.py`](../src/backend/src/api/intake.py) | Cấp bộ mẫu, đọc tệp và báo chính xác ô dữ liệu nhập sai. | 04, 05, 09 |
-| [`api/scheduling.py`](../src/backend/src/api/scheduling.py) | Nhận lệnh xếp lịch, truyền NDJSON, nhận lệnh dừng và trả tệp CSV. | 15, 21, 22, 23, 31, W16 |
-| [`api/session.py`](../src/backend/src/api/session.py) | Tiếp nhận heartbeat, kiểm tra MongoDB và mô hình, ghi nhận đóng cửa sổ. | 03 |
-| [`dto/requests.py`](../src/backend/src/dto/requests.py) | Mô hình Pydantic cho nhập tệp, bảng, lệnh giải, lưu lại và xuất CSV. | 05, 09, 13, 15 |
-| [`infra/process.py`](../src/backend/src/infra/process.py) | Khởi chạy đúng tiến trình Python trong môi trường ảo để theo dõi và hủy theo PID. | 18 |
-| [`infra/storage_mongo.py`](../src/backend/src/infra/storage_mongo.py) | Chọn đúng thư mục, cổng, replica set và tiến trình MongoDB. | 03, 32, W15 |
-| [`middleware/local.py`](../src/backend/src/middleware/local.py) | Giới hạn Host, kiểm tra Origin và ngăn trình duyệt lưu bản giao diện cũ. | 14 |
-| [`repositories/storage.py`](../src/backend/src/repositories/storage.py) | Đọc, ghi, thử lưu lại và xóa lịch sử theo giao dịch. | 29, 32, W14, W15, W16 |
-| [`schemas/solver.py`](../src/backend/src/schemas/solver.py) | Kiểm tra bản chụp môn, ca, phòng, đăng ký và cấu hình bằng Batch. | 11, 16, W1 |
-| [`services/export.py`](../src/backend/src/services/export.py) | Xuất CSV theo môn hoặc phòng, thêm BOM và xử lý ký tự mở đầu công thức. | 31 |
-| [`services/intake.py`](../src/backend/src/services/intake.py) | Đọc CSV, DIMACS hoặc bảng nhập tay. Báo lỗi theo nguồn, dòng và trường. | 04, 05, 07, 09 |
-| [`services/sample.py`](../src/backend/src/services/sample.py) | Tạo 6 môn, 4 ca và 3 phòng cho chế độ dùng thử. | 04 |
-| [`services/scheduling.py`](../src/backend/src/services/scheduling.py) | Tạo mã đợt, chạy bộ giải riêng, đọc tiến độ và lưu lịch hoặc trả gói chờ. | 15, 16, 17, 18, 19, 20, 21, 28, 29, W13, W14, W16 |
-| [`services/session.py`](../src/backend/src/services/session.py) | Quản lý trạng thái phiên, khóa tiến trình và vòng đời kết nối kho lịch sử. | 03, 17, 22, 32, W14 |
+| [`api/history.controller.ts`](../src/backend/src/api/history.controller.ts) | Liệt kê, đọc, xóa lịch và nhận yêu cầu thử lưu lại. | 32 |
+| [`api/scheduling.controller.ts`](../src/backend/src/api/scheduling.controller.ts) | Cấp mẫu, nhận bảng, điều phối luồng NDJSON và trả hai định dạng CSV. | 05, 09, 15, 21, 22, 23, W16 |
+| [`api/session.controller.ts`](../src/backend/src/api/session.controller.ts) | Nhận heartbeat, khởi tạo, đóng cửa sổ và dừng máy chủ. | 03 |
+| [`dto/requests.ts`](../src/backend/src/dto/requests.ts) | Khai báo DTO và quy tắc class-validator cho JSON gửi tới NestJS. | 15 |
+| [`infra/mongo.ts`](../src/backend/src/infra/mongo.ts) | Mở hoặc dùng lại MongoDB, kiểm tra thư mục và chỉ dừng tiến trình do ứng dụng mở. | 03, W15 |
+| [`infra/settings.ts`](../src/backend/src/infra/settings.ts) | Nạp .env và YAML, tìm trình thông dịch Python dùng để giải và hủy đúng tiến trình. | 01, 18 |
+| [`middleware/local.ts`](../src/backend/src/middleware/local.ts) | Kiểm tra Host và Origin, chặn xóa lịch cũ và chuẩn hóa lỗi HTTP. | 14 |
+| [`middleware/response.interceptor.ts`](../src/backend/src/middleware/response.interceptor.ts) | Gắn mã từng yêu cầu vào phản hồi trước khi controller gửi dữ liệu. | 15 |
+| [`repositories/history.repository.ts`](../src/backend/src/repositories/history.repository.ts) | Lưu mã băm, đọc dữ liệu cũ, kiểm tra đủ lượt và hoàn tác nếu xóa thiếu. | 32, W14, W15 |
+| [`schemas/history.ts`](../src/backend/src/schemas/history.ts) | Định nghĩa hai mô hình Mongoose cho native_history và native_runs. | W15 |
+| [`schemas/solver.py`](../src/backend/src/schemas/solver.py) | Kiểm tra bản chụp môn, ca, phòng, đăng ký và cấu hình bằng Batch. | 16, W1 |
+| [`services/catalog.service.ts`](../src/backend/src/services/catalog.service.ts) | Cấp mẫu 6 môn và xuất CSV có BOM theo môn hoặc theo phòng. | 04, 31 |
+| [`services/history.service.ts`](../src/backend/src/services/history.service.ts) | Kiểm tra tính nhất quán của trạng thái đợt trước khi lưu và xử lý lỗi kho dữ liệu. | 32, W14 |
+| [`services/intake.py`](../src/backend/src/services/intake.py) | Đọc CSV, DIMACS hoặc bảng nhập tay. Báo lỗi theo nguồn, dòng và trường. | 05, 09 |
+| [`services/model_status.py`](../src/backend/src/services/model_status.py) | Kiểm tra phiên bản và khả năng sử dụng mô hình trước khi bật RL. | 03 |
+| [`services/session.service.ts`](../src/backend/src/services/session.service.ts) | Theo dõi cửa sổ, nhịp hoạt động, trạng thái MongoDB và mô hình. | 03 |
 | [`services/solve.py`](../src/backend/src/services/solve.py) | Đọc một đợt từ stdin, kiểm tra đồ thị một lần, phân lượt và phát sự kiện. | 18, 19, 20, W1, W2, W4, W13 |
 | [`services/solve_run.py`](../src/backend/src/services/solve_run.py) | Chạy một cặp thuật toán và seed. So sánh lịch gốc với đề xuất của RL. | W4, W9, W12 |
+| [`services/solver.service.ts`](../src/backend/src/services/solver.service.ts) | Gọi worker bằng child_process.spawn, quản lý một đợt, nhận tiến độ, hủy và gửi gói lưu. | 16, 17, 18, 19, 20, 21, 22, 28, W13, W14, W16 |
 
 ## src/frontend/src
 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
-| [`app.js`](../src/frontend/src/app.js) | Khởi tạo cửa sổ, đăng ký điều hướng và chọn hàm dựng màn hình. | 02 |
-| [`components/icons.js`](../src/frontend/src/components/icons.js) | Dựng biểu tượng SVG và logo. | — |
-| [`components/layout.js`](../src/frontend/src/components/layout.js) | Thanh bên, tiêu đề, nút tiếp tục, chạy lịch, lưu và tải tệp. | 12 |
-| [`components/metrics.js`](../src/frontend/src/components/metrics.js) | Hiển thị các số liệu tóm tắt và thẻ kết quả. | 30 |
-| [`components/notifications.js`](../src/frontend/src/components/notifications.js) | Hiển thị thông báo nhanh và trạng thái của cửa sổ. | 27 |
-| [`components/planner.js`](../src/frontend/src/components/planner.js) | Tạo nhiều ca theo ngày và khung giờ. | 06 |
-| [`components/roster.js`](../src/frontend/src/components/roster.js) | Chỉnh danh sách sinh viên của từng môn. | 06 |
-| [`components/splash.js`](../src/frontend/src/components/splash.js) | Chạy và kết thúc hiệu ứng mở cửa sổ. | 02 |
-| [`components/tables.js`](../src/frontend/src/components/tables.js) | Tạo ba bảng nhập liệu, gắn sự kiện và hiển thị lỗi theo ô. | 06 |
-| [`entities/format.js`](../src/frontend/src/entities/format.js) | Chuyển ngày, tách mã và seed, chuẩn hóa chuỗi và mã hóa ký tự HTML. | 07, 11 |
-| [`entities/state.js`](../src/frontend/src/entities/state.js) | Giữ bản nháp, cấu hình, tiến độ, kết quả và lịch sử. Bỏ kết quả cũ khi sửa dữ liệu. | 10, 29 |
-| [`hooks/editor.js`](../src/frontend/src/hooks/editor.js) | Thêm dòng môn, ca hoặc phòng và đặt con trỏ vào ô nhập. | 06 |
-| [`hooks/events.js`](../src/frontend/src/hooks/events.js) | Đăng ký phím tắt, gửi heartbeat và thông báo khi đóng cửa sổ. | 03 |
-| [`hooks/export.js`](../src/frontend/src/hooks/export.js) | Tạo liên kết tải từ phản hồi CSV theo môn hoặc theo phòng. | 31 |
-| [`hooks/files.js`](../src/frontend/src/hooks/files.js) | Nhận dạng tệp, tải mẫu và ghép dữ liệu đã phân tích vào bản nháp. | 05 |
-| [`hooks/history.js`](../src/frontend/src/hooks/history.js) | Lấy danh sách, mở lại hoặc xóa đợt đã lưu. | 32 |
-| [`hooks/navigation.js`](../src/frontend/src/hooks/navigation.js) | Chuyển màn hình, đặt lại bản nháp và chặn rời màn hình khi đang chạy. | 02 |
-| [`hooks/review.js`](../src/frontend/src/hooks/review.js) | Rà soát ca và phòng, kiểm tra môn rồi ghép catalog để gửi. | 07, 08, 09, 10 |
-| [`hooks/sample.js`](../src/frontend/src/hooks/sample.js) | Đưa bộ dữ liệu mẫu vào vùng làm việc. | 04 |
-| [`hooks/solver.js`](../src/frontend/src/hooks/solver.js) | Khóa gửi, nhận sự kiện xếp lịch, chọn kết quả và thử lưu lại khi cần. | 12, 13, 24, 26, 27, 28, 29, W16 |
-| [`screens/compare.js`](../src/frontend/src/screens/compare.js) | So sánh số ca, điểm phạt và thời gian của các phương án. | 30 |
-| [`screens/editor.js`](../src/frontend/src/screens/editor.js) | Bảng soạn thảo dùng chung cho ba màn hình môn, ca và phòng. | 06 |
-| [`screens/help.js`](../src/frontend/src/screens/help.js) | Hướng dẫn thao tác, phím tắt và dữ liệu mẫu. | — |
-| [`screens/history.js`](../src/frontend/src/screens/history.js) | Hiển thị đợt đã lưu, nút mở và bước xác nhận xóa. | 32 |
-| [`screens/home.js`](../src/frontend/src/screens/home.js) | Trang đầu và lối vào các cách nhập dữ liệu. | 04 |
-| [`screens/results.js`](../src/frontend/src/screens/results.js) | Xem và lọc lịch theo môn, ca hoặc phòng. | 29, 30 |
-| [`screens/review.js`](../src/frontend/src/screens/review.js) | Kiểm tra cấu hình, chọn thuật toán, bật RL, xem tiến độ hoặc dừng. | 11, 22, 26 |
-| [`screens/sources.js`](../src/frontend/src/screens/sources.js) | Vùng kéo thả tệp và sửa dòng CSV bị báo lỗi. | 04 |
-| [`services/api.js`](../src/frontend/src/services/api.js) | Tập trung đường dẫn, phương thức HTTP, mã hóa JSON và gọi fetch. | 03, 05, 09, 13, 22, 24, 31, 32 |
-| [`services/stream.js`](../src/frontend/src/services/stream.js) | Tách từng dòng NDJSON, kể cả khi dữ liệu bị cắt giữa ký tự tiếng Việt. | 23, 25 |
-| [`services/validation.js`](../src/frontend/src/services/validation.js) | Kiểm tra giá trị ô môn, ca và phòng trước khi gửi. | 06, 08 |
+| [`app.tsx`](../src/frontend/src/app.tsx) | Khởi tạo React, QueryClientProvider và bố cục ứng dụng. | 02 |
+| [`components/Layout.tsx`](../src/frontend/src/components/Layout.tsx) | Thanh điều hướng, nút chạy, tải CSV, cảnh báo và trạng thái kết nối. | 02, 12, 22, 31 |
+| [`components/Planner.tsx`](../src/frontend/src/components/Planner.tsx) | Tạo các ca từ khoảng ngày, giờ bắt đầu và giới hạn tài nguyên. | 06 |
+| [`entities/format.ts`](../src/frontend/src/entities/format.ts) | Chuẩn hóa ngày, seed, mã, nhận diện loại tệp và tải dữ liệu. | 05, 07, 11 |
+| [`entities/store.ts`](../src/frontend/src/entities/store.ts) | Kho Zustand giữ bản nháp, bước hiện tại, cấu hình, tiến độ và kết quả đang chọn. | 06, 12, 26, 27, 29 |
+| [`hooks/useExam.ts`](../src/frontend/src/hooks/useExam.ts) | React hook theo dõi phiên bằng TanStack Query, gửi lệnh giải, cập nhật tiến độ và thử lưu lại. | 03, 12, 13, 24, 27, 28, 29, W16 |
+| [`screens/Editor.tsx`](../src/frontend/src/screens/Editor.tsx) | Ba bảng nhập môn, ca, phòng với phân trang, tìm kiếm và sửa danh sách sinh viên. | 06, 08 |
+| [`screens/History.tsx`](../src/frontend/src/screens/History.tsx) | Truy vấn lịch sử, mở lại và xác nhận xóa bằng TanStack Query. | 32 |
+| [`screens/Home.tsx`](../src/frontend/src/screens/Home.tsx) | Tổng quan, nhập dữ liệu mẫu, hướng dẫn và phím tắt. | 04 |
+| [`screens/Results.tsx`](../src/frontend/src/screens/Results.tsx) | Lọc lịch, đối chiếu các lượt và chọn phương án để xuất. | 29, 30 |
+| [`screens/Review.tsx`](../src/frontend/src/screens/Review.tsx) | Chọn thuật toán, seed, thời gian, trọng số, RL và xem tiến độ. | 11, 26 |
+| [`screens/Sources.tsx`](../src/frontend/src/screens/Sources.tsx) | Kéo thả CSV hoặc DIMACS, sửa trực tiếp nội dung và tải mẫu. | 04, 05 |
+| [`services/api.ts`](../src/frontend/src/services/api.ts) | Gọi fetch, ghép dòng UTF-8, đọc lỗi và tải CSV. | 13, 23, 24, 25, 31 |
+| [`services/catalog.ts`](../src/frontend/src/services/catalog.ts) | Kiểm tra ca, phòng, chuẩn hóa kết quả nhập và tạo Catalog. | 07, 08, 09, 10 |
 | [`styles/style.css`](../src/frontend/src/styles/style.css) | Màu sắc, bố cục, bảng nhập liệu và trạng thái tương tác. | 02 |
-| [`types/catalog.js`](../src/frontend/src/types/catalog.js) | Mô tả các kiểu dữ liệu, tiêu đề CSV, bốn nguồn tải lên và chín thuật toán. | 05, 11 |
+| [`types/catalog.ts`](../src/frontend/src/types/catalog.ts) | Kiểu hàng nhập, danh sách màn hình, thuật toán và tiêu đề CSV. | 11 |
 
 ## src/frontend
 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
 | [`assets/campus.png`](../src/frontend/assets/campus.png) | Ảnh nền giao diện. | — |
-| [`assets/ExamDesk.ico`](../src/frontend/assets/ExamDesk.ico) | Biểu tượng cửa sổ và favicon. | 02 |
+| [`assets/ExamDesk.ico`](../src/frontend/assets/ExamDesk.ico) | Biểu tượng cửa sổ và favicon. | — |
 | [`assets/Lucide-LICENSE.txt`](../src/frontend/assets/Lucide-LICENSE.txt) | Điều khoản sử dụng các biểu tượng Lucide. | — |
 | [`assets/mark.png`](../src/frontend/assets/mark.png) | Biểu trưng nền trong suốt dùng trong kiểm tra tài nguyên. | — |
-| [`index.html`](../src/frontend/index.html) | Khung cửa sổ, thanh điều hướng và vùng nội dung. | 02 |
-| [`tests/frontend.test.mjs`](../src/frontend/tests/frontend.test.mjs) | Thử ngày, seed, nhận dạng tệp, trạng thái nháp, tách NDJSON và yêu cầu HTTP. | — |
+| [`index.html`](../src/frontend/index.html) | Khung HTML gắn cây React vào phần tử root. | 02 |
+| [`tests/core.test.ts`](../src/frontend/tests/core.test.ts) | Thử ngày, seed, nhận dạng tệp, trạng thái, API và giải mã NDJSON. | — |
+| [`tests/workspace.test.tsx`](../src/frontend/tests/workspace.test.tsx) | Dựng giao diện React, chỉnh ô và kiểm tra thông báo khi thiếu môn. | — |
+| [`tsconfig.json`](../src/frontend/tsconfig.json) | Kiểm tra kiểu strict của JSX, hooks, dịch vụ và bài kiểm thử. | — |
+| [`vite.config.ts`](../src/frontend/vite.config.ts) | Cấu hình Vite và plugin React để xuất tệp vào dist/frontend. | 02 |
 
 <a id="muc-c"></a>
 

@@ -7,11 +7,14 @@
 Từ thư mục gốc, dùng cùng trình thông dịch Python như lúc khởi động. Nếu dùng môi trường ảo, thay `python` bằng `.\.venv\Scripts\python.exe`.
 
 ```powershell
+npm ci
+npm run lint
+npm run build
+npm test
 python -B -X utf8 -m unittest discover -s src/backend/tests -v
-node --test src/frontend/tests/frontend.test.mjs
 ```
 
-Mốc đối chiếu ngày 16/12/2026 gồm 40 bài unit, 18 bài integration, 10 bài e2e và 6 bài JavaScript. Node 22.12 trở lên dùng cho kiểm thử giao diện. MongoDB thử dùng thư mục và cổng riêng. Kiểm tra số bài bị bỏ qua khi máy thiếu mongod hoặc PyTorch.
+Mốc đối chiếu ngày 16/12/2026 gồm 49 bài unittest, 22 bài Jest và 9 bài Vitest. Cần Node.js từ 22.12, Python từ 3.11, mongod cho nhóm giao dịch và PyTorch để kiểm tra đối chiếu mô hình. Kiểm tra số bài bỏ qua nếu thiếu hai thành phần sau. Bộ thử MongoDB tạo thư mục và cổng riêng.
 
 Để đánh giá lại chính sách đi kèm, chạy `python -B -X utf8 -m scripts.ml.evaluation.compare`. Kết quả ghi vào `scripts/ml/artifacts/test-report.json`. Khi chỉ đo mô hình hiện hành, giữ nguyên manifest và trọng số.
 
@@ -35,7 +38,7 @@ Muốn kiểm tra HTTP bằng công cụ tự động, thay lệnh cuối bằng
 
 | Mã | Thao tác | Điều kiện đạt |
 |---|---|---|
-| A01 | Mở CMD và chọn Trợ giúp → Chạy thử với dữ liệu mẫu | 6 môn, 4 ca, 3 phòng |
+| A01 | Mở CMD và chọn Hướng dẫn nhanh → Chạy thử với dữ liệu mẫu | 6 môn, 4 ca, 3 phòng |
 | A02 | Tiếp tục với cấu hình mặc định | DSATUR, WP, seed 17 và 31, tổng cộng 4 lượt |
 | A03 | Bấm chạy, quan sát bộ đếm | Không tạo hai đợt do bấm đúp, bộ đếm đạt 4/4 |
 | A04 | Kiểm tra lịch | Toán và Web khác ca, hai môn máy dùng phòng máy đúng thời điểm |

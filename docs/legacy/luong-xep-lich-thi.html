@@ -437,17 +437,18 @@
     "title": "Mở ứng dụng",
     "subtitle": "Chạy Khoi-dong.cmd",
     "input": "Người dùng nhấp đúp tập lệnh tại thư mục gốc.",
-    "process": "CMD chọn Python, kiểm tra thư viện rồi gọi app.py. Launcher đọc cấu hình và dùng lại phiên đang chạy hoặc mở FastAPI qua Uvicorn.",
+    "process": "CMD kiểm tra Node.js và Python. app.mts cài đúng phụ thuộc npm, biên dịch khi cần và gọi launcher.ts đã biên dịch.",
     "output": "Ứng dụng tìm phiên cục bộ còn hoạt động hoặc mở máy chủ mới.",
-    "error": "Kiểm tra Python và kết nối khi cài thư viện lần đầu.",
+    "error": "Kiểm tra Node.js, npm, Python và kết nối khi cài thư viện lần đầu.",
     "files": [
       "Khoi-dong.cmd",
-      "app.py",
-      "src/backend/app/launcher.py",
+      "app.mts",
+      "src/backend/app/launcher.ts",
+      "package.json",
       "requirements.txt",
-      "config/settings.py",
       "config.yaml",
-      ".env.example"
+      ".env.example",
+      "src/backend/src/infra/settings.ts"
     ],
     "next": "02"
   },
@@ -456,18 +457,16 @@
     "title": "Mở cửa sổ",
     "subtitle": "Nạp giao diện ExamDesk",
     "input": "Địa chỉ 127.0.0.1 và cổng mà launcher chọn.",
-    "process": "Launcher xác minh PID qua heartbeat rồi mở cửa sổ. FastAPI trả index.html. Trình duyệt nạp CSS và các mô-đun JavaScript qua app.js.",
-    "output": "boot() dựng giao diện và thanh điều hướng.",
+    "process": "Launcher kiểm tra PID qua heartbeat. NestJS phục vụ dist/frontend. React dựng Layout và kết nối Zustand với TanStack Query.",
+    "output": "Cửa sổ ExamDesk mở ở trang Tổng quan.",
     "error": "Nếu không tìm thấy trình duyệt hỗ trợ chế độ ứng dụng, launcher dùng trình duyệt mặc định.",
     "files": [
-      "src/frontend/src/app.js",
-      "src/frontend/src/components/splash.js",
-      "src/frontend/src/hooks/navigation.js",
-      "src/backend/app/launcher.py",
+      "src/frontend/src/app.tsx",
       "src/frontend/index.html",
+      "src/frontend/src/components/Layout.tsx",
       "src/frontend/src/styles/style.css",
-      "src/backend/app/main.py",
-      "src/frontend/assets/ExamDesk.ico"
+      "src/backend/app/main.ts",
+      "src/frontend/vite.config.ts"
     ],
     "prev": "01",
     "next": "03"
@@ -477,16 +476,15 @@
     "title": "Kiểm tra phiên",
     "subtitle": "MongoDB và mô hình RL",
     "input": "Giao diện gọi POST /api/init.",
-    "process": "Python kiểm tra kho lưu lịch sử và trạng thái tệp mô hình. Mỗi 5 giây cửa sổ gửi heartbeat.",
+    "process": "NestJS kiểm tra kho lưu lịch sử và trạng thái tệp mô hình. Mỗi 5 giây cửa sổ gửi heartbeat.",
     "output": "dbReady, dbError, rlReady và rlVersion.",
     "error": "Thiếu mô hình thì tắt lựa chọn RL. Mất kết nối lưu trữ vẫn có thể xếp lịch và xuất CSV.",
     "files": [
-      "src/frontend/src/services/api.js",
-      "src/frontend/src/hooks/events.js",
-      "src/backend/src/api/session.py",
-      "src/backend/src/services/session.py",
-      "src/backend/src/infra/storage_mongo.py",
-      "src/backend/src/services/rl_policy/__init__.py"
+      "src/frontend/src/hooks/useExam.ts",
+      "src/backend/src/api/session.controller.ts",
+      "src/backend/src/services/session.service.ts",
+      "src/backend/src/infra/mongo.ts",
+      "src/backend/src/services/model_status.py"
     ],
     "prev": "02",
     "next": "04"
@@ -500,12 +498,9 @@
     "output": "Các bảng có thể sửa trong cửa sổ hiện tại.",
     "error": "Khi chỉ có sĩ số, cần thêm cặp môn xung đột để bù thông tin sinh viên còn thiếu.",
     "files": [
-      "src/frontend/src/screens/home.js",
-      "src/frontend/src/screens/sources.js",
-      "src/frontend/src/hooks/sample.js",
-      "src/backend/src/api/intake.py",
-      "src/backend/src/services/sample.py",
-      "src/backend/src/services/intake.py"
+      "src/frontend/src/screens/Home.tsx",
+      "src/frontend/src/screens/Sources.tsx",
+      "src/backend/src/services/catalog.service.ts"
     ],
     "prev": "03",
     "next": "05"
@@ -519,12 +514,10 @@
     "output": "Các dòng môn, ca và phòng được đưa về biểu mẫu.",
     "error": "Lỗi định dạng trả về nguồn, dòng và trường cần sửa.",
     "files": [
-      "src/backend/src/services/intake.py",
-      "src/frontend/src/hooks/files.js",
-      "src/frontend/src/services/api.js",
-      "src/frontend/src/types/catalog.js",
-      "src/backend/src/api/intake.py",
-      "src/backend/src/dto/requests.py"
+      "src/frontend/src/screens/Sources.tsx",
+      "src/frontend/src/entities/format.ts",
+      "src/backend/src/api/scheduling.controller.ts",
+      "src/backend/src/services/intake.py"
     ],
     "prev": "04",
     "next": "06"
@@ -538,12 +531,9 @@
     "output": "Bộ dữ liệu tạm sẵn sàng để chuẩn hóa.",
     "error": "Bổ sung dữ liệu ngay trong cửa sổ trước khi gửi.",
     "files": [
-      "src/frontend/src/screens/editor.js",
-      "src/frontend/src/components/tables.js",
-      "src/frontend/src/services/validation.js",
-      "src/frontend/src/components/roster.js",
-      "src/frontend/src/components/planner.js",
-      "src/frontend/src/hooks/editor.js"
+      "src/frontend/src/screens/Editor.tsx",
+      "src/frontend/src/components/Planner.tsx",
+      "src/frontend/src/entities/store.ts"
     ],
     "prev": "05",
     "next": "07",
@@ -561,9 +551,8 @@
     "output": "Mảng slots xếp theo thời gian.",
     "error": "Dòng ca sai được nêu trong thông báo.",
     "files": [
-      "src/frontend/src/hooks/review.js",
-      "src/frontend/src/entities/format.js",
-      "src/backend/src/services/intake.py"
+      "src/frontend/src/services/catalog.ts",
+      "src/frontend/src/entities/format.ts"
     ],
     "prev": "06",
     "next": "08"
@@ -577,9 +566,8 @@
     "output": "Mảng rooms có availableSlotIds.",
     "error": "Sửa mã phòng trùng, số chỗ hoặc mã ca lạ.",
     "files": [
-      "src/frontend/src/hooks/review.js",
-      "src/frontend/src/services/validation.js",
-      "src/backend/src/services/exam_core/rooms/capacity.py"
+      "src/frontend/src/services/catalog.ts",
+      "src/frontend/src/screens/Editor.tsx"
     ],
     "prev": "07",
     "next": "09"
@@ -593,11 +581,9 @@
     "output": "rows chứa dữ liệu đúng kiểu và danh sách studentIds.",
     "error": "Phản hồi lỗi đưa người dùng về bảng môn và chỉ dòng cần sửa.",
     "files": [
-      "src/backend/src/services/intake.py",
-      "src/frontend/src/hooks/review.js",
-      "src/frontend/src/services/api.js",
-      "src/backend/src/api/intake.py",
-      "src/backend/src/dto/requests.py"
+      "src/frontend/src/services/catalog.ts",
+      "src/backend/src/api/scheduling.controller.ts",
+      "src/backend/src/services/intake.py"
     ],
     "prev": "08",
     "next": "10"
@@ -608,11 +594,11 @@
     "subtitle": "Tạo catalog",
     "input": "Các dòng đã kiểm tra, phòng, ca và định mức giám thị.",
     "process": "Tách mỗi studentId thành một đăng ký gắn với courseId. Sĩ số độc lập vẫn được giữ nếu thiếu danh sách.",
-    "output": "state.preparedCatalog có courses, enrollments, slots, rooms và invigilatorsPerRoom.",
+    "output": "state.prepared có courses, enrollments, slots, rooms và invigilatorsPerRoom.",
     "error": "Thiếu dữ liệu đăng ký sẽ giới hạn việc phát hiện xung đột.",
     "files": [
-      "src/frontend/src/hooks/review.js",
-      "src/frontend/src/entities/state.js"
+      "src/frontend/src/services/catalog.ts",
+      "src/shared/contracts.ts"
     ],
     "prev": "09",
     "next": "11"
@@ -626,10 +612,9 @@
     "output": "Cấu hình đi cùng bản dữ liệu vừa kiểm tra.",
     "error": "Loại EXACT khi có hơn 16 môn. Không nhận seed trùng hay quá 240 lượt.",
     "files": [
-      "src/frontend/src/screens/review.js",
-      "src/frontend/src/types/catalog.js",
-      "src/frontend/src/entities/format.js",
-      "src/backend/src/schemas/solver.py"
+      "src/frontend/src/screens/Review.tsx",
+      "src/frontend/src/types/catalog.ts",
+      "src/frontend/src/entities/format.ts"
     ],
     "prev": "10",
     "next": "12"
@@ -639,12 +624,13 @@
     "title": "Khóa lần gửi",
     "subtitle": "Chặn bấm trùng",
     "input": "Người dùng bấm Bắt đầu xếp lịch tự động.",
-    "process": "runSolverStream kiểm tra state.solving, khóa nút và đổi thời gian từ giây sang mili giây.",
+    "process": "useExam.run kiểm tra busy, khóa nút và đổi thời gian từ giây sang mili giây.",
     "output": "Thanh tiến độ bắt đầu từ 0 trên tổng số lượt.",
     "error": "Nếu cấu hình sai, hiển thị thông báo trước khi chạy.",
     "files": [
-      "src/frontend/src/hooks/solver.js",
-      "src/frontend/src/components/layout.js"
+      "src/frontend/src/hooks/useExam.ts",
+      "src/frontend/src/components/Layout.tsx",
+      "src/frontend/src/entities/store.ts"
     ],
     "prev": "11",
     "next": "13"
@@ -654,18 +640,18 @@
     "title": "Gửi yêu cầu",
     "subtitle": "POST kèm JSON",
     "input": "Đối tượng catalog và config.",
-    "process": "hooks/solver.js gọi api.solve. services/api.js mã hóa catalog và config thành JSON, đặt Content-Type và gửi POST cùng nguồn.",
-    "output": "Python nhận một yêu cầu và sẽ truyền nhiều sự kiện trong cùng phản hồi.",
+    "process": "hooks/useExam.ts gọi api.solve. services/api.ts mã hóa catalog và config thành JSON, đặt Content-Type và gửi POST cùng nguồn.",
+    "output": "NestJS nhận yêu cầu và sẽ truyền nhiều sự kiện trong cùng phản hồi.",
     "error": "Nếu mất kết nối, xem thông báo và kiểm tra phiên ứng dụng.",
     "files": [
-      "src/frontend/src/services/api.js",
-      "src/frontend/src/hooks/solver.js",
-      "src/backend/src/dto/requests.py"
+      "src/frontend/src/services/api.ts",
+      "src/frontend/src/hooks/useExam.ts",
+      "src/shared/contracts.ts"
     ],
     "prev": "12",
     "next": "14",
     "transfer": [
-      "Cửa sổ → Python",
+      "React → NestJS",
       "POST /api/solve/stream",
       "{ catalog, config }"
     ]
@@ -673,14 +659,15 @@
   {
     "id": "14",
     "title": "Nhận HTTP",
-    "subtitle": "Uvicorn và LocalOnly",
+    "subtitle": "NestJS và Express",
     "input": "POST /api/solve/stream.",
-    "process": "Uvicorn nhận HTTP trên 127.0.0.1. Middleware LocalOnly kiểm tra Host và Origin trước khi FastAPI chọn router.",
+    "process": "NestJS dùng Express nhận yêu cầu trên 127.0.0.1. LocalMiddleware kiểm tra Host và Origin trước khi phân tích dữ liệu.",
     "output": "Yêu cầu hợp lệ được chuyển đến API xếp lịch.",
     "error": "Nguồn không được phép nhận HTTP 403 trước khi gọi bộ giải.",
     "files": [
-      "src/backend/app/main.py",
-      "src/backend/src/middleware/local.py"
+      "src/backend/app/main.ts",
+      "src/backend/src/middleware/local.ts",
+      "src/backend/app/app.module.ts"
     ],
     "prev": "13",
     "next": "15"
@@ -688,15 +675,15 @@
   {
     "id": "15",
     "title": "Kiểm tra DTO",
-    "subtitle": "FastAPI và Pydantic",
+    "subtitle": "ValidationPipe",
     "input": "Đường dẫn xếp lịch và hai đối tượng dữ liệu.",
-    "process": "FastAPI ghép đường dẫn với hàm solve. Pydantic kiểm tra SolveRequest. Hàm trả StreamingResponse để chuyển từng dòng NDJSON.",
-    "output": "stream_solve_events bắt đầu xử lý đợt.",
+    "process": "ResponsePolicy gắn mã yêu cầu. ValidationPipe kiểm tra SolveDto bằng class-validator. SchedulingController mở luồng phản hồi và gọi SolverService.solve.",
+    "output": "SolverService.solve bắt đầu xử lý đợt.",
     "error": "Sai định dạng nhận HTTP 400. Sau khi mở luồng, lỗi nghiệp vụ được trả qua sự kiện error.",
     "files": [
-      "src/backend/src/api/scheduling.py",
-      "src/backend/src/dto/requests.py",
-      "src/backend/src/services/scheduling.py"
+      "src/backend/src/api/scheduling.controller.ts",
+      "src/backend/src/dto/requests.ts",
+      "src/backend/src/middleware/response.interceptor.ts"
     ],
     "prev": "14",
     "next": "16"
@@ -710,7 +697,7 @@
     "output": "Dữ liệu cho bộ giải gồm snapshot và config.",
     "error": "Mã này dùng để đối chiếu lần lưu. Đây không phải mã học kỳ do người dùng chọn.",
     "files": [
-      "src/backend/src/services/scheduling.py",
+      "src/backend/src/services/solver.service.ts",
       "src/backend/src/schemas/solver.py"
     ],
     "prev": "15",
@@ -721,12 +708,11 @@
     "title": "Kiểm tra lượt chạy",
     "subtitle": "Một đợt tại một thời điểm",
     "input": "Trạng thái active_proc của máy chủ.",
-    "process": "proc_lock bảo vệ việc kiểm tra tiến trình và tạo tiến trình mới.",
+    "process": "SolverService kiểm tra current rồi gán tiến trình ngay trước lần chờ đầu tiên. Nếu đã bận, trả sự kiện error cho yêu cầu sau.",
     "output": "Đợt được chạy nếu chưa có bộ giải đang hoạt động.",
     "error": "Khi bận, trả sự kiện error để người dùng đợi hoặc dừng đợt hiện tại.",
     "files": [
-      "src/backend/src/services/scheduling.py",
-      "src/backend/src/services/session.py"
+      "src/backend/src/services/solver.service.ts"
     ],
     "prev": "16",
     "next": "18"
@@ -736,12 +722,12 @@
     "title": "Mở bộ giải",
     "subtitle": "Tiến trình Python riêng",
     "input": "Trình thông dịch hiện tại và đường dẫn solve.py.",
-    "process": "start_python mở mô-đun services.solve bằng đúng Python của ứng dụng. stdin nhận JSON, stdout trả từng dòng, stderr đi theo nhật ký.",
+    "process": "Node.js dùng child_process.spawn gọi mô-đun Python services.solve. Tiến trình tách riêng cho phép dừng đợt đang chạy.",
     "output": "Máy chủ giữ tham chiếu để có thể dừng bộ giải.",
     "error": "Khi không mở được tiến trình, kiểm tra cấu hình Python và desktop-app.log.",
     "files": [
-      "src/backend/src/services/scheduling.py",
-      "src/backend/src/infra/process.py",
+      "src/backend/src/services/solver.service.ts",
+      "src/backend/src/infra/settings.ts",
       "src/backend/src/services/solve.py"
     ],
     "prev": "17",
@@ -756,7 +742,7 @@
     "output": "Hai nhánh cùng phục vụ một đợt, gặp nhau ở bước 29.",
     "error": "Nếu tiến trình đóng sớm mà thiếu kết quả, báo lỗi cho cửa sổ.",
     "files": [
-      "src/backend/src/services/scheduling.py",
+      "src/backend/src/services/solver.service.ts",
       "src/backend/src/services/solve.py"
     ],
     "prev": "18",
@@ -776,7 +762,7 @@
     "output": "Số lượt đã xử lý và thông báo hiện tại.",
     "error": "Nếu lỗi dữ liệu, giữ thông tin dòng và trường do bộ giải cung cấp.",
     "files": [
-      "src/backend/src/services/scheduling.py",
+      "src/backend/src/services/solver.service.ts",
       "src/backend/src/services/solve.py"
     ],
     "prev": "19",
@@ -787,12 +773,12 @@
     "title": "Truyền tiến độ",
     "subtitle": "Đóng gói từng phần",
     "input": "Một sự kiện progress.",
-    "process": "StreamingResponse nhận từng dòng từ stream_solve_events. Uvicorn chuyển ngay tới cửa sổ mà không chờ đủ các lượt.",
+    "process": "Controller duyệt từng sự kiện. Express ghi một dòng NDJSON và chờ drain nếu vùng đệm gửi đã đầy.",
     "output": "Cửa sổ có thể đọc khi bộ giải còn chạy.",
     "error": "Nếu kết nối đóng, máy chủ giải phóng tiến trình và tài nguyên liên quan.",
     "files": [
-      "src/backend/src/api/scheduling.py",
-      "src/backend/src/services/scheduling.py"
+      "src/backend/src/api/scheduling.controller.ts",
+      "src/backend/src/services/solver.service.ts"
     ],
     "prev": "20",
     "next": "22"
@@ -806,10 +792,9 @@
     "output": "Đợt đã dừng có trạng thái CANCELLED và danh sách lượt trống.",
     "error": "Đợt đã kết thúc trước lệnh dừng có thể đã bước vào giai đoạn lưu.",
     "files": [
-      "src/backend/src/api/scheduling.py",
-      "src/backend/src/services/session.py",
-      "src/frontend/src/screens/review.js",
-      "src/frontend/src/services/api.js"
+      "src/backend/src/services/solver.service.ts",
+      "src/backend/src/api/scheduling.controller.ts",
+      "src/frontend/src/components/Layout.tsx"
     ],
     "prev": "21",
     "next": "23"
@@ -819,17 +804,17 @@
     "title": "Chuyển phản hồi",
     "subtitle": "Dùng cùng kết nối",
     "input": "Thông báo tiến độ, lỗi hoặc kết quả sau bước W16.",
-    "process": "Uvicorn trả HTTP/1.1 dạng chunked trên cùng kết nối. Một bản ghi NDJSON có thể bị chia giữa nhiều phần.",
+    "process": "Express trả HTTP/1.1 dạng chunked trên cùng kết nối. Một bản ghi NDJSON có thể bị chia giữa nhiều phần.",
     "output": "Trình duyệt nhận dần các byte UTF-8.",
     "error": "Máy chủ đóng luồng khi hết dữ liệu hoặc kết nối bị ngắt.",
     "files": [
-      "src/backend/src/api/scheduling.py",
-      "src/frontend/src/services/stream.js"
+      "src/backend/src/api/scheduling.controller.ts",
+      "src/frontend/src/services/api.ts"
     ],
     "prev": "22",
     "next": "24",
     "transfer": [
-      "Python → Cửa sổ",
+      "NestJS → React",
       "HTTP 200 · application/x-ndjson"
     ]
   },
@@ -842,8 +827,8 @@
     "output": "ReadableStream cung cấp từng phần dữ liệu.",
     "error": "Không mở được luồng thì báo lỗi và mở khóa nút chạy.",
     "files": [
-      "src/frontend/src/hooks/solver.js",
-      "src/frontend/src/services/api.js"
+      "src/frontend/src/hooks/useExam.ts",
+      "src/frontend/src/services/api.ts"
     ],
     "prev": "23",
     "next": "25"
@@ -857,7 +842,7 @@
     "output": "Mỗi dòng trở thành một sự kiện có trường type.",
     "error": "JSON lỗi hoặc kết nối hết trước sự kiện cuối sẽ hiện cảnh báo.",
     "files": [
-      "src/frontend/src/services/stream.js"
+      "src/frontend/src/services/api.ts"
     ],
     "prev": "24",
     "next": "26"
@@ -867,12 +852,12 @@
     "title": "Cập nhật tiến độ",
     "subtitle": "Số lượt đã hoàn tất",
     "input": "progress gồm finished, total và message.",
-    "process": "Cập nhật nội dung, bộ đếm và chiều rộng thanh tiến độ. Không vẽ lại bảng cấu hình sau mỗi lượt.",
+    "process": "useExam cập nhật progress trong Zustand. React dựng thanh tiến độ và số lượt đã hoàn tất.",
     "output": "Ví dụ 3 trong 4 lượt tương ứng 75%.",
     "error": "Tính cả lượt không tìm được lịch khi đếm số lượt đã xử lý.",
     "files": [
-      "src/frontend/src/hooks/solver.js",
-      "src/frontend/src/screens/review.js"
+      "src/frontend/src/screens/Review.tsx",
+      "src/frontend/src/entities/store.ts"
     ],
     "prev": "25",
     "next": "27"
@@ -886,8 +871,8 @@
     "output": "Cửa sổ giữ được dữ liệu nhập và trạng thái chạy.",
     "error": "Khi bị hủy, người dùng có thể chỉnh cấu hình và thử lại.",
     "files": [
-      "src/frontend/src/hooks/solver.js",
-      "src/frontend/src/components/notifications.js"
+      "src/frontend/src/hooks/useExam.ts",
+      "src/frontend/src/entities/store.ts"
     ],
     "prev": "26",
     "next": "28"
@@ -901,8 +886,8 @@
     "output": "Mã đợt, danh sách lượt, trạng thái lưu và gói chờ lưu nếu có.",
     "error": "Khi mất luồng, kiểm tra Lịch sử trước khi chạy lại.",
     "files": [
-      "src/frontend/src/hooks/solver.js",
-      "src/backend/src/services/scheduling.py"
+      "src/frontend/src/hooks/useExam.ts",
+      "src/backend/src/services/solver.service.ts"
     ],
     "prev": "27",
     "next": "29"
@@ -916,16 +901,14 @@
     "output": "Trang kết quả hoặc thông báo chưa tìm được lịch.",
     "error": "Có thể lưu lại bằng POST /api/storage/retry-save trước khi đóng cửa sổ.",
     "files": [
-      "src/frontend/src/hooks/solver.js",
-      "src/frontend/src/screens/results.js",
-      "src/frontend/src/entities/state.js",
-      "src/backend/src/services/scheduling.py",
-      "src/backend/src/repositories/storage.py"
+      "src/frontend/src/hooks/useExam.ts",
+      "src/frontend/src/entities/store.ts",
+      "src/frontend/src/screens/Results.tsx"
     ],
     "prev": "28",
     "next": "30",
     "transfer": [
-      "Python → Giao diện",
+      "NestJS → React",
       "result · runs · saved · pendingSave"
     ]
   },
@@ -938,9 +921,7 @@
     "output": "Lịch đang chọn và bản dữ liệu đi cùng để xuất tệp.",
     "error": "Lượt không có lịch hợp lệ chỉ cung cấp thông tin chẩn đoán.",
     "files": [
-      "src/frontend/src/screens/compare.js",
-      "src/frontend/src/components/metrics.js",
-      "src/frontend/src/screens/results.js"
+      "src/frontend/src/screens/Results.tsx"
     ],
     "prev": "29",
     "next": "31"
@@ -954,10 +935,9 @@
     "output": "Với bộ mẫu có 6 dòng môn và 7 dòng phân phòng.",
     "error": "Mã 400 nếu chưa có lịch hợp lệ hoặc dữ liệu không đủ.",
     "files": [
-      "src/backend/src/services/export.py",
-      "src/backend/src/api/scheduling.py",
-      "src/frontend/src/hooks/export.js",
-      "src/frontend/src/services/api.js",
+      "src/backend/src/services/catalog.service.ts",
+      "src/frontend/src/services/api.ts",
+      "src/frontend/src/components/Layout.tsx",
       "src/backend/tests/e2e/check_exports.py"
     ],
     "prev": "30",
@@ -972,13 +952,10 @@
     "output": "Lịch cũ mở được mà không phải chạy lại bộ giải.",
     "error": "Bản ghi có tiền tố legacy chỉ cho xem. Lệnh xóa đợt mới được xác nhận trong giao diện.",
     "files": [
-      "src/frontend/src/screens/history.js",
-      "src/frontend/src/hooks/history.js",
-      "src/frontend/src/services/api.js",
-      "src/backend/src/repositories/storage.py",
-      "src/backend/src/api/history.py",
-      "src/backend/src/services/session.py",
-      "src/backend/src/infra/storage_mongo.py"
+      "src/frontend/src/screens/History.tsx",
+      "src/backend/src/api/history.controller.ts",
+      "src/backend/src/services/history.service.ts",
+      "src/backend/src/repositories/history.repository.ts"
     ],
     "prev": "31"
   },
@@ -1201,7 +1178,7 @@
     "error": "Nếu tất cả thất bại, tổng hợp lý do để người dùng điều chỉnh.",
     "files": [
       "src/backend/src/services/solve.py",
-      "src/backend/src/services/scheduling.py"
+      "src/backend/src/services/solver.service.ts"
     ],
     "prev": "W12",
     "next": "W14"
@@ -1211,14 +1188,13 @@
     "title": "Chuẩn bị lưu",
     "subtitle": "Gom dữ liệu của đợt",
     "input": "Máy chủ nhận kết quả từ tiến trình con.",
-    "process": "Gắn mã đợt, catalog, config, runs và trạng thái. storage.save tính SHA-256 để đối chiếu khi thử lưu lại.",
+    "process": "SolverService gom catalog, config, runs và trạng thái. HistoryService kiểm tra tính nhất quán. Repository tính SHA-256 để chống lưu trùng.",
     "output": "Gói lưu cho MongoDB.",
     "error": "Nếu mã đã dùng với nội dung khác, từ chối ghi đè.",
     "files": [
-      "src/backend/src/services/scheduling.py",
-      "src/backend/src/services/session.py",
-      "src/backend/src/repositories/storage.py",
-      "src/backend/src/api/history.py"
+      "src/backend/src/services/history.service.ts",
+      "src/backend/src/services/solver.service.ts",
+      "src/backend/src/repositories/history.repository.ts"
     ],
     "prev": "W13",
     "next": "W15"
@@ -1228,12 +1204,13 @@
     "title": "Ghi MongoDB",
     "subtitle": "Một giao dịch cho cả đợt",
     "input": "Gói dữ liệu cùng danh sách lượt đã sắp.",
-    "process": "Lưu bản dữ liệu vào native_history và một tài liệu cho mỗi lượt vào native_runs. Commit với chế độ majority.",
+    "process": "HistoryRepository dùng giao dịch Mongoose để ghi native_history và từng native_runs. Khi một thao tác lỗi, giao dịch hoàn tác.",
     "output": "Xác nhận giao dịch hoặc thông báo chưa lưu.",
     "error": "Nếu thao tác trong giao dịch thất bại, không giữ lại đợt ghi dở.",
     "files": [
-      "src/backend/src/repositories/storage.py",
-      "src/backend/src/infra/storage_mongo.py"
+      "src/backend/src/repositories/history.repository.ts",
+      "src/backend/src/infra/mongo.ts",
+      "src/backend/src/schemas/history.ts"
     ],
     "prev": "W14",
     "next": "W16"
@@ -1243,14 +1220,13 @@
     "title": "Trả về cửa sổ",
     "subtitle": "Gửi sự kiện result",
     "input": "Kết quả xếp lịch và kết quả ghi dữ liệu.",
-    "process": "services/scheduling.py bổ sung saved, saveError và pendingSave. FastAPI trả sự kiện result trên luồng hiện có để giao diện hiển thị.",
+    "process": "services/solver.service.ts bổ sung saved, saveError và pendingSave. NestJS trả sự kiện result trên luồng hiện có để giao diện hiển thị.",
     "output": "Bước 29 hiển thị lịch và tình trạng lưu.",
     "error": "Mất MongoDB vẫn có thể xuất CSV. Cần lưu lại trước khi đóng cửa sổ.",
     "files": [
-      "src/backend/src/services/scheduling.py",
-      "src/backend/src/api/scheduling.py",
-      "src/backend/src/repositories/storage.py",
-      "src/frontend/src/hooks/solver.js"
+      "src/backend/src/services/solver.service.ts",
+      "src/backend/src/api/scheduling.controller.ts",
+      "src/frontend/src/hooks/useExam.ts"
     ],
     "prev": "W15",
     "next": "29"
@@ -1261,7 +1237,7 @@
   ".gitattributes",
   ".github/workflows/ci.yml",
   ".gitignore",
-  "app.py",
+  "app.mts",
   "config.yaml",
   "config/manifests/split-manifest.json",
   "config/registry/dqn-3c820cb57d49.json",
@@ -1273,7 +1249,10 @@
   "docs/REPORT.html",
   "docs/REPORT.md",
   "docs/testing/acceptance.md",
+  "eslint.config.mjs",
   "Khoi-dong.cmd",
+  "package-lock.json",
+  "package.json",
   "pyproject.toml",
   "README.md",
   "requirements.txt",
@@ -1284,18 +1263,21 @@
   "scripts/ml/README.md",
   "scripts/ml/training/replay_buffer.py",
   "scripts/ml/training/train_double_dqn.py",
-  "src/backend/app/launcher.py",
-  "src/backend/app/main.py",
-  "src/backend/src/api/history.py",
-  "src/backend/src/api/intake.py",
-  "src/backend/src/api/scheduling.py",
-  "src/backend/src/api/session.py",
-  "src/backend/src/dto/requests.py",
-  "src/backend/src/infra/process.py",
-  "src/backend/src/infra/storage_mongo.py",
-  "src/backend/src/middleware/local.py",
-  "src/backend/src/repositories/storage.py",
+  "src/backend/app/app.module.ts",
+  "src/backend/app/launcher.ts",
+  "src/backend/app/main.ts",
+  "src/backend/src/api/history.controller.ts",
+  "src/backend/src/api/scheduling.controller.ts",
+  "src/backend/src/api/session.controller.ts",
+  "src/backend/src/dto/requests.ts",
+  "src/backend/src/infra/mongo.ts",
+  "src/backend/src/infra/settings.ts",
+  "src/backend/src/middleware/local.ts",
+  "src/backend/src/middleware/response.interceptor.ts",
+  "src/backend/src/repositories/history.repository.ts",
+  "src/backend/src/schemas/history.ts",
   "src/backend/src/schemas/solver.py",
+  "src/backend/src/services/catalog.service.ts",
   "src/backend/src/services/exam_core/__init__.py",
   "src/backend/src/services/exam_core/graph/__init__.py",
   "src/backend/src/services/exam_core/graph/bounds.py",
@@ -1321,95 +1303,79 @@
   "src/backend/src/services/exam_core/solvers/registry.py",
   "src/backend/src/services/exam_core/validation/__init__.py",
   "src/backend/src/services/exam_core/validation/validate_schedule.py",
-  "src/backend/src/services/export.py",
+  "src/backend/src/services/history.service.ts",
   "src/backend/src/services/intake.py",
+  "src/backend/src/services/model_status.py",
   "src/backend/src/services/rl_policy/__init__.py",
   "src/backend/src/services/rl_policy/attention_dqn.py",
   "src/backend/src/services/rl_policy/checkpoint.py",
-  "src/backend/src/services/sample.py",
-  "src/backend/src/services/scheduling.py",
-  "src/backend/src/services/session.py",
+  "src/backend/src/services/session.service.ts",
   "src/backend/src/services/solve.py",
   "src/backend/src/services/solve_run.py",
+  "src/backend/src/services/solver.service.ts",
   "src/backend/tests/__init__.py",
   "src/backend/tests/e2e/__init__.py",
+  "src/backend/tests/e2e/api.spec.ts",
   "src/backend/tests/e2e/check_exports.py",
-  "src/backend/tests/e2e/test_desktop_server.py",
   "src/backend/tests/integration/__init__.py",
+  "src/backend/tests/integration/mongo.spec.ts",
   "src/backend/tests/integration/test_solver.py",
-  "src/backend/tests/integration/test_storage.py",
   "src/backend/tests/unit/__init__.py",
+  "src/backend/tests/unit/backend.spec.ts",
   "src/backend/tests/unit/test_course_input.py",
   "src/backend/tests/unit/test_intake.py",
   "src/backend/tests/unit/test_parsers.py",
   "src/backend/tests/unit/test_policy.py",
   "src/backend/tests/unit/test_schedule.py",
+  "src/backend/tsconfig.json",
   "src/frontend/assets/campus.png",
   "src/frontend/assets/ExamDesk.ico",
   "src/frontend/assets/Lucide-LICENSE.txt",
   "src/frontend/assets/mark.png",
   "src/frontend/index.html",
-  "src/frontend/src/app.js",
-  "src/frontend/src/components/icons.js",
-  "src/frontend/src/components/layout.js",
-  "src/frontend/src/components/metrics.js",
-  "src/frontend/src/components/notifications.js",
-  "src/frontend/src/components/planner.js",
-  "src/frontend/src/components/roster.js",
-  "src/frontend/src/components/splash.js",
-  "src/frontend/src/components/tables.js",
-  "src/frontend/src/entities/format.js",
-  "src/frontend/src/entities/state.js",
-  "src/frontend/src/hooks/editor.js",
-  "src/frontend/src/hooks/events.js",
-  "src/frontend/src/hooks/export.js",
-  "src/frontend/src/hooks/files.js",
-  "src/frontend/src/hooks/history.js",
-  "src/frontend/src/hooks/navigation.js",
-  "src/frontend/src/hooks/review.js",
-  "src/frontend/src/hooks/sample.js",
-  "src/frontend/src/hooks/solver.js",
-  "src/frontend/src/screens/compare.js",
-  "src/frontend/src/screens/editor.js",
-  "src/frontend/src/screens/help.js",
-  "src/frontend/src/screens/history.js",
-  "src/frontend/src/screens/home.js",
-  "src/frontend/src/screens/results.js",
-  "src/frontend/src/screens/review.js",
-  "src/frontend/src/screens/sources.js",
-  "src/frontend/src/services/api.js",
-  "src/frontend/src/services/stream.js",
-  "src/frontend/src/services/validation.js",
+  "src/frontend/src/app.tsx",
+  "src/frontend/src/components/Layout.tsx",
+  "src/frontend/src/components/Planner.tsx",
+  "src/frontend/src/entities/format.ts",
+  "src/frontend/src/entities/store.ts",
+  "src/frontend/src/hooks/useExam.ts",
+  "src/frontend/src/screens/Editor.tsx",
+  "src/frontend/src/screens/History.tsx",
+  "src/frontend/src/screens/Home.tsx",
+  "src/frontend/src/screens/Results.tsx",
+  "src/frontend/src/screens/Review.tsx",
+  "src/frontend/src/screens/Sources.tsx",
+  "src/frontend/src/services/api.ts",
+  "src/frontend/src/services/catalog.ts",
   "src/frontend/src/styles/style.css",
-  "src/frontend/src/types/catalog.js",
-  "src/frontend/tests/frontend.test.mjs"
+  "src/frontend/src/types/catalog.ts",
+  "src/frontend/tests/core.test.ts",
+  "src/frontend/tests/workspace.test.tsx",
+  "src/frontend/tsconfig.json",
+  "src/frontend/vite.config.ts",
+  "src/shared/contracts.ts"
 ];
     const descriptions = {
   ".gitignore": "Loại môi trường, dữ liệu máy và tệp sinh tự động khỏi Git.",
   ".gitattributes": "Quy định xuống dòng cho tập lệnh Windows và mã nguồn.",
   "scripts/ml/README.md": "Hướng dẫn huấn luyện và so sánh các chính sách.",
   "config/manifests/split-manifest.json": "Tách nguồn dữ liệu TRAIN, VAL và TEST trước khi tạo biến thể.",
-  "Khoi-dong.cmd": "Chọn Python, kiểm tra thư viện trong requirements.txt rồi chạy app.py.",
-  "scripts/Dung.cmd": "Gọi app.py --stop để dừng đúng phiên đã xác minh bằng PID.",
+  "Khoi-dong.cmd": "Kiểm tra Node.js, Python và chạy app.mts từ thư mục gốc.",
+  "scripts/Dung.cmd": "Gọi launcher đã biên dịch với --stop để tắt phiên đúng PID.",
   "scripts/convert.py": "Đổi STU và CRS thành CSV, hoặc chuyển đồ thị DIMACS thành JSON để kiểm tra.",
-  ".github/workflows/ci.yml": "Cài thư viện và chạy các nhóm kiểm thử Python cùng JavaScript trên Windows.",
+  ".github/workflows/ci.yml": "Chạy ESLint, biên dịch, Jest, Vitest và unittest trên Windows.",
   "README.md": "Hướng dẫn cài đặt và chạy thử nhanh.",
   "docs/REPORT.md": "Giải thích kiến trúc, thuật toán, dữ liệu và cách kiểm chứng kết quả.",
   "docs/legacy/luong-xep-lich-thi.html": "Lưu đồ tương tác và cây tệp của ứng dụng CMD.",
   "docs/testing/acceptance.md": "Kịch bản nghiệm thu và lệnh chạy kiểm thử.",
   "docs/operations/recovery.md": "Xử lý sự cố, xác định đúng kho dữ liệu và khôi phục bản sao.",
-  "src/backend/app/launcher.py": "Chọn cổng, kiểm tra PID và dùng lại phiên hiện có hoặc mở cửa sổ mới.",
-  "src/backend/app/main.py": "Tạo FastAPI, gắn middleware, các router và tệp giao diện. Quản lý Uvicorn và thời điểm tắt.",
-  "requirements.txt": "Thư viện cần cho FastAPI, Uvicorn, cấu hình, MongoDB và suy luận.",
-  "src/frontend/index.html": "Khung cửa sổ, thanh điều hướng và vùng nội dung.",
-  "src/frontend/src/app.js": "Khởi tạo cửa sổ, đăng ký điều hướng và chọn hàm dựng màn hình.",
+  "requirements.txt": "NumPy, Pydantic và PyYAML cho bộ giải Python.",
+  "src/frontend/index.html": "Khung HTML gắn cây React vào phần tử root.",
   "src/frontend/src/styles/style.css": "Màu sắc, bố cục, bảng nhập liệu và trạng thái tương tác.",
   "src/backend/src/services/intake.py": "Đọc CSV, DIMACS hoặc bảng nhập tay. Báo lỗi theo nguồn, dòng và trường.",
   "src/backend/src/schemas/solver.py": "Kiểm tra bản chụp môn, ca, phòng, đăng ký và cấu hình bằng Batch.",
   "src/backend/src/services/solve.py": "Đọc một đợt từ stdin, kiểm tra đồ thị một lần, phân lượt và phát sự kiện.",
   "src/backend/src/services/solve_run.py": "Chạy một cặp thuật toán và seed. So sánh lịch gốc với đề xuất của RL.",
-  "src/backend/src/repositories/storage.py": "Đọc, ghi, thử lưu lại và xóa lịch sử theo giao dịch.",
-  "src/backend/src/infra/storage_mongo.py": "Chọn đúng thư mục, cổng, replica set và tiến trình MongoDB.",
   "src/backend/src/services/exam_core/problem.py": "Lập chỉ mục, tính sĩ số, thời lượng, đồ thị và tập ca hợp lệ.",
   "src/backend/src/services/exam_core/graph/conflicts.py": "Gộp xung đột theo sinh viên, giảng viên và cặp môn được khai báo.",
   "src/backend/src/services/exam_core/graph/bounds.py": "Phát hiện sớm mâu thuẫn ở ca cố định, nhóm môn và tổng tài nguyên.",
@@ -1438,9 +1404,7 @@
   "src/backend/src/services/exam_core/parsers/registrations.py": "Kiểm tra và chuẩn hóa đăng ký theo cặp sinh viên và môn.",
   "src/backend/tests/e2e/check_exports.py": "Đối chiếu tệp xuất theo môn và theo phòng với dữ liệu đăng ký.",
   "src/backend/tests/integration/test_solver.py": "Chạy tiến trình thật, kiểm tra sự kiện và điều kiện giữ lịch gốc.",
-  "src/backend/tests/integration/test_storage.py": "Kiểm tra giao dịch và bảo vệ lịch sử bằng kho MongoDB thử riêng.",
   "src/backend/tests/unit/test_intake.py": "Kiểm tra tệp và bảng nhập, bao gồm vị trí lỗi.",
-  "src/backend/tests/e2e/test_desktop_server.py": "Thử vòng đời máy chủ, API, NDJSON, hủy, lưu lại và xuất CSV.",
   "src/backend/tests/unit/test_schedule.py": "Kiểm tra bộ giải, chấm điểm, giới hạn thời gian và tính hợp lệ.",
   "src/backend/tests/unit/test_course_input.py": "Kiểm tra thời lượng, xung đột và sĩ số từ nhiều nguồn.",
   "src/backend/tests/unit/test_parsers.py": "Kiểm tra các bộ đọc định dạng dữ liệu.",
@@ -1459,10 +1423,9 @@
   "src/backend/src/services/exam_core/solvers/__init__.py": "Định nghĩa gói Python solvers và các tên có thể nhập từ gói.",
   "src/backend/src/services/exam_core/validation/__init__.py": "Định nghĩa gói Python validation và các tên có thể nhập từ gói.",
   ".env.example": "Danh sách biến môi trường có thể ghi vào .env để đổi cổng, vị trí dữ liệu hoặc mô hình.",
-  "app.py": "Nhận tham số --no-browser hoặc --stop và chuyển lệnh cho launcher.",
   "config.yaml": "Giá trị mặc định cho hai cổng, số luồng giải và thời gian chờ cửa sổ.",
   "config": "Đặt cấu hình chạy, chỉ mục mô hình và cấu hình thí nghiệm.",
-  "config/settings.py": "Đọc YAML, kiểm tra kiểu dữ liệu, xác định thư mục gốc và nạp .env khi khởi động.",
+  "config/settings.py": "Đọc số luồng giải trong config.yaml và đường dẫn tới gốc dự án.",
   "config/manifests": "Phép chia dữ liệu tổng hợp thành ba tập TRAIN, VAL và TEST.",
   "config/registry": "Trọng số NumPy cùng manifest xác nhận phiên bản và mã băm.",
   "pyproject.toml": "Phiên bản Python, phụ thuộc tùy chọn cho huấn luyện và cách tìm bộ kiểm thử.",
@@ -1478,68 +1441,25 @@
   "src/backend/tests/unit": "Kiểm tra quy tắc từng phần với các đầu vào nhỏ có thể đối chiếu.",
   "src/backend/tests/integration": "Kiểm tra giao tiếp giữa các tiến trình và giao dịch với MongoDB tạm.",
   "src/backend/tests/e2e": "Chạy qua HTTP thật trên localhost và đối chiếu tệp xuất.",
-  "src/frontend": "Giao diện HTML, CSS và các mô-đun JavaScript chạy trực tiếp trong trình duyệt.",
-  "src/frontend/src": "Gắn sự kiện, hiển thị màn hình và nhận tiến độ từ FastAPI.",
+  "src/frontend": "Giao diện React viết bằng TypeScript và biên dịch bằng Vite.",
+  "src/frontend/src": "Gắn sự kiện, hiển thị màn hình và nhận tiến độ từ NestJS.",
   "src/frontend/assets": "Biểu tượng, ảnh nền và giấy phép tài nguyên.",
-  "src/frontend/tests": "Kiểm thử giao diện bằng Node, không cần máy chủ.",
-  "src/frontend/tests/frontend.test.mjs": "Thử ngày, seed, nhận dạng tệp, trạng thái nháp, tách NDJSON và yêu cầu HTTP.",
-  "src/backend/src/api": "Ánh xạ HTTP vào các hàm nghiệp vụ và xác định phản hồi.",
-  "src/backend/src/api/intake.py": "Cấp bộ mẫu, đọc tệp và báo chính xác ô dữ liệu nhập sai.",
-  "src/backend/src/api/scheduling.py": "Nhận lệnh xếp lịch, truyền NDJSON, nhận lệnh dừng và trả tệp CSV.",
-  "src/backend/src/api/session.py": "Tiếp nhận heartbeat, kiểm tra MongoDB và mô hình, ghi nhận đóng cửa sổ.",
-  "src/backend/src/api/history.py": "Liệt kê, đọc, xóa lịch và thực hiện lại gói lưu bị gián đoạn.",
+  "src/frontend/tests": "Kiểm tra giao diện với Vitest, jsdom và React Testing Library.",
+  "src/backend/src/api": "Các controller của NestJS phục vụ 14 thao tác HTTP.",
   "src/backend/src/middleware": "Kiểm tra các yêu cầu trước khi chúng tới router.",
-  "src/backend/src/middleware/local.py": "Giới hạn Host, kiểm tra Origin và ngăn trình duyệt lưu bản giao diện cũ.",
   "src/backend/src/dto": "Cấu trúc dữ liệu tại biên HTTP.",
-  "src/backend/src/dto/requests.py": "Mô hình Pydantic cho nhập tệp, bảng, lệnh giải, lưu lại và xuất CSV.",
   "src/backend/src/infra": "Quản lý các tài nguyên bên ngoài mã nghiệp vụ.",
-  "src/backend/src/infra/process.py": "Khởi chạy đúng tiến trình Python trong môi trường ảo để theo dõi và hủy theo PID.",
-  "src/backend/src/schemas": "Kiểu dữ liệu mà bộ giải yêu cầu sau khi chuẩn hóa.",
-  "src/backend/src/repositories": "Đọc và ghi lịch sử qua PyMongo.",
+  "src/backend/src/schemas": "Cấu trúc MongoDB dùng Mongoose và cấu trúc đầu vào bộ giải dùng Pydantic.",
+  "src/backend/src/repositories": "Truy vấn và ghi lịch sử bằng Mongoose trong giao dịch.",
   "src/backend/src/services": "Nghiệp vụ nhập, chuẩn hóa, lập lịch, tối ưu và xuất kết quả.",
-  "src/backend/src/services/session.py": "Quản lý trạng thái phiên, khóa tiến trình và vòng đời kết nối kho lịch sử.",
-  "src/backend/src/services/sample.py": "Tạo 6 môn, 4 ca và 3 phòng cho chế độ dùng thử.",
-  "src/backend/src/services/scheduling.py": "Tạo mã đợt, chạy bộ giải riêng, đọc tiến độ và lưu lịch hoặc trả gói chờ.",
-  "src/backend/src/services/export.py": "Xuất CSV theo môn hoặc phòng, thêm BOM và xử lý ký tự mở đầu công thức.",
   "src/backend/src/services/exam_core": "Dựng đồ thị, xếp ca, phân phòng, kiểm định và chấm điểm.",
   "src/backend/src/services/rl_policy": "Đọc mô hình đã duyệt và thử cải thiện lịch trong thời gian còn lại.",
-  "src/frontend/src/types": "Quy ước cho danh mục, thuật toán và định dạng tệp.",
-  "src/frontend/src/types/catalog.js": "Mô tả các kiểu dữ liệu, tiêu đề CSV, bốn nguồn tải lên và chín thuật toán.",
+  "src/frontend/src/types": "Kiểu TypeScript và hằng số của giao diện.",
   "src/frontend/src/entities": "Trạng thái và các hàm xử lý dữ liệu dùng chung.",
-  "src/frontend/src/entities/state.js": "Giữ bản nháp, cấu hình, tiến độ, kết quả và lịch sử. Bỏ kết quả cũ khi sửa dữ liệu.",
-  "src/frontend/src/entities/format.js": "Chuyển ngày, tách mã và seed, chuẩn hóa chuỗi và mã hóa ký tự HTML.",
   "src/frontend/src/hooks": "Điều phối hành động người dùng, cập nhật trạng thái và yêu cầu vẽ lại.",
-  "src/frontend/src/hooks/navigation.js": "Chuyển màn hình, đặt lại bản nháp và chặn rời màn hình khi đang chạy.",
-  "src/frontend/src/hooks/editor.js": "Thêm dòng môn, ca hoặc phòng và đặt con trỏ vào ô nhập.",
-  "src/frontend/src/hooks/events.js": "Đăng ký phím tắt, gửi heartbeat và thông báo khi đóng cửa sổ.",
-  "src/frontend/src/hooks/files.js": "Nhận dạng tệp, tải mẫu và ghép dữ liệu đã phân tích vào bản nháp.",
-  "src/frontend/src/hooks/history.js": "Lấy danh sách, mở lại hoặc xóa đợt đã lưu.",
-  "src/frontend/src/hooks/review.js": "Rà soát ca và phòng, kiểm tra môn rồi ghép catalog để gửi.",
-  "src/frontend/src/hooks/sample.js": "Đưa bộ dữ liệu mẫu vào vùng làm việc.",
-  "src/frontend/src/hooks/solver.js": "Khóa gửi, nhận sự kiện xếp lịch, chọn kết quả và thử lưu lại khi cần.",
-  "src/frontend/src/hooks/export.js": "Tạo liên kết tải từ phản hồi CSV theo môn hoặc theo phòng.",
   "src/frontend/src/screens": "Mỗi tệp dựng một màn hình hoặc nhóm màn hình dùng chung cách chỉnh sửa.",
-  "src/frontend/src/screens/home.js": "Trang đầu và lối vào các cách nhập dữ liệu.",
-  "src/frontend/src/screens/sources.js": "Vùng kéo thả tệp và sửa dòng CSV bị báo lỗi.",
-  "src/frontend/src/screens/editor.js": "Bảng soạn thảo dùng chung cho ba màn hình môn, ca và phòng.",
-  "src/frontend/src/screens/review.js": "Kiểm tra cấu hình, chọn thuật toán, bật RL, xem tiến độ hoặc dừng.",
-  "src/frontend/src/screens/results.js": "Xem và lọc lịch theo môn, ca hoặc phòng.",
-  "src/frontend/src/screens/compare.js": "So sánh số ca, điểm phạt và thời gian của các phương án.",
-  "src/frontend/src/screens/history.js": "Hiển thị đợt đã lưu, nút mở và bước xác nhận xóa.",
-  "src/frontend/src/screens/help.js": "Hướng dẫn thao tác, phím tắt và dữ liệu mẫu.",
-  "src/frontend/src/components": "Các phần giao diện tái sử dụng giữa nhiều màn hình.",
-  "src/frontend/src/components/icons.js": "Dựng biểu tượng SVG và logo.",
-  "src/frontend/src/components/layout.js": "Thanh bên, tiêu đề, nút tiếp tục, chạy lịch, lưu và tải tệp.",
-  "src/frontend/src/components/metrics.js": "Hiển thị các số liệu tóm tắt và thẻ kết quả.",
-  "src/frontend/src/components/notifications.js": "Hiển thị thông báo nhanh và trạng thái của cửa sổ.",
-  "src/frontend/src/components/planner.js": "Tạo nhiều ca theo ngày và khung giờ.",
-  "src/frontend/src/components/roster.js": "Chỉnh danh sách sinh viên của từng môn.",
-  "src/frontend/src/components/splash.js": "Chạy và kết thúc hiệu ứng mở cửa sổ.",
-  "src/frontend/src/components/tables.js": "Tạo ba bảng nhập liệu, gắn sự kiện và hiển thị lỗi theo ô.",
+  "src/frontend/src/components": "Các thành phần React dùng trong nhiều chức năng.",
   "src/frontend/src/services": "Phương thức HTTP, giải mã phản hồi và kiểm tra dữ liệu phía giao diện.",
-  "src/frontend/src/services/api.js": "Tập trung đường dẫn, phương thức HTTP, mã hóa JSON và gọi fetch.",
-  "src/frontend/src/services/stream.js": "Tách từng dòng NDJSON, kể cả khi dữ liệu bị cắt giữa ký tự tiếng Việt.",
-  "src/frontend/src/services/validation.js": "Kiểm tra giá trị ô môn, ca và phòng trước khi gửi.",
   "src/frontend/src/styles": "Quy tắc hiển thị của cửa sổ.",
   "src/backend/tests/__init__.py": "Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối.",
   "src/backend/tests/e2e/__init__.py": "Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối.",
@@ -1549,7 +1469,54 @@
   "docs": "Báo cáo, lưu đồ và các quy trình vận hành, nghiệm thu.",
   "docs/legacy": "Lưu đồ tương tác của phiên bản hiện tại và cây thư mục có thể tra cứu.",
   ".github": "Cấu hình tự động hóa cho kho mã.",
-  ".github/workflows": "Kiểm thử khi thay đổi mã nguồn."
+  ".github/workflows": "Kiểm thử khi thay đổi mã nguồn.",
+  "app.mts": "Kiểm tra thư viện npm, biên dịch khi nguồn thay đổi và gọi trình mở phiên Node.js.",
+  "package.json": "Phụ thuộc của React, NestJS và các lệnh build, test, lint, format.",
+  "package-lock.json": "Ghim phiên bản phụ thuộc để npm ci tái tạo cùng môi trường.",
+  "eslint.config.mjs": "Kiểm tra mã TypeScript bằng ESLint và typescript-eslint.",
+  "src/shared": "Kiểu dữ liệu TypeScript được dùng ở cả hai đầu HTTP.",
+  "src/shared/contracts.ts": "Kiểu Catalog, Config, Run, Save, HistoryEntry và ba loại sự kiện NDJSON.",
+  "src/backend/app/main.ts": "Khởi tạo NestJS, đăng ký kiểm tra nguồn, DTO, OpenAPI, tệp tĩnh và đóng phiên.",
+  "src/backend/app/app.module.ts": "Đăng ký controller, dịch vụ và kho dữ liệu để NestJS cung cấp các phụ thuộc.",
+  "src/backend/app/launcher.ts": "Chọn cổng, xác minh phiên bằng heartbeat, mở cửa sổ hoặc yêu cầu dừng.",
+  "src/backend/tsconfig.json": "Bật TypeScript strict và metadata của decorator cho NestJS.",
+  "src/backend/tests/e2e/api.spec.ts": "Jest kiểm tra HTTP thật, DTO, nguồn truy cập, nhập tệp, giải, hủy và CSV.",
+  "src/backend/tests/integration/mongo.spec.ts": "Đọc lịch cũ, thử lưu trùng và kiểm tra giao dịch trên MongoDB tạm.",
+  "src/backend/tests/unit/backend.spec.ts": "Kiểm tra cổng, dữ liệu mẫu, mã băm và định dạng CSV.",
+  "src/frontend/tsconfig.json": "Kiểm tra kiểu strict của JSX, hooks, dịch vụ và bài kiểm thử.",
+  "src/frontend/vite.config.ts": "Cấu hình Vite và plugin React để xuất tệp vào dist/frontend.",
+  "src/frontend/tests/core.test.ts": "Thử ngày, seed, nhận dạng tệp, trạng thái, API và giải mã NDJSON.",
+  "src/frontend/tests/workspace.test.tsx": "Dựng giao diện React, chỉnh ô và kiểm tra thông báo khi thiếu môn.",
+  "src/backend/src/api/history.controller.ts": "Liệt kê, đọc, xóa lịch và nhận yêu cầu thử lưu lại.",
+  "src/backend/src/api/session.controller.ts": "Nhận heartbeat, khởi tạo, đóng cửa sổ và dừng máy chủ.",
+  "src/backend/src/api/scheduling.controller.ts": "Cấp mẫu, nhận bảng, điều phối luồng NDJSON và trả hai định dạng CSV.",
+  "src/backend/src/middleware/local.ts": "Kiểm tra Host và Origin, chặn xóa lịch cũ và chuẩn hóa lỗi HTTP.",
+  "src/backend/src/middleware/response.interceptor.ts": "Gắn mã từng yêu cầu vào phản hồi trước khi controller gửi dữ liệu.",
+  "src/backend/src/dto/requests.ts": "Khai báo DTO và quy tắc class-validator cho JSON gửi tới NestJS.",
+  "src/backend/src/infra/settings.ts": "Nạp .env và YAML, tìm trình thông dịch Python dùng để giải và hủy đúng tiến trình.",
+  "src/backend/src/infra/mongo.ts": "Mở hoặc dùng lại MongoDB, kiểm tra thư mục và chỉ dừng tiến trình do ứng dụng mở.",
+  "src/backend/src/schemas/history.ts": "Định nghĩa hai mô hình Mongoose cho native_history và native_runs.",
+  "src/backend/src/repositories/history.repository.ts": "Lưu mã băm, đọc dữ liệu cũ, kiểm tra đủ lượt và hoàn tác nếu xóa thiếu.",
+  "src/backend/src/services/solver.service.ts": "Gọi worker bằng child_process.spawn, quản lý một đợt, nhận tiến độ, hủy và gửi gói lưu.",
+  "src/backend/src/services/history.service.ts": "Kiểm tra tính nhất quán của trạng thái đợt trước khi lưu và xử lý lỗi kho dữ liệu.",
+  "src/backend/src/services/catalog.service.ts": "Cấp mẫu 6 môn và xuất CSV có BOM theo môn hoặc theo phòng.",
+  "src/backend/src/services/session.service.ts": "Theo dõi cửa sổ, nhịp hoạt động, trạng thái MongoDB và mô hình.",
+  "src/backend/src/services/model_status.py": "Kiểm tra phiên bản và khả năng sử dụng mô hình trước khi bật RL.",
+  "src/frontend/src/app.tsx": "Khởi tạo React, QueryClientProvider và bố cục ứng dụng.",
+  "src/frontend/src/components/Layout.tsx": "Thanh điều hướng, nút chạy, tải CSV, cảnh báo và trạng thái kết nối.",
+  "src/frontend/src/components/Planner.tsx": "Tạo các ca từ khoảng ngày, giờ bắt đầu và giới hạn tài nguyên.",
+  "src/frontend/src/entities/store.ts": "Kho Zustand giữ bản nháp, bước hiện tại, cấu hình, tiến độ và kết quả đang chọn.",
+  "src/frontend/src/entities/format.ts": "Chuẩn hóa ngày, seed, mã, nhận diện loại tệp và tải dữ liệu.",
+  "src/frontend/src/hooks/useExam.ts": "React hook theo dõi phiên bằng TanStack Query, gửi lệnh giải, cập nhật tiến độ và thử lưu lại.",
+  "src/frontend/src/screens/Home.tsx": "Tổng quan, nhập dữ liệu mẫu, hướng dẫn và phím tắt.",
+  "src/frontend/src/screens/Editor.tsx": "Ba bảng nhập môn, ca, phòng với phân trang, tìm kiếm và sửa danh sách sinh viên.",
+  "src/frontend/src/screens/Review.tsx": "Chọn thuật toán, seed, thời gian, trọng số, RL và xem tiến độ.",
+  "src/frontend/src/screens/Sources.tsx": "Kéo thả CSV hoặc DIMACS, sửa trực tiếp nội dung và tải mẫu.",
+  "src/frontend/src/screens/Results.tsx": "Lọc lịch, đối chiếu các lượt và chọn phương án để xuất.",
+  "src/frontend/src/screens/History.tsx": "Truy vấn lịch sử, mở lại và xác nhận xóa bằng TanStack Query.",
+  "src/frontend/src/types/catalog.ts": "Kiểu hàng nhập, danh sách màn hình, thuật toán và tiêu đề CSV.",
+  "src/frontend/src/services/api.ts": "Gọi fetch, ghép dòng UTF-8, đọc lỗi và tải CSV.",
+  "src/frontend/src/services/catalog.ts": "Kiểm tra ca, phòng, chuẩn hóa kết quả nhập và tạo Catalog."
 };
     const stages = [
   {
@@ -1570,7 +1537,7 @@
   {
     "name": "receive",
     "title": "Giao diện gửi",
-    "stack": "JavaScript · fetch",
+    "stack": "React · fetch",
     "symbol": "monitor",
     "color": "blue",
     "steps": [
@@ -1585,8 +1552,8 @@
   },
   {
     "name": "database",
-    "title": "FastAPI tiếp nhận",
-    "stack": "Uvicorn · Pydantic",
+    "title": "NestJS tiếp nhận",
+    "stack": "Express · DTO",
     "symbol": "server",
     "color": "purple",
     "steps": [
@@ -1601,7 +1568,7 @@
   {
     "name": "return",
     "title": "Truyền sự kiện",
-    "stack": "FastAPI · NDJSON",
+    "stack": "NestJS · NDJSON",
     "symbol": "send",
     "color": "purple",
     "steps": [
@@ -1614,7 +1581,7 @@
   {
     "name": "display",
     "title": "Theo dõi tiến độ",
-    "stack": "JavaScript · Stream",
+    "stack": "React · Zustand",
     "symbol": "screenCheck",
     "color": "blue",
     "steps": [
@@ -1667,7 +1634,7 @@
   {
     "name": "commit",
     "title": "Lưu và phản hồi",
-    "stack": "PyMongo · MongoDB",
+    "stack": "Mongoose · MongoDB",
     "symbol": "dbIcon",
     "color": "orange",
     "steps": [
@@ -2050,7 +2017,7 @@
       if (!item.path) return folders + " thư mục và " + files.length + " file trong cây mã nguồn tại thời điểm lập lưu đồ.";
       if (descriptions[item.path]) return descriptions[item.path];
       if (item.children) return item.children.length + " mục";
-      const types = { py: "Mô-đun Python",
+      const types = { ts: "TypeScript", tsx: "React và TypeScript", mts: "Mô-đun TypeScript", py: "Mô-đun Python",
         json: "Dữ liệu JSON", md: "Tài liệu Markdown", css: "Kiểu hiển thị", js: "Mã JavaScript",
         html: "Trang HTML", png: "Hình ảnh PNG",
         ico: "Biểu tượng ứng dụng", txt: "Văn bản", cmd: "Lệnh Windows", toml: "Cấu hình TOML", yml: "Cấu hình YAML" };

@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "rootDir": "..",
+    "outDir": "../../dist",
+    "sourceMap": true,
+    "types": [
+      "node",
+      "jest"
+    ],
+    "noUnusedLocals": true
+  },
+  "include": [
+    "app/**/*.ts",
+    "src/**/*.ts",
+    "../shared/**/*.ts"
+  ]
+}

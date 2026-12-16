@@ -1,0 +1,45 @@
+import { Injectable } from "@nestjs/common";
+import { MongoStore } from "../infra/mongo";
+import { settings } from "../infra/settings";
+import { SolverService } from "./solver.service";
+@Injectable()
+export class SessionService {
+  private last = Date.now();
+  private closed?: number;
+  stopRequested = false;
+  constructor(
+    private readonly mongo: MongoStore,
+    private readonly solver: SolverService,
+  ) {}
+  heartbeat() {
+    this.last = Date.now();
+    this.closed = undefined;
+    return { ok: true, pid: process.pid };
+  }
+  closeWindow() {
+    this.closed = Date.now();
+    return { ok: true };
+  }
+  shouldExit() {
+    if (this.stopRequested) return true;
+    if (process.env.EXAMDESK_AUTO_EXIT !== "1") return false;
+    if (this.closed) return Date.now() - this.closed > settings.closeMs;
+    return !this.solver.busy && Date.now() - this.last > settings.idleMs;
+  }
+  async init() {
+    this.heartbeat();
+    const [model, dbError] = await Promise.all([
+      this.solver.model(),
+      this.mongo
+        .connect()
+        .then(() => null)
+        .catch(() => "MongoDB chưa sẵn sàng. Vẫn có thể xếp lịch và xuất CSV."),
+    ]);
+    return {
+      dbReady: !dbError,
+      dbError,
+      rlReady: model.ready,
+      rlVersion: model.version,
+    };
+  }
+}

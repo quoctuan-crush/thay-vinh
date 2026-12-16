@@ -1,0 +1,72 @@
+{
+  "name": "examdesk",
+  "private": true,
+  "version": "3.0.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "npm run build:api && npm run build:ui",
+    "build:api": "tsc -p src/backend/tsconfig.json",
+    "build:ui": "tsc -p src/frontend/tsconfig.json && vite build --config src/frontend/vite.config.ts",
+    "start": "node dist/backend/app/launcher.js",
+    "test:api": "jest --runInBand",
+    "test:ui": "vitest run src/frontend/tests",
+    "test": "npm run test:api && npm run test:ui",
+    "lint": "eslint src app.mts --max-warnings 0",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" app.mts eslint.config.mjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11.1.0",
+    "@nestjs/core": "^11.1.0",
+    "@nestjs/platform-express": "^11.1.0",
+    "@nestjs/swagger": "^11.2.0",
+    "@tanstack/react-query": "^5.85.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "dotenv": "^17.2.0",
+    "express": "^5.1.0",
+    "lucide-react": "^0.544.0",
+    "mongoose": "^8.19.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "yaml": "^2.8.1",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.36.0",
+    "@testing-library/react": "^16.3.0",
+    "@types/express": "^5.0.3",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.5.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.3",
+    "eslint": "^9.36.0",
+    "jest": "^30.2.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.6.2",
+    "ts-jest": "^29.4.4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.45.0",
+    "vite": "^7.1.7",
+    "vitest": "^3.2.4"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "<rootDir>/src/backend/tests/**/*.spec.ts"
+    ],
+    "transform": {
+      "^.+\\.ts$": [
+        "ts-jest",
+        {
+          "tsconfig": "<rootDir>/src/backend/tsconfig.json"
+        }
+      ]
+    },
+    "testTimeout": 60000
+  }
+}
