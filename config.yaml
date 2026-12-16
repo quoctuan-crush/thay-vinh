@@ -1,0 +1,7 @@
+# Máy chủ chỉ lắng nghe trên 127.0.0.1.
+port: 13790
+# Ưu tiên MONGO_PORT và cổng đã lưu trong thư mục dữ liệu.
+mongo_port: 27183
+solver_threads: 2
+idle_seconds: 25
+close_delay_seconds: 3.5

@@ -4,9 +4,9 @@
 
 | Thông tin | Phạm vi |
 |---|---|
-| Ngày rà soát | 15/12/2026 |
+| Ngày rà soát | 16/12/2026 |
 | Điểm khởi động | [Khoi-dong.cmd](../Khoi-dong.cmd) trên Windows |
-| Phiên bản | Ứng dụng cục bộ, giao diện JavaScript, bộ xử lý Python, lịch sử MongoDB |
+| Phiên bản | Ứng dụng cục bộ, giao diện HTML/CSS/JavaScript thuần, FastAPI, bộ giải Python, lịch sử MongoDB |
 | Tài liệu đồng hành | [Lưu đồ 48 bước](legacy/luong-xep-lich-thi.html) · [Cây thư mục](legacy/luong-xep-lich-thi.html#thu-muc) · [Nghiệm thu](testing/acceptance.md) · [Khôi phục](operations/recovery.md) |
 | Đã kiểm tra | Mã nguồn hiện tại, dữ liệu mẫu, kiểm thử tự động và một phiên chạy trên kho dữ liệu riêng |
 | Giới hạn | Chưa thử trên toàn bộ dữ liệu một kỳ thi thật. Các kế hoạch ở mục 13, 14 và 18 là đề xuất |
@@ -76,17 +76,17 @@ Ví dụ xuyên suốt báo cáo là môn Toán có 46 sinh viên trong khi phò
 
 ## 01.1. Phạm vi phiên bản
 
-Đường chạy bắt đầu tại `Khoi-dong.cmd`. Tập lệnh gọi `launcher.py`. Python mở một máy chủ HTTP trên địa chỉ vòng lặp của máy, sau đó mở cửa sổ bằng Edge hoặc Chrome. HTML, CSS và JavaScript đi kèm ứng dụng. Bài toán được giải trong một tiến trình Python riêng.
+Đường chạy bắt đầu tại `Khoi-dong.cmd`. Tập lệnh gọi `app.py`. Mô-đun `launcher.py` dùng Uvicorn để phục vụ FastAPI trên `127.0.0.1`, sau đó mở cửa sổ bằng Edge hoặc Chrome. HTML, CSS và JavaScript đi kèm ứng dụng. Bài toán được giải trong một tiến trình Python riêng.
 
-Bản web triển khai độc lập đã được loại khỏi dự án. Cửa sổ vẫn cần thư mục `apps/desktop-app/ui`. File HTML trong `docs/legacy` là lưu đồ đọc ngoại tuyến, tách khỏi ứng dụng.
+Bản web triển khai độc lập đã được loại khỏi dự án. Cửa sổ vẫn cần thư mục `src/frontend`. File HTML trong `docs/legacy` là lưu đồ đọc ngoại tuyến, tách khỏi ứng dụng.
 
 | Câu hỏi | Đối chiếu mã | Kết luận |
 |---|---|---|
 | Bấm CMD gọi gì đầu tiên? | `Khoi-dong.cmd` và `launcher.start_app` | Kiểm tra Python, tìm phiên có sẵn hoặc mở phiên mới |
-| Giao diện gọi bộ giải bằng cách nào? | `runSolverStream` và `dispatch_request` | Gửi HTTP nội bộ đến Python |
+| Giao diện gọi bộ giải bằng cách nào? | `runSolverStream → api.solve → FastAPI` | Gửi HTTP nội bộ đến Python |
 | Tạo đợt trong DB khi nào? | `stream_solve_events` | Tạo mã trong bộ nhớ, giải rồi thử lưu |
 | Tiến độ lấy từ đâu? | `emit`, stdout, `TextDecoder` | Truyền sự kiện trên cùng phản hồi HTTP |
-| Mô hình có học khi bấm xếp lịch? | `solve_run.py` và `ml/training` | Ứng dụng đọc trọng số có sẵn. Huấn luyện chạy riêng |
+| Mô hình có học khi bấm xếp lịch? | `solve_run.py` và `scripts/ml/training` | Ứng dụng đọc trọng số có sẵn. Huấn luyện chạy riêng |
 | Lịch cũ được mở thế nào? | `storage.history` và `storage.load` | Liệt kê tóm tắt, nạp chi tiết theo mã đợt |
 
 ## 01.2. Những điểm dễ hiểu nhầm
@@ -116,7 +116,7 @@ Mỗi dòng giải thích một lựa chọn đang có trong mã và giới hạ
 |---|---|---|---|
 | ADR-01 | Một điểm mở bằng CMD | Người dùng chỉ mở một tệp | Máy cần Python và thư viện tương thích |
 | ADR-02 | HTML, CSS, JavaScript cục bộ | Dùng được bảng và chức năng tải tệp của trình duyệt | Cửa sổ phụ thuộc trình duyệt |
-| ADR-03 | Máy chủ Python dùng thư viện chuẩn | Điều phối API, tệp tĩnh và sự kiện cùng một nơi | Dự án tự quản lý định tuyến và lỗi |
+| ADR-03 | FastAPI chạy trên Uvicorn | Router tách theo nghiệp vụ, Pydantic kiểm tra yêu cầu, StreamingResponse trả dần tiến độ | Cần cài thêm thư viện và quản lý vòng đời máy chủ |
 | ADR-04 | Tách tiến trình giải | Dừng cả đợt khi giao diện vẫn hoạt động | Tốn thời gian khởi tạo và truyền JSON |
 | ADR-05 | Pydantic kiểm tra kiểu, lõi kiểm tra nghiệp vụ | Phân biệt lỗi cấu trúc và mâu thuẫn tài nguyên | Cần đồng bộ khi đổi trường |
 | ADR-06 | Dựng đồ thị một lần cho một đợt | Các thuật toán dùng cùng đầu vào | Bảng dùng chung phải được coi là chỉ đọc |
@@ -207,7 +207,7 @@ Ví dụ ba môn A, B, C đều xung đột với nhau và chỉ được dùng 
 
 ## 03.5. Điểm phạt và cách đọc kết quả
 
-Trong [penalty.py](../packages/exam-core/src/exam_core/scoring/penalty.py), `breakdown` trả bốn số đếm. `weighted` nhân lần lượt với trọng số. Cấu hình dưới đây là mặc định của ứng dụng CMD.
+Trong [penalty.py](../src/backend/src/services/exam_core/scoring/penalty.py), `breakdown` trả bốn số đếm. `weighted` nhân lần lượt với trọng số. Cấu hình dưới đây là mặc định của ứng dụng CMD.
 
 | Ký hiệu | Trường | Đơn vị đếm | Trọng số |
 |---|---|---|---:|
@@ -254,37 +254,69 @@ Sau tinh chỉnh, AI301 và DB202 chuyển sang D2. Không còn cặp môn chung
 
 ```text
 ExamDesk/
+├── src/
+│   ├── backend/
+│   │   ├── app/                 launcher.py và main.py
+│   │   ├── tests/
+│   │   │   ├── e2e/             HTTP, vòng đời cửa sổ và tệp CSV
+│   │   │   ├── integration/     tiến trình bộ giải và MongoDB
+│   │   │   └── unit/            quy tắc, thuật toán, mô hình
+│   │   └── src/
+│   │       ├── api/             các router FastAPI
+│   │       ├── middleware/      kiểm tra Host và Origin
+│   │       ├── infra/           MongoDB và tiến trình con
+│   │       ├── dto/             cấu trúc yêu cầu HTTP
+│   │       ├── schemas/         bản chụp và cấu hình bộ giải
+│   │       ├── repositories/    lưu và đọc lịch sử
+│   │       └── services/        điều phối, exam_core, rl_policy
+│   └── frontend/
+│       ├── src/
+│       │   ├── app.js           khởi tạo và chọn màn hình
+│       │   ├── entities/        trạng thái và dữ liệu dùng chung
+│       │   ├── types/           kiểu JSDoc và quy ước tệp
+│       │   ├── hooks/           xử lý sự kiện và điều phối
+│       │   ├── screens/         10 màn hình
+│       │   ├── components/      bảng, thanh công cụ và thông báo
+│       │   ├── services/        fetch, kiểm tra ô, giải mã NDJSON
+│       │   └── styles/          CSS
+│       ├── assets/              logo và ảnh nền
+│       ├── tests/               kiểm thử JavaScript
+│       └── index.html
+├── config/                      cấu hình, manifest và trọng số RL
+├── docs/                        báo cáo, lưu đồ và hướng dẫn
+├── scripts/                     Dung.cmd, convert.py và ml/
+├── .github/workflows/ci.yml
+├── .env.example
+├── .gitattributes
+├── .gitignore
+├── README.md
 ├── Khoi-dong.cmd
-├── apps/desktop-app/
-│   ├── launcher.py               mở và dùng lại phiên
-│   ├── server.py                 HTTP nội bộ, sự kiện và CSV
-│   ├── requirements.txt
-│   ├── assets/                   biểu tượng và ảnh nền
-│   ├── ui/                       index.html, app.js, style.css
-│   └── python/                   intake, schemas, solve, solve_run, storage, storage_mongo
-├── packages/
-│   ├── exam-core/src/exam_core/  graph, rooms, solvers, scoring, validation, parsers, rl_env
-│   └── rl-policy/src/rl_policy/  suy luận, cấu trúc mạng và trọng số
-├── ml/                           configs, manifests, registry, training, evaluation
-├── tests/desktop-app/            kiểm thử tích hợp và đối chiếu đầu ra
-├── tools/                        Dung.cmd và convert.py
-├── docs/                         báo cáo, lưu đồ, khôi phục và nghiệm thu
-├── .github/workflows/ci.yml      tự động kiểm thử
-└── .runtime/                     trạng thái và dữ liệu riêng của máy
+├── app.py
+├── config.yaml
+├── pyproject.toml
+└── requirements.txt
 ```
+
+### Cách lần theo một lần bấm xếp lịch
+
+1. [layout.js](../src/frontend/src/components/layout.js) gắn sự kiện cho nút trên [màn hình cấu hình](../src/frontend/src/screens/review.js). [hooks/solver.js](../src/frontend/src/hooks/solver.js) lấy danh mục đã duyệt và danh sách thuật toán.
+2. [api.js](../src/frontend/src/services/api.js) gửi `POST /api/solve/stream`. [main.py](../src/backend/app/main.py) ghép tiền tố `/api` với router. [local.py](../src/backend/src/middleware/local.py) kiểm tra nguồn.
+3. [requests.py](../src/backend/src/dto/requests.py) kiểm tra lớp ngoài của yêu cầu. [api/scheduling.py](../src/backend/src/api/scheduling.py) trả luồng do [services/scheduling.py](../src/backend/src/services/scheduling.py) tạo.
+4. Tiến trình [solve.py](../src/backend/src/services/solve.py) đọc [Batch](../src/backend/src/schemas/solver.py), dựng đồ thị và chạy bộ giải. Nó phát tiến độ qua stdout. Kết quả đi qua [session.py](../src/backend/src/services/session.py), [storage.py](../src/backend/src/repositories/storage.py) rồi [storage_mongo.py](../src/backend/src/infra/storage_mongo.py).
+5. Sau khi MongoDB xác nhận hoặc báo lỗi, FastAPI gửi `result`. [stream.js](../src/frontend/src/services/stream.js) ghép dòng. [results.js](../src/frontend/src/screens/results.js) hiển thị lịch. Khi lưu lỗi, cửa sổ giữ `pendingSave` để thử lại.
 
 ## 04.1. Tìm đúng nơi khi cần sửa
 
 | Muốn thay đổi | Mở tệp đầu tiên | Sau đó đối chiếu |
 |---|---|---|
-| Cách mở cửa sổ | `launcher.py` | `Khoi-dong.cmd`, `tools/Dung.cmd` |
-| Thêm cột dữ liệu môn | `python/intake.py` | `ui/app.js`, `schemas.py`, `problem.py`, CSV |
+| Cách mở cửa sổ | `launcher.py` | `Khoi-dong.cmd`, `scripts/Dung.cmd` |
+| Thêm cột dữ liệu môn | `services/intake.py` | `components/tables.js`, `schemas/solver.py`, `problem.py`, CSV |
 | Điều kiện tách ca | `graph/conflicts.py` | `graph/bounds.py`, `validation/validate_schedule.py` |
 | Chia phòng | `rooms/allocate.py` | `rooms/capacity.py` và kiểm định |
 | Thay trọng số | `scoring/penalty.py` | Mặc định UI, schema, máy chủ, Problem và dữ liệu ML |
-| Cách xếp hạng | `python/solve.py` | `storage.run_order` cho bản ghi cũ và màn hình so sánh |
-| Hợp đồng trả về | `server.py` | `ui/app.js`, `storage.RUN_FIELDS` và kiểm thử HTTP |
-| Mô hình | `ml/registry/model-manifest.json` | `checkpoint.py`, `environment.py` và kết quả VAL |
+| Cách xếp hạng | `services/solve.py` | `storage.run_order` cho bản ghi cũ và màn hình so sánh |
+| Hợp đồng trả về | `services/scheduling.py` | `hooks/solver.js`, `storage.RUN_FIELDS` và kiểm thử HTTP |
+| Mô hình | `config/registry/model-manifest.json` | `checkpoint.py`, `environment.py` và kết quả VAL |
 
 <a id="muc-05"></a>
 
@@ -322,12 +354,14 @@ ExamDesk/
 
 ## 06.1. Tổ chức giao diện
 
-[ui/index.html](../apps/desktop-app/ui/index.html) tạo khung cửa sổ. [ui/style.css](../apps/desktop-app/ui/style.css) quy định cách hiển thị. [ui/app.js](../apps/desktop-app/ui/app.js) giữ trạng thái, tạo các vùng giao diện và gắn sự kiện. `navigate` đổi màn hình trong cùng cửa sổ. `renderApp` dựng lại các vùng cần hiển thị khi chuyển màn hình.
+[index.html](../src/frontend/index.html) tạo khung cửa sổ. [app.js](../src/frontend/src/app.js) chọn hàm dựng trong `screens/`. Các hàm dùng chung trong `components/` tạo bảng, thanh công cụ và thông báo. [style.css](../src/frontend/src/styles/style.css) quy định cách hiển thị.
+
+Khi người dùng bấm nút, các hàm trong `hooks/` đọc [state.js](../src/frontend/src/entities/state.js), gọi [api.js](../src/frontend/src/services/api.js) nếu cần máy chủ và cập nhật trạng thái. [navigation.js](../src/frontend/src/hooks/navigation.js) điều phối màn hình. `hooks` ở đây là các hàm JavaScript thuần.
 
 ```text
 Thao tác người dùng
   → nút hoặc ô nhập trong màn hình
-  → hàm xử lý sự kiện trong app.js
+  → hàm điều phối trong hooks/
   → kiểm tra cục bộ và cập nhật state
   → fetch nếu cần Python xử lý
   → dữ liệu trả về hoặc thông báo lỗi
@@ -372,7 +406,7 @@ SV03,WEB,Lập trình Web
 
 Kết quả mong đợi là 2 môn, 4 lượt đăng ký, 3 sinh viên và một cạnh trọng số 1. Nếu chỉ nhập hai dòng sĩ số bằng 2 mà thiếu danh sách hoặc khai báo xung đột, chương trình thiếu bằng chứng để biết SV02 học cả hai.
 
-`tools/convert.py` hỗ trợ chuẩn bị dữ liệu thử. Với cặp STU và CRS, công cụ xuất CSV đăng ký. Với tệp COL, công cụ tạo JSON để kiểm tra đồ thị.
+Lệnh `python -m scripts.convert --help` mô tả cách chuẩn bị dữ liệu thử từ thư mục gốc. Với cặp STU và CRS, công cụ xuất CSV đăng ký. Với tệp COL, công cụ tạo JSON để kiểm tra đồ thị.
 
 ## 06.4. Vòng đời dữ liệu trong cửa sổ
 
@@ -412,26 +446,28 @@ Lấy ví dụ `POST http://127.0.0.1:13790/api/solve/stream`. Cổng thực t�
 
 Với `GET /api/history/{id}`, phần `{id}` là chỗ thay bằng mã thật của đợt. Với `DELETE` trên cùng đường dẫn, hành động là xóa bản ghi được phép xóa. Phương thức và đường dẫn cùng quyết định chức năng.
 
+Mở `/openapi.json` trên cùng địa chỉ của ứng dụng để xem các tuyến đã đăng ký và cấu trúc yêu cầu. FastAPI dùng DTO để kiểm tra JSON trước khi chạy dịch vụ. Nếu thân yêu cầu sai cấu trúc, ứng dụng trả HTTP 400 kèm `type` và `message`.
+
 ## 07.2. Từng lớp khi bấm xếp lịch
 
 | Thứ tự | Điểm đi qua | Công việc chính | Dữ liệu đưa tiếp |
 |---:|---|---|---|
 | 1 | `#cta-solve` | Nhận click | Trạng thái hiện tại |
 | 2 | `runSolverStream` | Kiểm tra seed, số lượt và khóa gửi | `catalog, config` |
-| 3 | `fetch` | Mã hóa JSON, gửi POST | Byte UTF-8 |
-| 4 | `ThreadingHTTPServer` | Nhận kết nối cục bộ | Yêu cầu HTTP |
-| 5 | `ExamDeskHandler.do_POST → _handle` | Đọc chiều dài và thân | Phương thức, đường dẫn, byte |
-| 6 | `dispatch_request` | Phân tích JSON, chọn hàm xử lý | Bộ sinh sự kiện |
+| 3 | `services/api.js → fetch` | Mã hóa JSON, gửi POST | Byte UTF-8 |
+| 4 | `Uvicorn` | Nhận HTTP trên 127.0.0.1 và chuyển thành yêu cầu ASGI | Phương thức, đường dẫn, tiêu đề và thân |
+| 5 | `middleware/local.py → LocalOnly` | Kiểm tra Host và Origin, từ chối nguồn lạ với 403 | Yêu cầu cùng nguồn |
+| 6 | `api/scheduling.py → solve` | FastAPI chọn router và Pydantic đọc SolveRequest | catalog và config đã qua kiểm tra cấu trúc |
 | 7 | `stream_solve_events` | Tạo mã, kiểm tra tiến trình, dựng snapshot | JSON đầu vào bộ giải |
-| 8 | `subprocess.Popen` | Mở `solve.py` bằng cùng Python | stdin và stdout |
+| 8 | `infra/process.py → start_python` | Mở `solve.py` bằng cùng Python | stdin và stdout |
 | 9 | `solve.main → parse → validate` | Xác thực cấu hình và dựng đồ thị | Problem đã kiểm tra |
 | 10 | `process → run_one → solve_run` | Phân công cặp thuật toán và seed | Trạng thái từng lượt |
 | 11 | `registry.solve → verify` | Tạo lịch và kiểm định | Lịch gốc, điểm, số ca |
 | 12 | `refine → optimize` | Tùy chọn cải thiện, kiểm định lại | Lịch được giữ lại |
 | 13 | `emit → stdout` | Phát tiến độ, xếp hạng và trả lượt | JSON từng dòng |
-| 14 | `STATE.data → storage.handle` | Ghi giao dịch khi có kết quả | Trạng thái đã lưu hoặc chờ lưu |
-| 15 | `ExamDeskHandler._handle` | Gửi phần cuối của luồng | Sự kiện `result` |
-| 16 | `TextDecoder → renderResultsView` | Ghép dòng, lọc kết quả, hiện lịch | Bảng, so sánh, CSV |
+| 14 | `AppState.data → storage.handle` | Ghi giao dịch khi có kết quả | Trạng thái đã lưu hoặc chờ lưu |
+| 15 | `StreamingResponse → Uvicorn` | Gửi dòng cuối của phản hồi NDJSON | Sự kiện `result` |
+| 16 | `readEvents → renderResultsView` | Ghép dòng, lọc kết quả, hiện lịch | Bảng, so sánh, CSV |
 
 Các bước 9–13 diễn ra khi máy chủ vẫn đọc stdout. Tiến độ có thể quay lại cửa sổ trước lúc có dữ liệu lịch sử được ghi.
 
@@ -544,7 +580,7 @@ Một sự kiện có thể bị chia làm nhiều phần truyền. Giao diện 
 
 ## 08.1. Chọn kho lưu
 
-[storage_mongo.py](../apps/desktop-app/python/storage_mongo.py) ưu tiên `MONGODB_URI` nếu đã đặt. Nếu dùng MongoDB cục bộ, chương trình lấy thư mục từ `EXAM_DATA` hoặc `.runtime`. Cổng đến từ `MONGO_PORT`, tiếp theo là tệp `native-mongo.port`, cuối cùng mới tới mặc định 27183.
+[storage_mongo.py](../src/backend/src/infra/storage_mongo.py) ưu tiên `MONGODB_URI` nếu đã đặt. Nếu dùng MongoDB cục bộ, chương trình lấy thư mục từ `EXAM_DATA` hoặc `.runtime`. Cổng đến từ `MONGO_PORT`, tiếp theo là tệp `native-mongo.port`, cuối cùng mới tới mặc định 27183.
 
 Nếu tệp ghim cổng đã tồn tại nhưng trỏ tới thư mục thiếu dữ liệu, khởi tạo dừng. Việc này hạn chế tình huống người dùng tưởng mất lịch sử vì vô tình mở kho mới rỗng.
 
@@ -611,11 +647,11 @@ Trong ví dụ hai môn ở mục 07.5, chỉ có hai ca cùng ngày. Cả hai m
 | Còn thời gian trong ngân sách của lượt | `RL_TIMEOUT` |
 | Điểm do bộ kiểm định tính lại đúng với đề xuất và giảm thật | Nếu sai, giữ lịch gốc |
 
-`load_policy` đọc phiên bản khi bắt đầu đợt bật RL. Các lượt dùng cùng trọng số đã xác minh. Khi nhánh này gặp lỗi, `solve_run.py` giữ lịch gốc đã kiểm định. Huấn luyện chỉ diễn ra khi chạy chương trình trong `ml/training`.
+`load_policy` đọc phiên bản khi bắt đầu đợt bật RL. Các lượt dùng cùng trọng số đã xác minh. Khi nhánh này gặp lỗi, `solve_run.py` giữ lịch gốc đã kiểm định. Huấn luyện chỉ diễn ra khi chạy chương trình trong `scripts/ml/training`.
 
 ## 09.3. Trạng thái, hành động và mặt nạ
 
-[environment.py](../packages/exam-core/src/exam_core/rl_env/environment.py) biểu diễn mỗi bước bằng ma trận `25 × 9`. Hàng 0 là dừng. Có tối đa 24 đề xuất ở các hàng còn lại. Mặt nạ gồm 25 giá trị đúng hoặc sai. Các vị trí không có đề xuất hoặc đề xuất làm sai lịch đều bị che trước khi chọn hành động.
+[environment.py](../src/backend/src/services/exam_core/rl_env/environment.py) biểu diễn mỗi bước bằng ma trận `25 × 9`. Hàng 0 là dừng. Có tối đa 24 đề xuất ở các hàng còn lại. Mặt nạ gồm 25 giá trị đúng hoặc sai. Các vị trí không có đề xuất hoặc đề xuất làm sai lịch đều bị che trước khi chọn hành động.
 
 | Cột | Đặc trưng | Ý nghĩa |
 |---:|---|---|
@@ -684,7 +720,7 @@ y  = phần thưởng                               nếu đã kết thúc
 y  = phần thưởng + 0,92 × Q_đích(trạng thái sau, a*)   nếu còn tiếp
 ```
 
-Phiên bản `dqn-3c820cb57d49` trong [manifest](../ml/registry/model-manifest.json) được ghi nhận ở tập huấn luyện thứ 24. Metadata VAL cho 9 trường hợp ghi tổng điểm gốc 292 và điểm cuối 23. Đây là số liệu trong tệp mô hình. Kết quả đánh giá lại TEST ở mục 12 là phép chạy riêng.
+Phiên bản `dqn-3c820cb57d49` trong [manifest](../config/registry/model-manifest.json) được ghi nhận ở tập huấn luyện thứ 24. Metadata VAL cho 9 trường hợp ghi tổng điểm gốc 292 và điểm cuối 23. Đây là số liệu trong tệp mô hình. Kết quả đánh giá lại TEST ở mục 12 là phép chạy riêng.
 
 ## 09.7. Ma trận thí nghiệm tiếp theo
 
@@ -706,9 +742,9 @@ Không dùng kết quả TEST để chọn lại mô hình trong cùng phép đ�
 
 ```mermaid
 flowchart LR
-    A[Khoi-dong.cmd] --> B[launcher.py]
+    A[Khoi-dong.cmd] --> B[app.py và launcher.py]
     B --> C[Cửa sổ ExamDesk]
-    B --> D[server.py]
+    B --> D[FastAPI]
     C -->|HTTP JSON| D
     D -->|Kiểm tra dữ liệu| E[intake.py]
     E --> D
@@ -820,17 +856,17 @@ split-manifest.json → dataset.py → lịch gốc và môi trường
 |---|---|---|---|
 | Khởi động | Windows CMD | Chọn trình thông dịch, kiểm tra thư viện | `Khoi-dong.cmd` |
 | Cửa sổ | Edge hoặc Chrome | Hiển thị dạng ứng dụng, tải CSV | `launcher._open_app_window` |
-| Giao diện | HTML, CSS, JavaScript | Bảng, điều hướng, luồng dữ liệu | `apps/desktop-app/ui` |
-| HTTP | `http.server` | Nhận yêu cầu, trả tệp và luồng chunked | `server.ExamDeskHandler` |
+| Giao diện | HTML, CSS, JavaScript | Bảng, điều hướng, luồng dữ liệu | `src/frontend` |
+| HTTP | FastAPI và Uvicorn | Nhận yêu cầu, trả tệp và luồng NDJSON | `app/main.py`, `api/` |
 | Tiến trình | `subprocess` | Chạy và hủy một đợt độc lập | `stream_solve_events` |
-| Điều phối | `ThreadPoolExecutor` | Tối đa 2 lượt đồng thời | `solve.process` |
-| Kiểu dữ liệu | Pydantic 2.10 đến dưới 3 | Kiểm tra kiểu và miền giá trị | `schemas.py` |
+| Điều phối | `ThreadPoolExecutor` | Mặc định tối đa 2 lượt đồng thời | `solve.process` |
+| Kiểu dữ liệu | Pydantic 2.10 đến dưới 3 | Kiểm tra kiểu và miền giá trị | `schemas/solver.py` |
 | Tính số | NumPy 1.26 đến dưới 3 | Đặc trưng và tính Q | `environment.py, checkpoint.py` |
 | Lưu trữ | PyMongo 4.8 đến dưới 5 | Kết nối, giao dịch MongoDB | `storage.py, storage_mongo.py` |
-| Huấn luyện | PyTorch từ 2.2 | Dựng mạng và cập nhật trọng số | `ml/pyproject.toml` |
-| Kiểm thử | unittest và Node cho kiểm tra cú pháp | Chạy bộ kiểm thử, phát hiện lỗi JS | `.github/workflows/ci.yml` |
+| Huấn luyện | PyTorch từ 2.2 | Dựng mạng và cập nhật trọng số | `pyproject.toml` |
+| Kiểm thử | unittest và node:test | Chạy bộ kiểm thử, phát hiện lỗi JS | `.github/workflows/ci.yml` |
 
-Tập lệnh CMD kiểm tra Python từ 3.11, còn các tệp `pyproject.toml` khai báo từ 3.12. Để dùng chung môi trường cho ứng dụng và các gói, nên dùng Python 3.12 trở lên. Máy rà soát dùng Python 3.15.0, NumPy 2.5.5, Pydantic 2.14.4 và PyMongo 4.20.2. Kiểm thử giao diện dùng Chrome chạy ẩn. Node chỉ tham gia công cụ kiểm tra.
+CMD và `pyproject.toml` cùng yêu cầu Python từ 3.11. Máy rà soát dùng Python 3.15.0, NumPy 2.5.5, Pydantic 2.14.4 và PyMongo 4.20.2. Kiểm thử giao diện dùng Chrome chạy ẩn. Node chỉ tham gia công cụ kiểm tra.
 
 <a id="muc-12"></a>
 
@@ -840,12 +876,18 @@ Tập lệnh CMD kiểm tra Python từ 3.11, còn các tệp `pyproject.toml` k
 
 | Nhóm | Đã qua | Nội dung |
 |---|---:|---|
-| `packages/exam-core/tests` | 19 | Thuật toán, phòng, ràng buộc, thời lượng, định dạng dữ liệu |
-| `packages/rl-policy/tests` | 7 | Chính sách, mặt nạ, mô hình hỏng, giới hạn thời gian, tách dữ liệu |
-| `tests/desktop-app` | 38 | Đọc bảng và tệp, bộ giải, HTTP, CSV, lịch sử và giao dịch trên MongoDB thử |
-| **Tổng** | **64** | Ba nhóm chạy tại máy rà soát |
+| `src/backend/tests/unit` | 40 | 19 ca lõi, 14 ca nhập dữ liệu và 7 ca chính sách RL |
+| `src/backend/tests/integration` | 18 | Giao tiếp với tiến trình giải, chọn cổng và giao dịch MongoDB |
+| `src/backend/tests/e2e` | 10 | Mở lại phiên, HTTP, CSV, luồng kết quả, hủy, chống gửi trùng và lưu lại |
+| `src/frontend/tests` | 6 | Ngày, seed, nhận dạng tệp, trạng thái nháp, NDJSON và yêu cầu HTTP |
+| **Tổng** | **74** | 68 bài Python và 6 bài JavaScript |
 
-Ngoài 64 ca trên, đã kiểm tra cú pháp JavaScript, mở ứng dụng bằng CMD ở chế độ thử, điều khiển Chrome ẩn, chạy dữ liệu mẫu có RL, tải hai CSV, nạp lại cửa sổ, mở lịch sử và xóa đợt trên kho thử. Lưu đồ đã được kiểm tra riêng trên 9 kích thước từ 320 × 640 tới 1920 × 1080, mở 48 bước, kiểm tra 48 đường nối, 77 liên kết tệp, di chuyển, thu phóng và chuyển trang.
+Ngoài bộ kiểm thử tự động, phiên chạy từ CMD trong Chrome ẩn đã dùng dữ liệu mẫu với RL, tải hai tệp CSV, nạp lại cửa sổ, mở lịch sử và xóa đợt trên kho thử. Lưu đồ có 48 bước cùng cây tệp liên kết với mã nguồn.
+
+```powershell
+python -B -X utf8 -m unittest discover -s src/backend/tests -v
+node --test src/frontend/tests/frontend.test.mjs
+```
 
 ## 12.2. So sánh chín bộ giải trên cùng bộ mẫu
 
@@ -867,7 +909,7 @@ Vì xếp hạng xét số ca trước, phương án 3 ca và 81 điểm đứng
 
 ## 12.3. Đánh giá TEST trên dữ liệu tổng hợp
 
-Đã chạy hàm `run` của [compare.py](../ml/evaluation/compare.py) với mô hình đi kèm. Ba nguồn 53, 59, 61 nhân ba seed 17, 31, 43 thành 9 trường hợp. Mỗi phương pháp có ngân sách 1.000 ms. Nhóm tinh chỉnh tối đa 4 bước, khác mức mặc định 40 bước trên cửa sổ.
+Đã chạy hàm `run` của [compare.py](../scripts/ml/evaluation/compare.py) với mô hình đi kèm. Ba nguồn 53, 59, 61 nhân ba seed 17, 31, 43 thành 9 trường hợp. Mỗi phương pháp có ngân sách 1.000 ms. Nhóm tinh chỉnh tối đa 4 bước, khác mức mặc định 40 bước trên cửa sổ.
 
 | Phương pháp | Lịch hợp lệ | Vi phạm | Tổng điểm | Thời gian TB mỗi ca thử (ms) | Giữ nguyên S₀ |
 |---|---:|---:|---:|---:|---:|
@@ -1008,14 +1050,14 @@ Mở bản bàn giao trong môi trường thử riêng. Đối chiếu phiên b�
 
 | Yêu cầu | Vị trí thực hiện | Bước lưu đồ | Bằng chứng |
 |---|---|---|---|
-| Mở ứng dụng bằng CMD | `Khoi-dong.cmd, launcher.py` | 01–03 | Chạy CMD với máy chủ thử và dùng lại phiên |
-| Nhập dữ liệu và chỉ vị trí lỗi | `intake.py, app.js` | 04–10 | `test_intake.py` |
+| Mở ứng dụng bằng CMD | `Khoi-dong.cmd, app.py, launcher.py` | 01–03 | Chạy CMD với máy chủ thử và dùng lại phiên |
+| Nhập dữ liệu và chỉ vị trí lỗi | `intake.py, hooks/files.js` | 04–10 | `test_intake.py` |
 | Tách ca môn chung sinh viên | `conflicts.py, problem.py` | W2–W3 | Ví dụ SV02 ở mục 07.5 |
 | Phân đúng phòng máy | `capacity.py, allocate.py` | W6–W8 | `test_lab_and_reassignment` |
 | Chỉ dùng đề xuất tốt hơn | `solve_run.py, rl_policy` | W9–W12 | `test_improvement_is_valid_and_strict` |
-| Theo dõi tiến độ | `server.py, app.js` | 20–28 | `test_live_http_keepalive_and_chunked_streaming` |
+| Theo dõi tiến độ | `services/scheduling.py, hooks/solver.js` | 20–28 | `test_live_http_keepalive_and_chunked_streaming` |
 | Lưu đúng đợt và số lượt | `storage.py` | W14–W16 | `test_storage.py` |
-| Đọc và xuất lịch | `app.js, server.py` | 29–32 | Hai CSV và phiên mở lại từ MongoDB thử |
+| Đọc và xuất lịch | `hooks/export.js, services/export.py` | 29–32 | Hai CSV và phiên mở lại từ MongoDB thử |
 
 ## 14.2. Mẫu ghi nhận một thay đổi
 
@@ -1038,15 +1080,17 @@ Trước khi sửa, mô tả dữ liệu tái hiện và kết quả mong đợi
 
 ## 15.1. Mở ứng dụng
 
-Mở [Khoi-dong.cmd](../Khoi-dong.cmd) từ thư mục gốc. Nếu có `.venv`, tập lệnh ưu tiên Python ở đó. Nếu thiếu thư viện, tập lệnh gọi pip theo [requirements.txt](../apps/desktop-app/requirements.txt). MongoDB cần được cài riêng hoặc có URI tới kho hỗ trợ giao dịch. Lỗi kho không ngăn chức năng xếp và xuất lịch trong phiên hiện tại.
+Mở [Khoi-dong.cmd](../Khoi-dong.cmd) từ thư mục gốc. Nếu có `.venv`, tập lệnh ưu tiên Python ở đó. Nếu thiếu thư viện, tập lệnh gọi pip theo [requirements.txt](../requirements.txt). MongoDB cần được cài riêng hoặc có URI tới kho hỗ trợ giao dịch. Lỗi kho không ngăn chức năng xếp và xuất lịch trong phiên hiện tại.
 
 Để chuẩn bị một môi trường Python tách biệt trên Windows, dùng PowerShell từ thư mục gốc.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r apps\desktop-app\requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\Khoi-dong.cmd
 ```
+
+[config.yaml](../config.yaml) đặt cổng ưu tiên, cổng MongoDB dự phòng, số luồng và thời gian chờ. Để đổi riêng trên một máy, sao chép [.env.example](../.env.example) thành `.env` và điền các biến cần đổi. Giá trị đã đặt trong môi trường tiến trình được ưu tiên. Giữ nguyên `EXAM_DATA` và cổng MongoDB nếu muốn mở lại lịch sử hiện có.
 
 ## 15.2. Biến môi trường
 
@@ -1054,7 +1098,7 @@ python -m venv .venv
 |---|---|---|
 | `EXAM_DATA` | launcher và storage_mongo | Chọn thư mục dữ liệu. Mặc định là `.runtime` |
 | `EXAMDESK_PORT` | launcher | Chỉ định cổng HTTP. Nếu không đặt, thử 13790 rồi tìm cổng trống |
-| `EXAMDESK_AUTO_EXIT` | server | Launcher đặt theo chế độ mở cửa sổ |
+| `EXAMDESK_AUTO_EXIT` | app/main.py | Launcher đặt theo chế độ mở cửa sổ |
 | `MONGOD_PATH` | storage_mongo | Chỉ vị trí chương trình mongod nếu máy cài ở chỗ khác |
 | `MONGO_PORT` | storage_mongo | Chọn cổng MongoDB cục bộ. Tác động tới thư mục dữ liệu được mở |
 | `MONGODB_URI` | storage_mongo | Dùng kho ngoài khi được cấu hình. Giữ kín thông tin kết nối |
@@ -1062,13 +1106,13 @@ python -m venv .venv
 
 ## 15.3. Chu trình dừng và mở lại
 
-`tools/Dung.cmd` gọi `launcher.py --stop`. Launcher đọc mã tiến trình và cổng của phiên, xác minh qua heartbeat rồi yêu cầu máy chủ dừng. Máy chủ dừng tiến trình con còn chạy và kiểm tra trước khi đóng MongoDB do ứng dụng quản lý. Với kho ngoài, vòng đời cơ sở dữ liệu do người vận hành quản lý.
+`scripts/Dung.cmd` gọi `app.py --stop`. Launcher đọc mã tiến trình và cổng của phiên, xác minh qua heartbeat rồi yêu cầu máy chủ dừng. Máy chủ dừng tiến trình con còn chạy và kiểm tra trước khi đóng MongoDB do ứng dụng quản lý. Với kho ngoài, vòng đời cơ sở dữ liệu do người vận hành quản lý.
 
 Trước khi dừng, hãy chờ các lượt cần giữ hoàn tất, kiểm tra trạng thái lưu và giải quyết các gói đang chờ. Đồng hồ tự đóng không bảo vệ dữ liệu chưa ghi khi người dùng buộc dừng tiến trình.
 
 ## 15.4. CI và kiểm tra trước phát hành
 
-[ci.yml](../.github/workflows/ci.yml) khai báo trình chạy Windows, Node cho kiểm tra cú pháp và Python cho ba nhóm kiểm thử. Quy trình kiểm tra dự án được kích hoạt khi đẩy mã, tạo yêu cầu hợp nhất hoặc chạy thủ công. Kết quả nêu trong báo cáo đến từ lần chạy cục bộ. Chưa xác nhận kết quả của dịch vụ CI từ xa.
+[ci.yml](../.github/workflows/ci.yml) khai báo trình chạy Windows, Node cho sáu bài kiểm thử giao diện và Python cho ba nhóm kiểm thử. Quy trình kiểm tra dự án được kích hoạt khi đẩy mã, tạo yêu cầu hợp nhất hoặc chạy thủ công. Kết quả nêu trong báo cáo đến từ lần chạy cục bộ. Chưa xác nhận kết quả của dịch vụ CI từ xa.
 
 Các trường hợp phụ thuộc mongod hoặc PyTorch cần được xem riêng trong nhật ký. Một lần chạy có ca bỏ qua không chứng minh các chức năng đó đã được thử. Kịch bản điều khiển Chrome và kiểm tra HTML là các phép kiểm tra bổ sung ngoài workflow.
 
@@ -1171,7 +1215,7 @@ Xác định màn hình, thao tác, trạng thái đầu vào và tệp đầu t
 
 | Câu hỏi | Câu trả lời cho `solve_run` |
 |---|---|
-| Ai gọi hàm? | `run_one` trong `python/solve.py` |
+| Ai gọi hàm? | `run_one` trong `services/solve.py` |
 | Dữ liệu vào là gì? | Problem đã tiền kiểm, mã thuật toán, seed, cấu hình và chính sách đã nạp |
 | Hàm xử lý gì? | Chạy lõi giải, kiểm tra điều kiện RL, đối chiếu điểm và thời gian |
 | Trả gì? | Trạng thái, lịch, điểm, số ca, thời gian và lý do |
@@ -1210,7 +1254,7 @@ Giữ bộ giải truyền thống làm đường cơ sở. Bật RL khi cần �
 | Vì sao tổng ghế đủ vẫn thất bại? | 03.3–03.4 | Nêu được ví dụ phòng máy hoặc giám thị |
 | Một ca liền kề tính bao nhiêu điểm? | 03.5 | Tính được 3 + 1 cho mỗi sinh viên chung |
 | Vì sao 4 lượt chưa chắc ra 4 lịch khác nhau? | 03.6 | Giải thích tác dụng seed và thuật toán xác định |
-| Lịch đi qua những tệp nào? | 07.2, phụ lục A | Lần được từ app.js đến MongoDB rồi trở lại |
+| Lịch đi qua những tệp nào? | 07.2, phụ lục A | Lần được từ hooks/solver.js đến MongoDB rồi trở lại |
 | Vì sao 100% tiến độ vẫn phải chờ? | 07.6, 08 | Phân biệt xong lượt và xong lưu |
 | RL có thể làm sai lịch không? | 09 | Nêu được mặt nạ, kiểm định lại và giữ lịch gốc |
 | RL có luôn tốt nhất không? | 12.3 | So sánh điểm và thời gian với hai đối chứng |
@@ -1239,218 +1283,135 @@ Mỗi mã dưới đây tương ứng với một ô trong [lưu đồ](legacy/l
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 01 | **Mở ứng dụng** · Người dùng nhấp đúp tập lệnh tại thư mục gốc. | Tập lệnh chọn Python trong .venv nếu có, kiểm tra ba thư viện rồi gọi launcher.py. | Ứng dụng tìm phiên cục bộ còn hoạt động hoặc mở máy chủ mới. | [Khoi-dong.cmd](../Khoi-dong.cmd) |
-| 02 | **Mở cửa sổ** · Địa chỉ 127.0.0.1 và cổng mà launcher chọn. | Launcher kiểm tra PID qua heartbeat. Edge hoặc Chrome mở chế độ ứng dụng, index.html nạp app.js và style.css. | boot() dựng giao diện và thanh điều hướng. | [app.js](../apps/desktop-app/ui/app.js) |
-| 03 | **Kiểm tra phiên** · Giao diện gọi POST /api/init. | Python kiểm tra kho lưu lịch sử và trạng thái tệp mô hình. Mỗi 5 giây cửa sổ gửi heartbeat. | dbReady, dbError, rlReady và rlVersion. | [app.js](../apps/desktop-app/ui/app.js) |
-| 04 | **Chọn đầu vào** · Môn thi, ca, phòng và danh sách đăng ký. | Nhập trực tiếp, đọc các tệp CSV và DIMACS hoặc dùng GET /api/sample. Bộ mẫu có 6 môn, 4 ca và 3 phòng. | Các bảng có thể sửa trong cửa sổ hiện tại. | [app.js](../apps/desktop-app/ui/app.js) |
-| 05 | **Đọc tệp** · Nội dung tệp đã chọn. Bước này dành cho người dùng nhập tệp. | POST /api/intake/parse gọi intake.handle. Python nhận diện cột, ánh xạ đỉnh đồ thị và kiểm tra tham chiếu. | Các dòng môn, ca và phòng được đưa về biểu mẫu. | [intake.py](../apps/desktop-app/python/intake.py) |
-| 06 | **Rà soát bảng** · Người dùng chọn Tiếp tục xếp lịch. | proceedToReview kiểm tra có môn, phòng, ca và chuyển về đúng bảng khi thiếu. | Bộ dữ liệu tạm sẵn sàng để chuẩn hóa. | [app.js](../apps/desktop-app/ui/app.js) |
+| 01 | **Mở ứng dụng** · Người dùng nhấp đúp tập lệnh tại thư mục gốc. | CMD chọn Python, kiểm tra thư viện rồi gọi app.py. Launcher đọc cấu hình và dùng lại phiên đang chạy hoặc mở FastAPI qua Uvicorn. | Ứng dụng tìm phiên cục bộ còn hoạt động hoặc mở máy chủ mới. | [Khoi-dong.cmd](../Khoi-dong.cmd) |
+| 02 | **Mở cửa sổ** · Địa chỉ 127.0.0.1 và cổng mà launcher chọn. | Launcher xác minh PID qua heartbeat rồi mở cửa sổ. FastAPI trả index.html. Trình duyệt nạp CSS và các mô-đun JavaScript qua app.js. | boot() dựng giao diện và thanh điều hướng. | [app.js](../src/frontend/src/app.js) |
+| 03 | **Kiểm tra phiên** · Giao diện gọi POST /api/init. | Python kiểm tra kho lưu lịch sử và trạng thái tệp mô hình. Mỗi 5 giây cửa sổ gửi heartbeat. | dbReady, dbError, rlReady và rlVersion. | [api.js](../src/frontend/src/services/api.js) |
+| 04 | **Chọn đầu vào** · Môn thi, ca, phòng và danh sách đăng ký. | Nhập trực tiếp, đọc các tệp CSV và DIMACS hoặc dùng GET /api/sample. Bộ mẫu có 6 môn, 4 ca và 3 phòng. | Các bảng có thể sửa trong cửa sổ hiện tại. | [home.js](../src/frontend/src/screens/home.js) |
+| 05 | **Đọc tệp** · Nội dung tệp đã chọn. Bước này dành cho người dùng nhập tệp. | POST /api/intake/parse gọi intake.handle. Python nhận diện cột, ánh xạ đỉnh đồ thị và kiểm tra tham chiếu. | Các dòng môn, ca và phòng được đưa về biểu mẫu. | [intake.py](../src/backend/src/services/intake.py) |
+| 06 | **Rà soát bảng** · Người dùng chọn Tiếp tục xếp lịch. | proceedToReview kiểm tra có môn, phòng, ca và chuyển về đúng bảng khi thiếu. | Bộ dữ liệu tạm sẵn sàng để chuẩn hóa. | [editor.js](../src/frontend/src/screens/editor.js) |
 
 ## 07–13 · Giao diện gửi
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 07 | **Chuẩn hóa ca** · Ngày dạng ngày/tháng/năm, giờ bắt đầu và số giám thị. | Đổi ngày sang dạng ISO, phát hiện giờ trùng trong ngày và kiểm tra mỗi ngày có 2–6 ca. | Mảng slots xếp theo thời gian. | [app.js](../apps/desktop-app/ui/app.js) |
-| 08 | **Kiểm tra phòng** · Mã phòng, tòa nhà, số ghế, loại phòng và ca mở. | Kiểm tra từng ô rồi mở rộng ô ca trống thành danh sách tất cả ca. | Mảng rooms có availableSlotIds. | [app.js](../apps/desktop-app/ui/app.js) |
-| 09 | **Kiểm tra môn** · Bảng môn và các ca đã chuẩn hóa. | POST /api/intake/validate gọi read_grid. Python kiểm tra mã, sĩ số, đăng ký và các cặp cần tách ca. | rows chứa dữ liệu đúng kiểu và danh sách studentIds. | [intake.py](../apps/desktop-app/python/intake.py) |
-| 10 | **Ghép dữ liệu** · Các dòng đã kiểm tra, phòng, ca và định mức giám thị. | Tách mỗi studentId thành một đăng ký gắn với courseId. Sĩ số độc lập vẫn được giữ nếu thiếu danh sách. | state.preparedCatalog có courses, enrollments, slots, rooms và invigilatorsPerRoom. | [app.js](../apps/desktop-app/ui/app.js) |
-| 11 | **Chọn thuật toán** · Màn hình rà soát và mục tùy chọn thuật toán. | Mặc định thử DSATUR và WP với seed 17 và 31, giới hạn 20 giây mỗi lượt. RL là tùy chọn. | Cấu hình đi cùng bản dữ liệu vừa kiểm tra. | [app.js](../apps/desktop-app/ui/app.js) |
-| 12 | **Khóa lần gửi** · Người dùng bấm Bắt đầu xếp lịch tự động. | runSolverStream kiểm tra state.solving, khóa nút và đổi thời gian từ giây sang mili giây. | Thanh tiến độ bắt đầu từ 0 trên tổng số lượt. | [app.js](../apps/desktop-app/ui/app.js) |
-| 13 | **Gửi yêu cầu** · Đối tượng catalog và config. | fetch gửi dữ liệu đến cùng địa chỉ cục bộ đang phục vụ cửa sổ. | Python nhận một yêu cầu và sẽ truyền nhiều sự kiện trong cùng phản hồi. | [app.js](../apps/desktop-app/ui/app.js) |
+| 07 | **Chuẩn hóa ca** · Ngày dạng ngày/tháng/năm, giờ bắt đầu và số giám thị. | Đổi ngày sang dạng ISO, phát hiện giờ trùng trong ngày và kiểm tra mỗi ngày có 2–6 ca. | Mảng slots xếp theo thời gian. | [review.js](../src/frontend/src/hooks/review.js) |
+| 08 | **Kiểm tra phòng** · Mã phòng, tòa nhà, số ghế, loại phòng và ca mở. | Kiểm tra từng ô rồi mở rộng ô ca trống thành danh sách tất cả ca. | Mảng rooms có availableSlotIds. | [review.js](../src/frontend/src/hooks/review.js) |
+| 09 | **Kiểm tra môn** · Bảng môn và các ca đã chuẩn hóa. | POST /api/intake/validate gọi read_grid. Python kiểm tra mã, sĩ số, đăng ký và các cặp cần tách ca. | rows chứa dữ liệu đúng kiểu và danh sách studentIds. | [intake.py](../src/backend/src/services/intake.py) |
+| 10 | **Ghép dữ liệu** · Các dòng đã kiểm tra, phòng, ca và định mức giám thị. | Tách mỗi studentId thành một đăng ký gắn với courseId. Sĩ số độc lập vẫn được giữ nếu thiếu danh sách. | state.preparedCatalog có courses, enrollments, slots, rooms và invigilatorsPerRoom. | [review.js](../src/frontend/src/hooks/review.js) |
+| 11 | **Chọn thuật toán** · Màn hình rà soát và mục tùy chọn thuật toán. | Mặc định thử DSATUR và WP với seed 17 và 31, giới hạn 20 giây mỗi lượt. RL là tùy chọn. | Cấu hình đi cùng bản dữ liệu vừa kiểm tra. | [review.js](../src/frontend/src/screens/review.js) |
+| 12 | **Khóa lần gửi** · Người dùng bấm Bắt đầu xếp lịch tự động. | runSolverStream kiểm tra state.solving, khóa nút và đổi thời gian từ giây sang mili giây. | Thanh tiến độ bắt đầu từ 0 trên tổng số lượt. | [solver.js](../src/frontend/src/hooks/solver.js) |
+| 13 | **Gửi yêu cầu** · Đối tượng catalog và config. | hooks/solver.js gọi api.solve. services/api.js mã hóa catalog và config thành JSON, đặt Content-Type và gửi POST cùng nguồn. | Python nhận một yêu cầu và sẽ truyền nhiều sự kiện trong cùng phản hồi. | [api.js](../src/frontend/src/services/api.js) |
 
-## 14–19 · Python tiếp nhận
+## 14–19 · FastAPI tiếp nhận
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 14 | **Nhận HTTP** · POST /api/solve/stream. | ExamDeskHandler đọc thân yêu cầu, kiểm tra nguồn nếu có và chuyển tới dispatch_request. | Đường dẫn, phương thức và dữ liệu UTF-8. | [server.py](../apps/desktop-app/server.py) |
-| 15 | **Chọn hàm xử lý** · Đường dẫn xếp lịch và hai đối tượng dữ liệu. | Router kiểm tra kiểu của catalog và config, chuẩn bị phản hồi application/x-ndjson. | stream_solve_events bắt đầu xử lý đợt. | [server.py](../apps/desktop-app/server.py) |
-| 16 | **Đặt mã đợt** · Danh mục đã chuẩn hóa và cấu hình. | Tạo mã UUID cho lần chạy. Đặt semesterId kỹ thuật bằng mã này và catalogVersion bằng 1 trong snapshot. | Dữ liệu cho bộ giải gồm snapshot và config. | [server.py](../apps/desktop-app/server.py) |
-| 17 | **Kiểm tra lượt chạy** · Trạng thái active_proc của máy chủ. | proc_lock bảo vệ việc kiểm tra tiến trình và tạo tiến trình mới. | Đợt được chạy nếu chưa có bộ giải đang hoạt động. | [server.py](../apps/desktop-app/server.py) |
-| 18 | **Mở bộ giải** · Trình thông dịch hiện tại và đường dẫn solve.py. | subprocess.Popen tạo tiến trình con. stdin nhận JSON, stdout trả từng dòng, stderr đi theo nhật ký ứng dụng. | Máy chủ giữ tham chiếu để có thể dừng bộ giải. | [server.py](../apps/desktop-app/server.py) |
-| 19 | **Chuyển dữ liệu** · Chuỗi JSON UTF-8 của một đợt. | Máy chủ ghi dữ liệu rồi đóng stdin. Bắt đầu nhánh W1 để tính lịch và nhánh 20 để đọc sự kiện. | Hai nhánh cùng phục vụ một đợt, gặp nhau ở bước 29. | [server.py](../apps/desktop-app/server.py) |
+| 14 | **Nhận HTTP** · POST /api/solve/stream. | Uvicorn nhận HTTP trên 127.0.0.1. Middleware LocalOnly kiểm tra Host và Origin trước khi FastAPI chọn router. | Yêu cầu hợp lệ được chuyển đến API xếp lịch. | [main.py](../src/backend/app/main.py) |
+| 15 | **Kiểm tra DTO** · Đường dẫn xếp lịch và hai đối tượng dữ liệu. | FastAPI ghép đường dẫn với hàm solve. Pydantic kiểm tra SolveRequest. Hàm trả StreamingResponse để chuyển từng dòng NDJSON. | stream_solve_events bắt đầu xử lý đợt. | [scheduling.py](../src/backend/src/api/scheduling.py) |
+| 16 | **Đặt mã đợt** · Danh mục đã chuẩn hóa và cấu hình. | Tạo mã UUID cho lần chạy. Đặt semesterId kỹ thuật bằng mã này và catalogVersion bằng 1 trong snapshot. | Dữ liệu cho bộ giải gồm snapshot và config. | [scheduling.py](../src/backend/src/services/scheduling.py) |
+| 17 | **Kiểm tra lượt chạy** · Trạng thái active_proc của máy chủ. | proc_lock bảo vệ việc kiểm tra tiến trình và tạo tiến trình mới. | Đợt được chạy nếu chưa có bộ giải đang hoạt động. | [scheduling.py](../src/backend/src/services/scheduling.py) |
+| 18 | **Mở bộ giải** · Trình thông dịch hiện tại và đường dẫn solve.py. | start_python mở mô-đun services.solve bằng đúng Python của ứng dụng. stdin nhận JSON, stdout trả từng dòng, stderr đi theo nhật ký. | Máy chủ giữ tham chiếu để có thể dừng bộ giải. | [scheduling.py](../src/backend/src/services/scheduling.py) |
+| 19 | **Chuyển dữ liệu** · Chuỗi JSON UTF-8 của một đợt. | Máy chủ ghi dữ liệu rồi đóng stdin. Bắt đầu nhánh W1 để tính lịch và nhánh 20 để đọc sự kiện. | Hai nhánh cùng phục vụ một đợt, gặp nhau ở bước 29. | [scheduling.py](../src/backend/src/services/scheduling.py) |
 
 ## 20–23 · Truyền sự kiện
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 20 | **Đọc sự kiện** · stdout của solve.py trong khi các lượt chạy. | Máy chủ phân biệt progress, result và error. Mỗi tiến độ hợp lệ cập nhật mốc hoạt động. | Số lượt đã xử lý và thông báo hiện tại. | [server.py](../apps/desktop-app/server.py) |
-| 21 | **Truyền tiến độ** · Một sự kiện progress. | Ghi một dòng JSON có ký tự xuống dòng vào phản hồi HTTP đang mở. Đẩy dữ liệu ngay sau mỗi phần. | Cửa sổ có thể đọc khi bộ giải còn chạy. | [server.py](../apps/desktop-app/server.py) |
-| 22 | **Xử lý lệnh dừng** · Người dùng có thể bấm Dừng xếp lịch hoặc Esc. | POST /api/solve/cancel đặt cờ và dừng tiến trình con nếu còn chạy. Nếu không hủy, hệ thống tiếp tục đọc. | Đợt đã dừng có trạng thái CANCELLED và danh sách lượt trống. | [server.py](../apps/desktop-app/server.py) |
-| 23 | **Chuyển phản hồi** · Thông báo tiến độ, lỗi hoặc kết quả sau bước W16. | Python dùng HTTP/1.1 chunked. Một dòng có thể được chia giữa nhiều phần truyền. | Trình duyệt nhận dần các byte UTF-8. | [server.py](../apps/desktop-app/server.py) |
+| 20 | **Đọc sự kiện** · stdout của solve.py trong khi các lượt chạy. | Máy chủ phân biệt progress, result và error. Mỗi tiến độ hợp lệ cập nhật mốc hoạt động. | Số lượt đã xử lý và thông báo hiện tại. | [scheduling.py](../src/backend/src/services/scheduling.py) |
+| 21 | **Truyền tiến độ** · Một sự kiện progress. | StreamingResponse nhận từng dòng từ stream_solve_events. Uvicorn chuyển ngay tới cửa sổ mà không chờ đủ các lượt. | Cửa sổ có thể đọc khi bộ giải còn chạy. | [scheduling.py](../src/backend/src/api/scheduling.py) |
+| 22 | **Xử lý lệnh dừng** · Người dùng có thể bấm Dừng xếp lịch hoặc Esc. | POST /api/solve/cancel đặt cờ và dừng tiến trình con nếu còn chạy. Nếu không hủy, hệ thống tiếp tục đọc. | Đợt đã dừng có trạng thái CANCELLED và danh sách lượt trống. | [scheduling.py](../src/backend/src/api/scheduling.py) |
+| 23 | **Chuyển phản hồi** · Thông báo tiến độ, lỗi hoặc kết quả sau bước W16. | Uvicorn trả HTTP/1.1 dạng chunked trên cùng kết nối. Một bản ghi NDJSON có thể bị chia giữa nhiều phần. | Trình duyệt nhận dần các byte UTF-8. | [scheduling.py](../src/backend/src/api/scheduling.py) |
 
 ## 24–28 · Theo dõi tiến độ
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 24 | **Đọc phản hồi** · Đối tượng Response từ yêu cầu ở bước 13. | Kiểm tra mã HTTP và lấy bộ đọc từ resp.body. | ReadableStream cung cấp từng phần dữ liệu. | [app.js](../apps/desktop-app/ui/app.js) |
-| 25 | **Giải mã UTF-8** · Các byte nhận qua reader.read(). | TextDecoder giữ ký tự dở dang. Bộ đệm ghép cho đến khi đủ một dòng JSON. | Mỗi dòng trở thành một sự kiện có trường type. | [app.js](../apps/desktop-app/ui/app.js) |
-| 26 | **Cập nhật tiến độ** · progress gồm finished, total và message. | Cập nhật nội dung, bộ đếm và chiều rộng thanh tiến độ. Không vẽ lại bảng cấu hình sau mỗi lượt. | Ví dụ 3 trong 4 lượt tương ứng 75%. | [app.js](../apps/desktop-app/ui/app.js) |
-| 27 | **Phân loại kết quả** · Các giá trị type từ luồng. | progress tiếp tục chờ. error hiển thị thông báo. result chuyển dữ liệu sang bước xử lý kết quả. | Cửa sổ giữ được dữ liệu nhập và trạng thái chạy. | [app.js](../apps/desktop-app/ui/app.js) |
-| 28 | **Chờ kết quả cuối** · Máy chủ hoàn thành hoặc đã thử lưu lịch sử. | Cửa sổ nhận sự kiện cuối qua chính kết nối ở bước 13. Không cần gọi lặp API để hỏi trạng thái. | Mã đợt, danh sách lượt, trạng thái lưu và gói chờ lưu nếu có. | [app.js](../apps/desktop-app/ui/app.js) |
+| 24 | **Đọc phản hồi** · Đối tượng Response từ yêu cầu ở bước 13. | Kiểm tra mã HTTP và lấy bộ đọc từ resp.body. | ReadableStream cung cấp từng phần dữ liệu. | [solver.js](../src/frontend/src/hooks/solver.js) |
+| 25 | **Giải mã UTF-8** · Các byte nhận qua reader.read(). | readEvents ghép các đoạn byte bằng TextDecoder, tách từng dòng hoàn chỉnh rồi gọi JSON.parse. | Mỗi dòng trở thành một sự kiện có trường type. | [stream.js](../src/frontend/src/services/stream.js) |
+| 26 | **Cập nhật tiến độ** · progress gồm finished, total và message. | Cập nhật nội dung, bộ đếm và chiều rộng thanh tiến độ. Không vẽ lại bảng cấu hình sau mỗi lượt. | Ví dụ 3 trong 4 lượt tương ứng 75%. | [solver.js](../src/frontend/src/hooks/solver.js) |
+| 27 | **Phân loại kết quả** · Các giá trị type từ luồng. | progress tiếp tục chờ. error hiển thị thông báo. result chuyển dữ liệu sang bước xử lý kết quả. | Cửa sổ giữ được dữ liệu nhập và trạng thái chạy. | [solver.js](../src/frontend/src/hooks/solver.js) |
+| 28 | **Chờ kết quả cuối** · Máy chủ hoàn thành hoặc đã thử lưu lịch sử. | Cửa sổ nhận sự kiện cuối qua chính kết nối ở bước 13. Không cần gọi lặp API để hỏi trạng thái. | Mã đợt, danh sách lượt, trạng thái lưu và gói chờ lưu nếu có. | [solver.js](../src/frontend/src/hooks/solver.js) |
 
 ## W1–W4 · Chuẩn bị đợt
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| W1 | **Đọc đợt chạy** · JSON từ stdin của tiến trình con. | parse chuẩn hóa giảng viên để trống. Batch kiểm tra kiểu trường, giới hạn cấu hình và cấu trúc Snapshot. | Đối tượng Batch gồm snapshot và config. | [solve.py](../apps/desktop-app/python/solve.py) |
-| W2 | **Dựng đồ thị** · Môn, sinh viên, giảng viên và cặp xung đột khai báo. | Mỗi môn là một đỉnh. Hai môn chung sinh viên, cùng giảng viên hoặc bị cấm trùng tạo một cạnh. Trọng số bằng số sinh viên chung. | Danh sách kề dùng chung trong đợt. | [problem.py](../packages/exam-core/src/exam_core/problem.py) |
-| W3 | **Lọc ca và nguồn lực** · Ca cho phép, thời lượng, phòng mở, ghế và giám thị. | Tính miền ca từng môn. Kiểm tra ca bắt buộc, tổng sức chứa và các nhóm môn đôi một xung đột. | Một Problem đã kiểm tra. Qua bước này vẫn cần tìm lịch cụ thể. | [problem.py](../packages/exam-core/src/exam_core/problem.py) |
-| W4 | **Chia lượt** · Danh sách thuật toán, seed và cờ bật RL. | Nạp chính sách một lần khi cần. Tạo các cặp bằng product và xử lý tối đa hai lượt đồng thời. | Mỗi lượt có đồng hồ riêng, dùng chung dữ liệu đồ thị chỉ đọc. | [solve.py](../apps/desktop-app/python/solve.py) |
+| W1 | **Đọc đợt chạy** · JSON từ stdin của tiến trình con. | parse chuẩn hóa giảng viên để trống. Batch kiểm tra kiểu trường, giới hạn cấu hình và cấu trúc Snapshot. | Đối tượng Batch gồm snapshot và config. | [solve.py](../src/backend/src/services/solve.py) |
+| W2 | **Dựng đồ thị** · Môn, sinh viên, giảng viên và cặp xung đột khai báo. | Mỗi môn là một đỉnh. Hai môn chung sinh viên, cùng giảng viên hoặc bị cấm trùng tạo một cạnh. Trọng số bằng số sinh viên chung. | Danh sách kề dùng chung trong đợt. | [problem.py](../src/backend/src/services/exam_core/problem.py) |
+| W3 | **Lọc ca và nguồn lực** · Ca cho phép, thời lượng, phòng mở, ghế và giám thị. | Tính miền ca từng môn. Kiểm tra ca bắt buộc, tổng sức chứa và các nhóm môn đôi một xung đột. | Một Problem đã kiểm tra. Qua bước này vẫn cần tìm lịch cụ thể. | [problem.py](../src/backend/src/services/exam_core/problem.py) |
+| W4 | **Chia lượt** · Danh sách thuật toán, seed và cờ bật RL. | Nạp chính sách một lần khi cần. Tạo các cặp bằng product và xử lý tối đa hai lượt đồng thời. | Mỗi lượt có đồng hồ riêng, dùng chung dữ liệu đồ thị chỉ đọc. | [solve.py](../src/backend/src/services/solve.py) |
 
 ## W5–W8 · Tạo lịch gốc
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| W5 | **Chọn môn** · Đồ thị, miền ca và thuật toán đã chọn. | DSATUR ưu tiên nhiều ca lân cận khác nhau. WP ưu tiên bậc cao. Bộ điều phối hỗ trợ tổng cộng 9 thuật toán. | Môn cần xếp tiếp hoặc một phương án thử mới. | [registry.py](../packages/exam-core/src/exam_core/solvers/registry.py) |
-| W6 | **Thử ca** · Một môn và các ca có thể dùng. | Bỏ ca đã có môn kề hoặc hết hạn mức phòng. Xét ca còn lại theo thứ tự của thuật toán. | Ứng viên gán môn vào một ca. | [greedy.py](../packages/exam-core/src/exam_core/solvers/greedy.py) |
-| W7 | **Ghép phòng** · Các môn cùng ca và danh sách phòng mở. | pack ưu tiên môn cần phòng máy rồi môn đông. Thử ghép lại cả ca nếu cách chia trước làm thiếu phòng. | Mỗi môn có một hoặc nhiều phòng cùng số chỗ đã phân. | [allocate.py](../packages/exam-core/src/exam_core/rooms/allocate.py) |
-| W8 | **Kiểm định lịch** · Danh sách môn, ca và phòng đã chọn. | verify kiểm tra toàn lịch. weighted cộng điểm liền ca, cùng ngày, phòng thêm và tòa thêm với mặc định 3, 1, 5, 2. | Lịch gốc hợp lệ và baselinePenalty. | [validate_schedule.py](../packages/exam-core/src/exam_core/validation/validate_schedule.py) |
+| W5 | **Chọn môn** · Đồ thị, miền ca và thuật toán đã chọn. | DSATUR ưu tiên nhiều ca lân cận khác nhau. WP ưu tiên bậc cao. Bộ điều phối hỗ trợ tổng cộng 9 thuật toán. | Môn cần xếp tiếp hoặc một phương án thử mới. | [registry.py](../src/backend/src/services/exam_core/solvers/registry.py) |
+| W6 | **Thử ca** · Một môn và các ca có thể dùng. | Bỏ ca đã có môn kề hoặc hết hạn mức phòng. Xét ca còn lại theo thứ tự của thuật toán. | Ứng viên gán môn vào một ca. | [greedy.py](../src/backend/src/services/exam_core/solvers/greedy.py) |
+| W7 | **Ghép phòng** · Các môn cùng ca và danh sách phòng mở. | pack ưu tiên môn cần phòng máy rồi môn đông. Thử ghép lại cả ca nếu cách chia trước làm thiếu phòng. | Mỗi môn có một hoặc nhiều phòng cùng số chỗ đã phân. | [allocate.py](../src/backend/src/services/exam_core/rooms/allocate.py) |
+| W8 | **Kiểm định lịch** · Danh sách môn, ca và phòng đã chọn. | verify kiểm tra toàn lịch. weighted cộng điểm liền ca, cùng ngày, phòng thêm và tòa thêm với mặc định 3, 1, 5, 2. | Lịch gốc hợp lệ và baselinePenalty. | [validate_schedule.py](../src/backend/src/services/exam_core/validation/validate_schedule.py) |
 
 ## W9–W12 · Tinh chỉnh tùy chọn
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| W9 | **Điều kiện dùng RL** · Lịch gốc, điểm, phiên bản mô hình và thời gian còn lại. | Chỉ thử khi người dùng bật RL, điểm dương, đủ ca, mô hình đã xác minh và còn giờ. | Bắt đầu tinh chỉnh hoặc giữ nguyên lịch gốc. | [solve_run.py](../apps/desktop-app/python/solve_run.py) |
-| W10 | **Lọc hành động** · Trạng thái lịch hiện tại. | Tạo tối đa 24 ứng viên và một hành động dừng. Đánh giá tính hợp lệ, che hành động sai và vị trí trống. | Ma trận 25 × 9 cùng mặt nạ các hành động hợp lệ. | [environment.py](../packages/exam-core/src/exam_core/rl_env/environment.py) |
-| W11 | **Chọn bằng DQN** · Các đặc trưng, mặt nạ và trọng số đã nạp. | Mạng chú ý tính Q cho các ứng viên. Chọn hành động hợp lệ có Q cao nhất, theo dõi lịch tốt nhất trong giới hạn bước. | Phương án đề xuất cùng điểm và số bước RL. | [rl_policy](../packages/rl-policy/src/rl_policy/__init__.py) |
-| W12 | **Kiểm định lại** · Đề xuất tốt nhất và lịch gốc. | Chấm lại độc lập, đối chiếu điểm và phiên bản mô hình. Chỉ thay khi lịch hợp lệ và điểm giảm nghiêm ngặt. | RL_APPLIED hoặc BASELINE_KEPT cùng lý do. | [solve_run.py](../apps/desktop-app/python/solve_run.py) |
+| W9 | **Điều kiện dùng RL** · Lịch gốc, điểm, phiên bản mô hình và thời gian còn lại. | Chỉ thử khi người dùng bật RL, điểm dương, đủ ca, mô hình đã xác minh và còn giờ. | Bắt đầu tinh chỉnh hoặc giữ nguyên lịch gốc. | [solve_run.py](../src/backend/src/services/solve_run.py) |
+| W10 | **Lọc hành động** · Trạng thái lịch hiện tại. | Tạo tối đa 24 ứng viên và một hành động dừng. Đánh giá tính hợp lệ, che hành động sai và vị trí trống. | Ma trận 25 × 9 cùng mặt nạ các hành động hợp lệ. | [environment.py](../src/backend/src/services/exam_core/rl_env/environment.py) |
+| W11 | **Chọn bằng DQN** · Các đặc trưng, mặt nạ và trọng số đã nạp. | Mạng chú ý tính Q cho các ứng viên. Chọn hành động hợp lệ có Q cao nhất, theo dõi lịch tốt nhất trong giới hạn bước. | Phương án đề xuất cùng điểm và số bước RL. | [__init__.py](../src/backend/src/services/rl_policy/__init__.py) |
+| W12 | **Kiểm định lại** · Đề xuất tốt nhất và lịch gốc. | Chấm lại độc lập, đối chiếu điểm và phiên bản mô hình. Chỉ thay khi lịch hợp lệ và điểm giảm nghiêm ngặt. | RL_APPLIED hoặc BASELINE_KEPT cùng lý do. | [solve_run.py](../src/backend/src/services/solve_run.py) |
 
 ## W13–W16 · Lưu và phản hồi
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| W13 | **Xếp hạng các lượt** · Các lượt kết thúc theo thứ tự thực tế. | Phát progress sau mỗi lượt. Khi đủ lượt, ưu tiên thành công, ít ca, điểm thấp, thời gian ngắn, rồi tên thuật toán và seed. | Tiến trình con ghi result ra stdout. | [solve.py](../apps/desktop-app/python/solve.py) |
-| W14 | **Chuẩn bị lưu** · Máy chủ nhận kết quả từ tiến trình con. | Gắn mã đợt, catalog, config, runs và trạng thái. storage.save tính SHA-256 để đối chiếu khi thử lưu lại. | Gói lưu cho MongoDB. | [server.py](../apps/desktop-app/server.py) |
-| W15 | **Ghi MongoDB** · Gói dữ liệu cùng danh sách lượt đã sắp. | Lưu bản dữ liệu vào native_history và một tài liệu cho mỗi lượt vào native_runs. Commit với chế độ majority. | Xác nhận giao dịch hoặc thông báo chưa lưu. | [storage.py](../apps/desktop-app/python/storage.py) |
-| W16 | **Trả về cửa sổ** · Kết quả xếp lịch và kết quả ghi dữ liệu. | server.py bổ sung saved, saveError, pendingSave rồi gửi dòng cuối của phản hồi NDJSON. | Bước 29 hiển thị lịch và tình trạng lưu. | [server.py](../apps/desktop-app/server.py) |
+| W13 | **Xếp hạng các lượt** · Các lượt kết thúc theo thứ tự thực tế. | Phát progress sau mỗi lượt. Khi đủ lượt, ưu tiên thành công, ít ca, điểm thấp, thời gian ngắn, rồi tên thuật toán và seed. | Tiến trình con ghi result ra stdout. | [solve.py](../src/backend/src/services/solve.py) |
+| W14 | **Chuẩn bị lưu** · Máy chủ nhận kết quả từ tiến trình con. | Gắn mã đợt, catalog, config, runs và trạng thái. storage.save tính SHA-256 để đối chiếu khi thử lưu lại. | Gói lưu cho MongoDB. | [scheduling.py](../src/backend/src/services/scheduling.py) |
+| W15 | **Ghi MongoDB** · Gói dữ liệu cùng danh sách lượt đã sắp. | Lưu bản dữ liệu vào native_history và một tài liệu cho mỗi lượt vào native_runs. Commit với chế độ majority. | Xác nhận giao dịch hoặc thông báo chưa lưu. | [storage.py](../src/backend/src/repositories/storage.py) |
+| W16 | **Trả về cửa sổ** · Kết quả xếp lịch và kết quả ghi dữ liệu. | services/scheduling.py bổ sung saved, saveError và pendingSave. FastAPI trả sự kiện result trên luồng hiện có để giao diện hiển thị. | Bước 29 hiển thị lịch và tình trạng lưu. | [scheduling.py](../src/backend/src/services/scheduling.py) |
 
 ## 29–32 · Xem và xuất lịch
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| 29 | **Nhận lịch** · result chứa runs, status, saved và pendingSave. | Giữ các gói chưa lưu trong hàng đợi của cửa sổ. Chọn lượt thành công có lịch để hiển thị. | Trang kết quả hoặc thông báo chưa tìm được lịch. | [app.js](../apps/desktop-app/ui/app.js) |
-| 30 | **So sánh phương án** · Các lượt đã được sắp thứ tự ở bước W13. | Giao diện cho đổi phương án, lọc theo môn, ca hoặc phòng và so sánh điểm phạt. | Lịch đang chọn và bản dữ liệu đi cùng để xuất tệp. | [app.js](../apps/desktop-app/ui/app.js) |
-| 31 | **Xuất CSV** · Lịch được chọn, catalog và cờ byRoom. | POST /api/export/csv tạo CSV UTF-8 có BOM. Mỗi dòng là một môn hoặc một lần gán phòng. | Với bộ mẫu có 6 dòng môn và 7 dòng phân phòng. | [server.py](../apps/desktop-app/server.py) |
-| 32 | **Mở lịch sử** · GET /api/history và mã đợt do người dùng chọn. | GET /api/history/{id} đọc bản dữ liệu, cấu hình và các lượt đã lưu. Người dùng có thể xem và xuất lại. | Lịch cũ mở được mà không phải chạy lại bộ giải. | [app.js](../apps/desktop-app/ui/app.js) |
+| 29 | **Nhận lịch** · result chứa runs, status, saved và pendingSave. | Giữ các gói chưa lưu trong hàng đợi của cửa sổ. Chọn lượt thành công có lịch để hiển thị. | Trang kết quả hoặc thông báo chưa tìm được lịch. | [solver.js](../src/frontend/src/hooks/solver.js) |
+| 30 | **So sánh phương án** · Các lượt đã được sắp thứ tự ở bước W13. | Giao diện cho đổi phương án, lọc theo môn, ca hoặc phòng và so sánh điểm phạt. | Lịch đang chọn và bản dữ liệu đi cùng để xuất tệp. | [compare.js](../src/frontend/src/screens/compare.js) |
+| 31 | **Xuất CSV** · Lịch được chọn, catalog và cờ byRoom. | POST /api/export/csv tạo CSV UTF-8 có BOM. Mỗi dòng là một môn hoặc một lần gán phòng. | Với bộ mẫu có 6 dòng môn và 7 dòng phân phòng. | [export.py](../src/backend/src/services/export.py) |
+| 32 | **Mở lịch sử** · GET /api/history và mã đợt do người dùng chọn. | GET /api/history/{id} đọc bản dữ liệu, cấu hình và các lượt đã lưu. Người dùng có thể xem và xuất lại. | Lịch cũ mở được mà không phải chạy lại bộ giải. | [history.js](../src/frontend/src/screens/history.js) |
 
 <a id="muc-b"></a>
 
 # Phụ lục B. Danh mục tệp và trách nhiệm
 
-Danh mục gồm 77 tệp nguồn, cấu hình, tài nguyên, bộ thử và tài liệu. Đường dẫn nhóm tính từ thư mục gốc. Hai gói Python rút gọn tiền tố src/exam_core và src/rl_policy trong tên tệp để dễ đọc. Nhấn tên tệp để mở. Ký hiệu ở cột cuối là mã bước có liên kết trực tiếp trong lưu đồ. Các tệp hỗ trợ có thể không xuất hiện trong đường chạy hằng ngày.
+Danh mục gồm 126 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử và tài liệu. Ghép tiêu đề nhóm với đường dẫn trong bảng để tìm tệp từ thư mục gốc. Cột cuối cho biết các bước sử dụng tệp trên [lưu đồ](legacy/luong-xep-lich-thi.html#thu-muc).
 
 ## Gốc
 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
+| [`.env.example`](../.env.example) | Danh sách biến môi trường có thể ghi vào .env để đổi cổng, vị trí dữ liệu hoặc mô hình. | 01 |
 | [`.gitattributes`](../.gitattributes) | Quy định xuống dòng cho tập lệnh Windows và mã nguồn. | — |
 | [`.gitignore`](../.gitignore) | Loại môi trường, dữ liệu máy và tệp sinh tự động khỏi Git. | — |
-| [`Khoi-dong.cmd`](../Khoi-dong.cmd) | Chọn Python, kiểm tra thư viện và gọi launcher.py. Đây là điểm mở ứng dụng. | 01 |
+| [`app.py`](../app.py) | Nhận tham số --no-browser hoặc --stop và chuyển lệnh cho launcher. | 01 |
+| [`config.yaml`](../config.yaml) | Giá trị mặc định cho hai cổng, số luồng giải và thời gian chờ cửa sổ. | 01 |
+| [`Khoi-dong.cmd`](../Khoi-dong.cmd) | Chọn Python, kiểm tra thư viện trong requirements.txt rồi chạy app.py. | 01 |
+| [`pyproject.toml`](../pyproject.toml) | Phiên bản Python, phụ thuộc tùy chọn cho huấn luyện và cách tìm bộ kiểm thử. | — |
 | [`README.md`](../README.md) | Hướng dẫn cài đặt và chạy thử nhanh. | — |
+| [`requirements.txt`](../requirements.txt) | Thư viện cần cho FastAPI, Uvicorn, cấu hình, MongoDB và suy luận. | 01 |
 
 ## .github
 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
-| [`workflows/ci.yml`](../.github/workflows/ci.yml) | Tự động kiểm tra cú pháp giao diện và chạy ba nhóm kiểm thử Python. | — |
+| [`workflows/ci.yml`](../.github/workflows/ci.yml) | Cài thư viện và chạy các nhóm kiểm thử Python cùng JavaScript trên Windows. | — |
 
-## apps/desktop-app
-
-| Tệp | Tác dụng | Bước liên quan |
-|---|---|---|
-| [`assets/campus.png`](../apps/desktop-app/assets/campus.png) | Ảnh nền giao diện. | — |
-| [`assets/ExamDesk.ico`](../apps/desktop-app/assets/ExamDesk.ico) | Biểu tượng cửa sổ và favicon. | — |
-| [`assets/Lucide-LICENSE.txt`](../apps/desktop-app/assets/Lucide-LICENSE.txt) | Điều khoản sử dụng các biểu tượng Lucide. | — |
-| [`assets/mark.png`](../apps/desktop-app/assets/mark.png) | Biểu trưng nền trong suốt dùng trong kiểm tra tài nguyên. | — |
-| [`launcher.py`](../apps/desktop-app/launcher.py) | Tìm phiên đang chạy, chọn cổng và mở cửa sổ ứng dụng. | 01, 02 |
-| [`python/intake.py`](../apps/desktop-app/python/intake.py) | Đọc CSV, DIMACS hoặc bảng nhập tay. Báo lỗi theo nguồn, dòng và trường. | 04, 05, 07, 09 |
-| [`python/schemas.py`](../apps/desktop-app/python/schemas.py) | Định nghĩa kiểu Pydantic cho môn, đăng ký, phòng, ca, cấu hình và đợt chạy. | 11, 16, W1 |
-| [`python/solve.py`](../apps/desktop-app/python/solve.py) | Đọc một đợt từ stdin, kiểm tra đồ thị một lần, phân lượt và phát sự kiện. | 18, 19, 20, W1, W2, W4, W13 |
-| [`python/solve_run.py`](../apps/desktop-app/python/solve_run.py) | Chạy một cặp thuật toán và seed. So sánh lịch gốc với đề xuất của RL. | W4, W9, W12 |
-| [`python/storage.py`](../apps/desktop-app/python/storage.py) | Đọc, ghi, thử lưu lại và xóa lịch sử theo giao dịch. | 29, 32, W14, W15, W16 |
-| [`python/storage_mongo.py`](../apps/desktop-app/python/storage_mongo.py) | Chọn đúng thư mục, cổng, replica set và tiến trình MongoDB. | 03, W15 |
-| [`requirements.txt`](../apps/desktop-app/requirements.txt) | Khai báo phiên bản Pydantic, NumPy và PyMongo mà ứng dụng dùng. | 01 |
-| [`server.py`](../apps/desktop-app/server.py) | Nhận yêu cầu HTTP, gọi bộ giải, lưu kết quả, truyền tiến độ và xuất CSV. | 03, 04, 05, 09, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 31, 32, W13, W14, W16 |
-| [`ui/app.js`](../apps/desktop-app/ui/app.js) | Quản lý dữ liệu nhập và 10 màn hình. Gửi yêu cầu, đọc NDJSON, hiển thị kết quả. | 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, W16 |
-| [`ui/index.html`](../apps/desktop-app/ui/index.html) | Khung cửa sổ, thanh điều hướng và vùng nội dung. | 02 |
-| [`ui/style.css`](../apps/desktop-app/ui/style.css) | Màu sắc, bố cục, bảng nhập liệu và trạng thái tương tác. | 02 |
-
-## packages/exam-core
+## config
 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
-| [`pyproject.toml`](../packages/exam-core/pyproject.toml) | Khai báo tên gói, phiên bản Python và phụ thuộc của exam-core. | — |
-| [`__init__.py`](../packages/exam-core/src/exam_core/__init__.py) | Định nghĩa gói Python exam_core và các tên có thể nhập từ gói. | — |
-| [`graph/__init__.py`](../packages/exam-core/src/exam_core/graph/__init__.py) | Định nghĩa gói Python graph và các tên có thể nhập từ gói. | — |
-| [`graph/bounds.py`](../packages/exam-core/src/exam_core/graph/bounds.py) | Phát hiện sớm mâu thuẫn ở ca cố định, nhóm môn và tổng tài nguyên. | W3 |
-| [`graph/conflicts.py`](../packages/exam-core/src/exam_core/graph/conflicts.py) | Gộp xung đột theo sinh viên, giảng viên và cặp môn được khai báo. | W2, W6 |
-| [`parsers/__init__.py`](../packages/exam-core/src/exam_core/parsers/__init__.py) | Định nghĩa gói Python parsers và các tên có thể nhập từ gói. | — |
-| [`parsers/dimacs.py`](../packages/exam-core/src/exam_core/parsers/dimacs.py) | Đọc tệp đồ thị .col cho công cụ chuyển đổi. | — |
-| [`parsers/registrations.py`](../packages/exam-core/src/exam_core/parsers/registrations.py) | Kiểm tra và chuẩn hóa đăng ký theo cặp sinh viên và môn. | — |
-| [`parsers/stu_crs.py`](../packages/exam-core/src/exam_core/parsers/stu_crs.py) | Ghép tệp sinh viên và môn thi để tạo dữ liệu đăng ký. | — |
-| [`problem.py`](../packages/exam-core/src/exam_core/problem.py) | Lập chỉ mục, tính sĩ số, thời lượng, đồ thị và tập ca hợp lệ. | W2, W3 |
-| [`rl_env/__init__.py`](../packages/exam-core/src/exam_core/rl_env/__init__.py) | Định nghĩa gói Python rl_env và các tên có thể nhập từ gói. | — |
-| [`rl_env/actions.py`](../packages/exam-core/src/exam_core/rl_env/actions.py) | Sinh đề xuất chuyển ca, đổi ca và thay cách ghép phòng. | W10 |
-| [`rl_env/environment.py`](../packages/exam-core/src/exam_core/rl_env/environment.py) | Biểu diễn trạng thái, che hành động sai và tính phần thưởng. | W10 |
-| [`rooms/__init__.py`](../packages/exam-core/src/exam_core/rooms/__init__.py) | Định nghĩa gói Python rooms và các tên có thể nhập từ gói. | — |
-| [`rooms/allocate.py`](../packages/exam-core/src/exam_core/rooms/allocate.py) | Tìm tổ hợp phòng, quay lui nếu cần và lập danh sách chỗ cho từng môn. | W7 |
-| [`rooms/capacity.py`](../packages/exam-core/src/exam_core/rooms/capacity.py) | Tính giới hạn phòng theo ca, giám thị và số ghế khả dụng. | 08, W3, W7 |
-| [`scoring/__init__.py`](../packages/exam-core/src/exam_core/scoring/__init__.py) | Định nghĩa gói Python scoring và các tên có thể nhập từ gói. | — |
-| [`scoring/penalty.py`](../packages/exam-core/src/exam_core/scoring/penalty.py) | Đếm bốn thành phần và tính tổng điểm phạt có trọng số. | W8, W12 |
-| [`solvers/__init__.py`](../packages/exam-core/src/exam_core/solvers/__init__.py) | Định nghĩa gói Python solvers và các tên có thể nhập từ gói. | — |
-| [`solvers/exact.py`](../packages/exam-core/src/exam_core/solvers/exact.py) | Duyệt để tìm lịch khả thi cho tối đa 16 môn. | W5 |
-| [`solvers/greedy.py`](../packages/exam-core/src/exam_core/solvers/greedy.py) | Chọn môn, thử ca và quay lui cho DSATUR, WP, FF, BF và các bộ giải dùng chung. | W5, W6 |
-| [`solvers/local_search.py`](../packages/exam-core/src/exam_core/solvers/local_search.py) | Cải thiện lịch bằng ủ mô phỏng hoặc tìm kiếm tabu. | W5 |
-| [`solvers/population.py`](../packages/exam-core/src/exam_core/solvers/population.py) | Thử nhiều phương án bằng giải thuật di truyền hoặc đàn kiến. | W5 |
-| [`solvers/registry.py`](../packages/exam-core/src/exam_core/solvers/registry.py) | Điều phối chín thuật toán và trả trạng thái từng lượt. | W4, W5, W8 |
-| [`validation/__init__.py`](../packages/exam-core/src/exam_core/validation/__init__.py) | Định nghĩa gói Python validation và các tên có thể nhập từ gói. | — |
-| [`validation/validate_schedule.py`](../packages/exam-core/src/exam_core/validation/validate_schedule.py) | Kiểm tra lại toàn lịch và từ chối phương án vi phạm. | W8, W10, W12 |
-| [`tests/test_course_input.py`](../packages/exam-core/tests/test_course_input.py) | Kiểm tra thời lượng, xung đột và sĩ số từ nhiều nguồn. | — |
-| [`tests/test_parsers.py`](../packages/exam-core/tests/test_parsers.py) | Kiểm tra các bộ đọc định dạng dữ liệu. | — |
-| [`tests/test_schedule.py`](../packages/exam-core/tests/test_schedule.py) | Kiểm tra bộ giải, chấm điểm, giới hạn thời gian và tính hợp lệ. | — |
-
-## packages/rl-policy
-
-| Tệp | Tác dụng | Bước liên quan |
-|---|---|---|
-| [`pyproject.toml`](../packages/rl-policy/pyproject.toml) | Khai báo tên gói, phiên bản Python và phụ thuộc của rl-policy. | — |
-| [`__init__.py`](../packages/rl-policy/src/rl_policy/__init__.py) | Nạp chính sách, xác minh tệp và giữ lịch gốc khi suy luận thất bại. | 03, W4, W9, W11 |
-| [`attention_dqn.py`](../packages/rl-policy/src/rl_policy/attention_dqn.py) | Mạng PyTorch dùng cơ chế chú ý để chấm các hành động hợp lệ. | W11 |
-| [`checkpoint.py`](../packages/rl-policy/src/rl_policy/checkpoint.py) | Kiểm tra hình dạng tensor, xuất trọng số và tính Q bằng NumPy. | W11 |
-| [`tests/test_policy.py`](../packages/rl-policy/tests/test_policy.py) | Kiểm tra mặt nạ, suy luận, bảo toàn lịch gốc và tách dữ liệu. | — |
-
-## ml
-
-| Tệp | Tác dụng | Bước liên quan |
-|---|---|---|
-| [`.gitignore`](../ml/.gitignore) | Quy tắc bỏ qua kết quả huấn luyện tại thư mục ml. | — |
-| [`configs/training.json`](../ml/configs/training.json) | Seed, số lần huấn luyện, dung lượng bộ nhớ và tham số học. | — |
-| [`dataset.py`](../ml/dataset.py) | Tạo bộ dữ liệu tổng hợp và kiểm tra các tập dữ liệu không chồng lấn. | — |
-| [`evaluation/compare.py`](../ml/evaluation/compare.py) | So sánh bảy cách tạo hoặc cải thiện lịch trên tập TEST. | — |
-| [`manifests/split-manifest.json`](../ml/manifests/split-manifest.json) | Tách nguồn dữ liệu TRAIN, VAL và TEST trước khi tạo biến thể. | — |
-| [`pyproject.toml`](../ml/pyproject.toml) | Khai báo tên gói, phiên bản Python và phụ thuộc của ml. | — |
-| [`README.md`](../ml/README.md) | Hướng dẫn huấn luyện và so sánh các chính sách. | — |
-| [`registry/dqn-3c820cb57d49.json`](../ml/registry/dqn-3c820cb57d49.json) | Tensor số của mô hình đã duyệt. Đọc kèm model-manifest.json. | — |
-| [`registry/model-manifest.json`](../ml/registry/model-manifest.json) | Mã băm, phiên bản, kiến trúc và kết quả thẩm định mô hình mẫu. | W9 |
-| [`training/replay_buffer.py`](../ml/training/replay_buffer.py) | Lưu và lấy mẫu lại các chuyển trạng thái để huấn luyện. | — |
-| [`training/train_double_dqn.py`](../ml/training/train_double_dqn.py) | Huấn luyện Double DQN ngoại tuyến và chọn phiên bản trên VAL. | W11 |
-
-## tests
-
-| Tệp | Tác dụng | Bước liên quan |
-|---|---|---|
-| [`desktop-app/check_exports.py`](../tests/desktop-app/check_exports.py) | Đối chiếu tệp xuất theo môn và theo phòng với dữ liệu đăng ký. | 31 |
-| [`desktop-app/test_desktop_server.py`](../tests/desktop-app/test_desktop_server.py) | Kiểm thử giao diện tĩnh, HTTP cục bộ, truyền tiến độ và CSV. | — |
-| [`desktop-app/test_intake.py`](../tests/desktop-app/test_intake.py) | Kiểm tra tệp và bảng nhập, bao gồm vị trí lỗi. | — |
-| [`desktop-app/test_solver.py`](../tests/desktop-app/test_solver.py) | Chạy tiến trình thật, kiểm tra sự kiện và điều kiện giữ lịch gốc. | — |
-| [`desktop-app/test_storage.py`](../tests/desktop-app/test_storage.py) | Kiểm tra giao dịch và bảo vệ lịch sử bằng kho MongoDB thử riêng. | — |
-
-## tools
-
-| Tệp | Tác dụng | Bước liên quan |
-|---|---|---|
-| [`convert.py`](../tools/convert.py) | Đổi STU và CRS thành CSV, hoặc chuyển đồ thị DIMACS thành JSON để kiểm tra. | — |
-| [`Dung.cmd`](../tools/Dung.cmd) | Gửi lệnh dừng tới đúng phiên cục bộ đã ghi nhận. | — |
+| [`manifests/split-manifest.json`](../config/manifests/split-manifest.json) | Tách nguồn dữ liệu TRAIN, VAL và TEST trước khi tạo biến thể. | — |
+| [`registry/dqn-3c820cb57d49.json`](../config/registry/dqn-3c820cb57d49.json) | Tensor số của mô hình đã duyệt. Đọc kèm model-manifest.json. | — |
+| [`registry/model-manifest.json`](../config/registry/model-manifest.json) | Mã băm, phiên bản, kiến trúc và kết quả thẩm định mô hình mẫu. | W9 |
+| [`settings.py`](../config/settings.py) | Đọc YAML, kiểm tra kiểu dữ liệu, xác định thư mục gốc và nạp .env khi khởi động. | 01 |
+| [`training.json`](../config/training.json) | Seed, số lần huấn luyện, dung lượng bộ nhớ và tham số học. | — |
 
 ## docs
 
@@ -1458,8 +1419,155 @@ Danh mục gồm 77 tệp nguồn, cấu hình, tài nguyên, bộ thử và tà
 |---|---|---|
 | [`legacy/luong-xep-lich-thi.html`](../docs/legacy/luong-xep-lich-thi.html) | Lưu đồ tương tác và cây tệp của ứng dụng CMD. | — |
 | [`operations/recovery.md`](../docs/operations/recovery.md) | Xử lý sự cố, xác định đúng kho dữ liệu và khôi phục bản sao. | — |
+| [`REPORT.html`](../docs/REPORT.html) | Bản đọc tương tác với tìm kiếm, mục lục, sơ đồ và bảng so sánh. | — |
 | [`REPORT.md`](../docs/REPORT.md) | Giải thích kiến trúc, thuật toán, dữ liệu và cách kiểm chứng kết quả. | — |
 | [`testing/acceptance.md`](../docs/testing/acceptance.md) | Kịch bản nghiệm thu và lệnh chạy kiểm thử. | — |
+
+## scripts
+
+| Tệp | Tác dụng | Bước liên quan |
+|---|---|---|
+| [`convert.py`](../scripts/convert.py) | Đổi STU và CRS thành CSV, hoặc chuyển đồ thị DIMACS thành JSON để kiểm tra. | — |
+| [`Dung.cmd`](../scripts/Dung.cmd) | Gọi app.py --stop để dừng đúng phiên đã xác minh bằng PID. | — |
+| [`ml/dataset.py`](../scripts/ml/dataset.py) | Tạo bộ dữ liệu tổng hợp và kiểm tra các tập dữ liệu không chồng lấn. | — |
+| [`ml/evaluation/compare.py`](../scripts/ml/evaluation/compare.py) | So sánh bảy cách tạo hoặc cải thiện lịch trên tập TEST. | — |
+| [`ml/README.md`](../scripts/ml/README.md) | Hướng dẫn huấn luyện và so sánh các chính sách. | — |
+| [`ml/training/replay_buffer.py`](../scripts/ml/training/replay_buffer.py) | Lưu và lấy mẫu lại các chuyển trạng thái để huấn luyện. | — |
+| [`ml/training/train_double_dqn.py`](../scripts/ml/training/train_double_dqn.py) | Huấn luyện Double DQN ngoại tuyến và chọn phiên bản trên VAL. | W11 |
+
+## src/backend/app
+
+| Tệp | Tác dụng | Bước liên quan |
+|---|---|---|
+| [`launcher.py`](../src/backend/app/launcher.py) | Chọn cổng, kiểm tra PID và dùng lại phiên hiện có hoặc mở cửa sổ mới. | 01, 02 |
+| [`main.py`](../src/backend/app/main.py) | Tạo FastAPI, gắn middleware, các router và tệp giao diện. Quản lý Uvicorn và thời điểm tắt. | 02, 14 |
+
+## src/backend/tests
+
+| Tệp | Tác dụng | Bước liên quan |
+|---|---|---|
+| [`__init__.py`](../src/backend/tests/__init__.py) | Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối. | — |
+| [`e2e/__init__.py`](../src/backend/tests/e2e/__init__.py) | Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối. | — |
+| [`e2e/check_exports.py`](../src/backend/tests/e2e/check_exports.py) | Đối chiếu tệp xuất theo môn và theo phòng với dữ liệu đăng ký. | 31 |
+| [`e2e/test_desktop_server.py`](../src/backend/tests/e2e/test_desktop_server.py) | Thử vòng đời máy chủ, API, NDJSON, hủy, lưu lại và xuất CSV. | — |
+| [`integration/__init__.py`](../src/backend/tests/integration/__init__.py) | Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối. | — |
+| [`integration/test_solver.py`](../src/backend/tests/integration/test_solver.py) | Chạy tiến trình thật, kiểm tra sự kiện và điều kiện giữ lịch gốc. | — |
+| [`integration/test_storage.py`](../src/backend/tests/integration/test_storage.py) | Kiểm tra giao dịch và bảo vệ lịch sử bằng kho MongoDB thử riêng. | — |
+| [`unit/__init__.py`](../src/backend/tests/unit/__init__.py) | Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối. | — |
+| [`unit/test_course_input.py`](../src/backend/tests/unit/test_course_input.py) | Kiểm tra thời lượng, xung đột và sĩ số từ nhiều nguồn. | — |
+| [`unit/test_intake.py`](../src/backend/tests/unit/test_intake.py) | Kiểm tra tệp và bảng nhập, bao gồm vị trí lỗi. | — |
+| [`unit/test_parsers.py`](../src/backend/tests/unit/test_parsers.py) | Kiểm tra các bộ đọc định dạng dữ liệu. | — |
+| [`unit/test_policy.py`](../src/backend/tests/unit/test_policy.py) | Kiểm tra mặt nạ, suy luận, bảo toàn lịch gốc và tách dữ liệu. | — |
+| [`unit/test_schedule.py`](../src/backend/tests/unit/test_schedule.py) | Kiểm tra bộ giải, chấm điểm, giới hạn thời gian và tính hợp lệ. | — |
+
+## src/backend/src/services/exam_core
+
+| Tệp | Tác dụng | Bước liên quan |
+|---|---|---|
+| [`__init__.py`](../src/backend/src/services/exam_core/__init__.py) | Định nghĩa gói Python exam_core và các tên có thể nhập từ gói. | — |
+| [`graph/__init__.py`](../src/backend/src/services/exam_core/graph/__init__.py) | Định nghĩa gói Python graph và các tên có thể nhập từ gói. | — |
+| [`graph/bounds.py`](../src/backend/src/services/exam_core/graph/bounds.py) | Phát hiện sớm mâu thuẫn ở ca cố định, nhóm môn và tổng tài nguyên. | W3 |
+| [`graph/conflicts.py`](../src/backend/src/services/exam_core/graph/conflicts.py) | Gộp xung đột theo sinh viên, giảng viên và cặp môn được khai báo. | W2, W6 |
+| [`parsers/__init__.py`](../src/backend/src/services/exam_core/parsers/__init__.py) | Định nghĩa gói Python parsers và các tên có thể nhập từ gói. | — |
+| [`parsers/dimacs.py`](../src/backend/src/services/exam_core/parsers/dimacs.py) | Đọc tệp đồ thị .col cho công cụ chuyển đổi. | — |
+| [`parsers/registrations.py`](../src/backend/src/services/exam_core/parsers/registrations.py) | Kiểm tra và chuẩn hóa đăng ký theo cặp sinh viên và môn. | — |
+| [`parsers/stu_crs.py`](../src/backend/src/services/exam_core/parsers/stu_crs.py) | Ghép tệp sinh viên và môn thi để tạo dữ liệu đăng ký. | — |
+| [`problem.py`](../src/backend/src/services/exam_core/problem.py) | Lập chỉ mục, tính sĩ số, thời lượng, đồ thị và tập ca hợp lệ. | W2, W3 |
+| [`rl_env/__init__.py`](../src/backend/src/services/exam_core/rl_env/__init__.py) | Định nghĩa gói Python rl_env và các tên có thể nhập từ gói. | — |
+| [`rl_env/actions.py`](../src/backend/src/services/exam_core/rl_env/actions.py) | Sinh đề xuất chuyển ca, đổi ca và thay cách ghép phòng. | W10 |
+| [`rl_env/environment.py`](../src/backend/src/services/exam_core/rl_env/environment.py) | Biểu diễn trạng thái, che hành động sai và tính phần thưởng. | W10 |
+| [`rooms/__init__.py`](../src/backend/src/services/exam_core/rooms/__init__.py) | Định nghĩa gói Python rooms và các tên có thể nhập từ gói. | — |
+| [`rooms/allocate.py`](../src/backend/src/services/exam_core/rooms/allocate.py) | Tìm tổ hợp phòng, quay lui nếu cần và lập danh sách chỗ cho từng môn. | W7 |
+| [`rooms/capacity.py`](../src/backend/src/services/exam_core/rooms/capacity.py) | Tính giới hạn phòng theo ca, giám thị và số ghế khả dụng. | 08, W3, W7 |
+| [`scoring/__init__.py`](../src/backend/src/services/exam_core/scoring/__init__.py) | Định nghĩa gói Python scoring và các tên có thể nhập từ gói. | — |
+| [`scoring/penalty.py`](../src/backend/src/services/exam_core/scoring/penalty.py) | Đếm bốn thành phần và tính tổng điểm phạt có trọng số. | W8, W12 |
+| [`solvers/__init__.py`](../src/backend/src/services/exam_core/solvers/__init__.py) | Định nghĩa gói Python solvers và các tên có thể nhập từ gói. | — |
+| [`solvers/exact.py`](../src/backend/src/services/exam_core/solvers/exact.py) | Duyệt để tìm lịch khả thi cho tối đa 16 môn. | W5 |
+| [`solvers/greedy.py`](../src/backend/src/services/exam_core/solvers/greedy.py) | Chọn môn, thử ca và quay lui cho DSATUR, WP, FF, BF và các bộ giải dùng chung. | W5, W6 |
+| [`solvers/local_search.py`](../src/backend/src/services/exam_core/solvers/local_search.py) | Cải thiện lịch bằng ủ mô phỏng hoặc tìm kiếm tabu. | W5 |
+| [`solvers/population.py`](../src/backend/src/services/exam_core/solvers/population.py) | Thử nhiều phương án bằng giải thuật di truyền hoặc đàn kiến. | W5 |
+| [`solvers/registry.py`](../src/backend/src/services/exam_core/solvers/registry.py) | Điều phối chín thuật toán và trả trạng thái từng lượt. | W4, W5, W8 |
+| [`validation/__init__.py`](../src/backend/src/services/exam_core/validation/__init__.py) | Định nghĩa gói Python validation và các tên có thể nhập từ gói. | — |
+| [`validation/validate_schedule.py`](../src/backend/src/services/exam_core/validation/validate_schedule.py) | Kiểm tra lại toàn lịch và từ chối phương án vi phạm. | W8, W10, W12 |
+
+## src/backend/src/services/rl_policy
+
+| Tệp | Tác dụng | Bước liên quan |
+|---|---|---|
+| [`__init__.py`](../src/backend/src/services/rl_policy/__init__.py) | Nạp chính sách, xác minh tệp và giữ lịch gốc khi suy luận thất bại. | 03, W4, W9, W11 |
+| [`attention_dqn.py`](../src/backend/src/services/rl_policy/attention_dqn.py) | Mạng PyTorch dùng cơ chế chú ý để chấm các hành động hợp lệ. | W11 |
+| [`checkpoint.py`](../src/backend/src/services/rl_policy/checkpoint.py) | Kiểm tra hình dạng tensor, xuất trọng số và tính Q bằng NumPy. | W11 |
+
+## src/backend/src
+
+| Tệp | Tác dụng | Bước liên quan |
+|---|---|---|
+| [`api/history.py`](../src/backend/src/api/history.py) | Liệt kê, đọc, xóa lịch và thực hiện lại gói lưu bị gián đoạn. | 32, W14 |
+| [`api/intake.py`](../src/backend/src/api/intake.py) | Cấp bộ mẫu, đọc tệp và báo chính xác ô dữ liệu nhập sai. | 04, 05, 09 |
+| [`api/scheduling.py`](../src/backend/src/api/scheduling.py) | Nhận lệnh xếp lịch, truyền NDJSON, nhận lệnh dừng và trả tệp CSV. | 15, 21, 22, 23, 31, W16 |
+| [`api/session.py`](../src/backend/src/api/session.py) | Tiếp nhận heartbeat, kiểm tra MongoDB và mô hình, ghi nhận đóng cửa sổ. | 03 |
+| [`dto/requests.py`](../src/backend/src/dto/requests.py) | Mô hình Pydantic cho nhập tệp, bảng, lệnh giải, lưu lại và xuất CSV. | 05, 09, 13, 15 |
+| [`infra/process.py`](../src/backend/src/infra/process.py) | Khởi chạy đúng tiến trình Python trong môi trường ảo để theo dõi và hủy theo PID. | 18 |
+| [`infra/storage_mongo.py`](../src/backend/src/infra/storage_mongo.py) | Chọn đúng thư mục, cổng, replica set và tiến trình MongoDB. | 03, 32, W15 |
+| [`middleware/local.py`](../src/backend/src/middleware/local.py) | Giới hạn Host, kiểm tra Origin và ngăn trình duyệt lưu bản giao diện cũ. | 14 |
+| [`repositories/storage.py`](../src/backend/src/repositories/storage.py) | Đọc, ghi, thử lưu lại và xóa lịch sử theo giao dịch. | 29, 32, W14, W15, W16 |
+| [`schemas/solver.py`](../src/backend/src/schemas/solver.py) | Kiểm tra bản chụp môn, ca, phòng, đăng ký và cấu hình bằng Batch. | 11, 16, W1 |
+| [`services/export.py`](../src/backend/src/services/export.py) | Xuất CSV theo môn hoặc phòng, thêm BOM và xử lý ký tự mở đầu công thức. | 31 |
+| [`services/intake.py`](../src/backend/src/services/intake.py) | Đọc CSV, DIMACS hoặc bảng nhập tay. Báo lỗi theo nguồn, dòng và trường. | 04, 05, 07, 09 |
+| [`services/sample.py`](../src/backend/src/services/sample.py) | Tạo 6 môn, 4 ca và 3 phòng cho chế độ dùng thử. | 04 |
+| [`services/scheduling.py`](../src/backend/src/services/scheduling.py) | Tạo mã đợt, chạy bộ giải riêng, đọc tiến độ và lưu lịch hoặc trả gói chờ. | 15, 16, 17, 18, 19, 20, 21, 28, 29, W13, W14, W16 |
+| [`services/session.py`](../src/backend/src/services/session.py) | Quản lý trạng thái phiên, khóa tiến trình và vòng đời kết nối kho lịch sử. | 03, 17, 22, 32, W14 |
+| [`services/solve.py`](../src/backend/src/services/solve.py) | Đọc một đợt từ stdin, kiểm tra đồ thị một lần, phân lượt và phát sự kiện. | 18, 19, 20, W1, W2, W4, W13 |
+| [`services/solve_run.py`](../src/backend/src/services/solve_run.py) | Chạy một cặp thuật toán và seed. So sánh lịch gốc với đề xuất của RL. | W4, W9, W12 |
+
+## src/frontend/src
+
+| Tệp | Tác dụng | Bước liên quan |
+|---|---|---|
+| [`app.js`](../src/frontend/src/app.js) | Khởi tạo cửa sổ, đăng ký điều hướng và chọn hàm dựng màn hình. | 02 |
+| [`components/icons.js`](../src/frontend/src/components/icons.js) | Dựng biểu tượng SVG và logo. | — |
+| [`components/layout.js`](../src/frontend/src/components/layout.js) | Thanh bên, tiêu đề, nút tiếp tục, chạy lịch, lưu và tải tệp. | 12 |
+| [`components/metrics.js`](../src/frontend/src/components/metrics.js) | Hiển thị các số liệu tóm tắt và thẻ kết quả. | 30 |
+| [`components/notifications.js`](../src/frontend/src/components/notifications.js) | Hiển thị thông báo nhanh và trạng thái của cửa sổ. | 27 |
+| [`components/planner.js`](../src/frontend/src/components/planner.js) | Tạo nhiều ca theo ngày và khung giờ. | 06 |
+| [`components/roster.js`](../src/frontend/src/components/roster.js) | Chỉnh danh sách sinh viên của từng môn. | 06 |
+| [`components/splash.js`](../src/frontend/src/components/splash.js) | Chạy và kết thúc hiệu ứng mở cửa sổ. | 02 |
+| [`components/tables.js`](../src/frontend/src/components/tables.js) | Tạo ba bảng nhập liệu, gắn sự kiện và hiển thị lỗi theo ô. | 06 |
+| [`entities/format.js`](../src/frontend/src/entities/format.js) | Chuyển ngày, tách mã và seed, chuẩn hóa chuỗi và mã hóa ký tự HTML. | 07, 11 |
+| [`entities/state.js`](../src/frontend/src/entities/state.js) | Giữ bản nháp, cấu hình, tiến độ, kết quả và lịch sử. Bỏ kết quả cũ khi sửa dữ liệu. | 10, 29 |
+| [`hooks/editor.js`](../src/frontend/src/hooks/editor.js) | Thêm dòng môn, ca hoặc phòng và đặt con trỏ vào ô nhập. | 06 |
+| [`hooks/events.js`](../src/frontend/src/hooks/events.js) | Đăng ký phím tắt, gửi heartbeat và thông báo khi đóng cửa sổ. | 03 |
+| [`hooks/export.js`](../src/frontend/src/hooks/export.js) | Tạo liên kết tải từ phản hồi CSV theo môn hoặc theo phòng. | 31 |
+| [`hooks/files.js`](../src/frontend/src/hooks/files.js) | Nhận dạng tệp, tải mẫu và ghép dữ liệu đã phân tích vào bản nháp. | 05 |
+| [`hooks/history.js`](../src/frontend/src/hooks/history.js) | Lấy danh sách, mở lại hoặc xóa đợt đã lưu. | 32 |
+| [`hooks/navigation.js`](../src/frontend/src/hooks/navigation.js) | Chuyển màn hình, đặt lại bản nháp và chặn rời màn hình khi đang chạy. | 02 |
+| [`hooks/review.js`](../src/frontend/src/hooks/review.js) | Rà soát ca và phòng, kiểm tra môn rồi ghép catalog để gửi. | 07, 08, 09, 10 |
+| [`hooks/sample.js`](../src/frontend/src/hooks/sample.js) | Đưa bộ dữ liệu mẫu vào vùng làm việc. | 04 |
+| [`hooks/solver.js`](../src/frontend/src/hooks/solver.js) | Khóa gửi, nhận sự kiện xếp lịch, chọn kết quả và thử lưu lại khi cần. | 12, 13, 24, 26, 27, 28, 29, W16 |
+| [`screens/compare.js`](../src/frontend/src/screens/compare.js) | So sánh số ca, điểm phạt và thời gian của các phương án. | 30 |
+| [`screens/editor.js`](../src/frontend/src/screens/editor.js) | Bảng soạn thảo dùng chung cho ba màn hình môn, ca và phòng. | 06 |
+| [`screens/help.js`](../src/frontend/src/screens/help.js) | Hướng dẫn thao tác, phím tắt và dữ liệu mẫu. | — |
+| [`screens/history.js`](../src/frontend/src/screens/history.js) | Hiển thị đợt đã lưu, nút mở và bước xác nhận xóa. | 32 |
+| [`screens/home.js`](../src/frontend/src/screens/home.js) | Trang đầu và lối vào các cách nhập dữ liệu. | 04 |
+| [`screens/results.js`](../src/frontend/src/screens/results.js) | Xem và lọc lịch theo môn, ca hoặc phòng. | 29, 30 |
+| [`screens/review.js`](../src/frontend/src/screens/review.js) | Kiểm tra cấu hình, chọn thuật toán, bật RL, xem tiến độ hoặc dừng. | 11, 22, 26 |
+| [`screens/sources.js`](../src/frontend/src/screens/sources.js) | Vùng kéo thả tệp và sửa dòng CSV bị báo lỗi. | 04 |
+| [`services/api.js`](../src/frontend/src/services/api.js) | Tập trung đường dẫn, phương thức HTTP, mã hóa JSON và gọi fetch. | 03, 05, 09, 13, 22, 24, 31, 32 |
+| [`services/stream.js`](../src/frontend/src/services/stream.js) | Tách từng dòng NDJSON, kể cả khi dữ liệu bị cắt giữa ký tự tiếng Việt. | 23, 25 |
+| [`services/validation.js`](../src/frontend/src/services/validation.js) | Kiểm tra giá trị ô môn, ca và phòng trước khi gửi. | 06, 08 |
+| [`styles/style.css`](../src/frontend/src/styles/style.css) | Màu sắc, bố cục, bảng nhập liệu và trạng thái tương tác. | 02 |
+| [`types/catalog.js`](../src/frontend/src/types/catalog.js) | Mô tả các kiểu dữ liệu, tiêu đề CSV, bốn nguồn tải lên và chín thuật toán. | 05, 11 |
+
+## src/frontend
+
+| Tệp | Tác dụng | Bước liên quan |
+|---|---|---|
+| [`assets/campus.png`](../src/frontend/assets/campus.png) | Ảnh nền giao diện. | — |
+| [`assets/ExamDesk.ico`](../src/frontend/assets/ExamDesk.ico) | Biểu tượng cửa sổ và favicon. | 02 |
+| [`assets/Lucide-LICENSE.txt`](../src/frontend/assets/Lucide-LICENSE.txt) | Điều khoản sử dụng các biểu tượng Lucide. | — |
+| [`assets/mark.png`](../src/frontend/assets/mark.png) | Biểu trưng nền trong suốt dùng trong kiểm tra tài nguyên. | — |
+| [`index.html`](../src/frontend/index.html) | Khung cửa sổ, thanh điều hướng và vùng nội dung. | 02 |
+| [`tests/frontend.test.mjs`](../src/frontend/tests/frontend.test.mjs) | Thử ngày, seed, nhận dạng tệp, trạng thái nháp, tách NDJSON và yêu cầu HTTP. | — |
 
 <a id="muc-c"></a>
 

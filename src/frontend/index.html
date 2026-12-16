@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ecebe7" />
+  <title>ExamDesk · Xếp lịch thi và gán phòng tự động</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/static/styles/style.css" />
+</head>
+<body>
+  <!-- Màn hình khởi động: Hoa 12 cánh 2 lớp bung từ tâm + tia chỉ hướng xoay đang tải -->
+  <div id="splash" class="splash" role="status" aria-label="ExamDesk đang khởi động">
+    <div class="splash-box">
+      <svg id="splash-svg" class="splash-logo" viewBox="-30 -30 60 60" aria-hidden="true">
+        <defs>
+          <linearGradient id="sp-grad-active" x1="0" y1="-26" x2="0" y2="-6" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#3a7a5f" />
+            <stop offset="100%" stop-color="#14382b" />
+          </linearGradient>
+          <mask id="sp-sub-mask">
+            <rect x="-30" y="-30" width="60" height="60" fill="#fff" />
+            <g id="sp-mask-cutouts" fill="#000" stroke="#000" stroke-width="2.15" stroke-linejoin="round"></g>
+            <circle cx="0" cy="0" r="7.25" fill="#000" />
+          </mask>
+          <mask id="sp-main-mask">
+            <rect x="-30" y="-30" width="60" height="60" fill="#fff" />
+            <circle cx="0" cy="0" r="7.25" fill="#000" />
+          </mask>
+        </defs>
+        <g id="sp-sub-layer" mask="url(#sp-sub-mask)"></g>
+        <g id="sp-main-layer" mask="url(#sp-main-mask)"></g>
+        <g id="sp-rays-layer"></g>
+        <circle cx="0" cy="0" r="4.08" fill="#14382b" />
+      </svg>
+      <div class="splash-brand">ExamDesk</div>
+      <div id="splash-status" class="splash-sub">Đang tải...</div>
+    </div>
+  </div>
+
+  <!-- Không gian làm việc duy nhất trên 1 màn hình (0 cửa sổ phụ) -->
+  <div id="app-shell" class="app-shell">
+    <aside id="sidebar" class="sidebar">
+      <button id="brand-btn" class="brand-btn" type="button" title="Về trang Tổng quan">
+        <span class="brand-mark" id="brand-mark-slot"></span>
+        <span class="brand-text">ExamDesk</span>
+      </button>
+
+      <nav class="rail-card" aria-label="Điều hướng chính">
+        <div class="nav-group" id="nav-top"></div>
+        <div class="nav-spacer"></div>
+        <div class="nav-divider"></div>
+        <div class="nav-group" id="nav-bottom"></div>
+      </nav>
+
+      <button id="collapse-btn" class="collapse-btn" type="button" title="Thu gọn hoặc mở rộng thanh bên">
+        <span class="nav-icon" data-icon="panel-left"></span>
+        <span class="collapse-label">Thu gọn</span>
+      </button>
+    </aside>
+
+    <main class="workspace-main">
+      <header class="topbar">
+        <div class="topbar-titles">
+          <h1 id="page-title">Tổng quan</h1>
+          <div id="subtitle-wrap" class="subtitle-wrap"></div>
+        </div>
+        <div class="topbar-actions" id="topbar-actions"></div>
+      </header>
+
+      <section id="stage" class="stage" aria-live="polite"></section>
+
+      <footer class="bottombar">
+        <div class="bottom-left" id="bottom-left"></div>
+        <div id="status-note" class="status-note" role="status"></div>
+        <div class="bottom-right" id="bottom-right"></div>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast-box" class="toast-box" aria-live="polite"></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

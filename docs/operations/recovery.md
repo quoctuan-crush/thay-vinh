@@ -50,11 +50,10 @@ Kết quả `False` trên máy mới có thể là chưa tạo kho. Nếu từng
 
 ## Sao lưu và thử phục hồi kho cục bộ
 
-1. Xử lý mọi gói chờ, đóng cửa sổ và dùng `tools\Dung.cmd` nếu cần. Chờ đúng tiến trình MongoDB do ứng dụng quản lý thoát hoàn toàn.
+1. Xử lý mọi gói chờ, đóng cửa sổ và dùng `scripts\Dung.cmd` nếu cần. Chờ đúng tiến trình MongoDB do ứng dụng quản lý thoát hoàn toàn.
 2. Khi kho đã dừng sạch, sao chép trọn thư mục `mongo-<cổng>` và tệp `native-mongo.port` nếu có, ghi lại phiên bản MongoDB cùng đường dẫn và cổng gốc. Giữ bản sao ở nơi hạn chế truy cập.
 3. Thử phục hồi trên một bản sao trong thư mục riêng. Dùng phiên bản MongoDB tương thích, giữ đúng cấu trúc và số cổng đã ghi. Bảo đảm cổng đó trống và không có biến URI chuyển hướng sang kho khác.
 4. Đặt `EXAM_DATA` cho phiên thử trỏ tới thư mục cha chứa bản sao. Mở bằng CMD, xác nhận số đợt, mở một lịch đã biết, so sánh số môn và thử xuất CSV.
 5. Dừng phiên thử với cùng biến môi trường. Chỉ sử dụng bản phục hồi khi đã đối chiếu kết quả. Giữ kho ban đầu để có thể quay lại.
 
 Với kho ngoài, dùng quy trình sao lưu và khôi phục của người quản trị kho. Các bước sao chép thư mục trên chỉ áp dụng cho kho cục bộ đã dừng sạch.
-

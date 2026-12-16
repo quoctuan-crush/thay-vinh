@@ -437,13 +437,17 @@
     "title": "Mở ứng dụng",
     "subtitle": "Chạy Khoi-dong.cmd",
     "input": "Người dùng nhấp đúp tập lệnh tại thư mục gốc.",
-    "process": "Tập lệnh chọn Python trong .venv nếu có, kiểm tra ba thư viện rồi gọi launcher.py.",
+    "process": "CMD chọn Python, kiểm tra thư viện rồi gọi app.py. Launcher đọc cấu hình và dùng lại phiên đang chạy hoặc mở FastAPI qua Uvicorn.",
     "output": "Ứng dụng tìm phiên cục bộ còn hoạt động hoặc mở máy chủ mới.",
     "error": "Kiểm tra Python và kết nối khi cài thư viện lần đầu.",
     "files": [
       "Khoi-dong.cmd",
-      "apps/desktop-app/launcher.py",
-      "apps/desktop-app/requirements.txt"
+      "app.py",
+      "src/backend/app/launcher.py",
+      "requirements.txt",
+      "config/settings.py",
+      "config.yaml",
+      ".env.example"
     ],
     "next": "02"
   },
@@ -452,14 +456,18 @@
     "title": "Mở cửa sổ",
     "subtitle": "Nạp giao diện ExamDesk",
     "input": "Địa chỉ 127.0.0.1 và cổng mà launcher chọn.",
-    "process": "Launcher kiểm tra PID qua heartbeat. Edge hoặc Chrome mở chế độ ứng dụng, index.html nạp app.js và style.css.",
+    "process": "Launcher xác minh PID qua heartbeat rồi mở cửa sổ. FastAPI trả index.html. Trình duyệt nạp CSS và các mô-đun JavaScript qua app.js.",
     "output": "boot() dựng giao diện và thanh điều hướng.",
     "error": "Nếu không tìm thấy trình duyệt hỗ trợ chế độ ứng dụng, launcher dùng trình duyệt mặc định.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/launcher.py",
-      "apps/desktop-app/ui/index.html",
-      "apps/desktop-app/ui/style.css"
+      "src/frontend/src/app.js",
+      "src/frontend/src/components/splash.js",
+      "src/frontend/src/hooks/navigation.js",
+      "src/backend/app/launcher.py",
+      "src/frontend/index.html",
+      "src/frontend/src/styles/style.css",
+      "src/backend/app/main.py",
+      "src/frontend/assets/ExamDesk.ico"
     ],
     "prev": "01",
     "next": "03"
@@ -473,10 +481,12 @@
     "output": "dbReady, dbError, rlReady và rlVersion.",
     "error": "Thiếu mô hình thì tắt lựa chọn RL. Mất kết nối lưu trữ vẫn có thể xếp lịch và xuất CSV.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/python/storage_mongo.py",
-      "packages/rl-policy/src/rl_policy/__init__.py"
+      "src/frontend/src/services/api.js",
+      "src/frontend/src/hooks/events.js",
+      "src/backend/src/api/session.py",
+      "src/backend/src/services/session.py",
+      "src/backend/src/infra/storage_mongo.py",
+      "src/backend/src/services/rl_policy/__init__.py"
     ],
     "prev": "02",
     "next": "04"
@@ -490,9 +500,12 @@
     "output": "Các bảng có thể sửa trong cửa sổ hiện tại.",
     "error": "Khi chỉ có sĩ số, cần thêm cặp môn xung đột để bù thông tin sinh viên còn thiếu.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/python/intake.py"
+      "src/frontend/src/screens/home.js",
+      "src/frontend/src/screens/sources.js",
+      "src/frontend/src/hooks/sample.js",
+      "src/backend/src/api/intake.py",
+      "src/backend/src/services/sample.py",
+      "src/backend/src/services/intake.py"
     ],
     "prev": "03",
     "next": "05"
@@ -506,9 +519,12 @@
     "output": "Các dòng môn, ca và phòng được đưa về biểu mẫu.",
     "error": "Lỗi định dạng trả về nguồn, dòng và trường cần sửa.",
     "files": [
-      "apps/desktop-app/python/intake.py",
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/server.py"
+      "src/backend/src/services/intake.py",
+      "src/frontend/src/hooks/files.js",
+      "src/frontend/src/services/api.js",
+      "src/frontend/src/types/catalog.js",
+      "src/backend/src/api/intake.py",
+      "src/backend/src/dto/requests.py"
     ],
     "prev": "04",
     "next": "06"
@@ -522,7 +538,12 @@
     "output": "Bộ dữ liệu tạm sẵn sàng để chuẩn hóa.",
     "error": "Bổ sung dữ liệu ngay trong cửa sổ trước khi gửi.",
     "files": [
-      "apps/desktop-app/ui/app.js"
+      "src/frontend/src/screens/editor.js",
+      "src/frontend/src/components/tables.js",
+      "src/frontend/src/services/validation.js",
+      "src/frontend/src/components/roster.js",
+      "src/frontend/src/components/planner.js",
+      "src/frontend/src/hooks/editor.js"
     ],
     "prev": "05",
     "next": "07",
@@ -540,8 +561,9 @@
     "output": "Mảng slots xếp theo thời gian.",
     "error": "Dòng ca sai được nêu trong thông báo.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/python/intake.py"
+      "src/frontend/src/hooks/review.js",
+      "src/frontend/src/entities/format.js",
+      "src/backend/src/services/intake.py"
     ],
     "prev": "06",
     "next": "08"
@@ -555,8 +577,9 @@
     "output": "Mảng rooms có availableSlotIds.",
     "error": "Sửa mã phòng trùng, số chỗ hoặc mã ca lạ.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "packages/exam-core/src/exam_core/rooms/capacity.py"
+      "src/frontend/src/hooks/review.js",
+      "src/frontend/src/services/validation.js",
+      "src/backend/src/services/exam_core/rooms/capacity.py"
     ],
     "prev": "07",
     "next": "09"
@@ -570,9 +593,11 @@
     "output": "rows chứa dữ liệu đúng kiểu và danh sách studentIds.",
     "error": "Phản hồi lỗi đưa người dùng về bảng môn và chỉ dòng cần sửa.",
     "files": [
-      "apps/desktop-app/python/intake.py",
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/server.py"
+      "src/backend/src/services/intake.py",
+      "src/frontend/src/hooks/review.js",
+      "src/frontend/src/services/api.js",
+      "src/backend/src/api/intake.py",
+      "src/backend/src/dto/requests.py"
     ],
     "prev": "08",
     "next": "10"
@@ -586,7 +611,8 @@
     "output": "state.preparedCatalog có courses, enrollments, slots, rooms và invigilatorsPerRoom.",
     "error": "Thiếu dữ liệu đăng ký sẽ giới hạn việc phát hiện xung đột.",
     "files": [
-      "apps/desktop-app/ui/app.js"
+      "src/frontend/src/hooks/review.js",
+      "src/frontend/src/entities/state.js"
     ],
     "prev": "09",
     "next": "11"
@@ -600,8 +626,10 @@
     "output": "Cấu hình đi cùng bản dữ liệu vừa kiểm tra.",
     "error": "Loại EXACT khi có hơn 16 môn. Không nhận seed trùng hay quá 240 lượt.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/python/schemas.py"
+      "src/frontend/src/screens/review.js",
+      "src/frontend/src/types/catalog.js",
+      "src/frontend/src/entities/format.js",
+      "src/backend/src/schemas/solver.py"
     ],
     "prev": "10",
     "next": "12"
@@ -615,7 +643,8 @@
     "output": "Thanh tiến độ bắt đầu từ 0 trên tổng số lượt.",
     "error": "Nếu cấu hình sai, hiển thị thông báo trước khi chạy.",
     "files": [
-      "apps/desktop-app/ui/app.js"
+      "src/frontend/src/hooks/solver.js",
+      "src/frontend/src/components/layout.js"
     ],
     "prev": "11",
     "next": "13"
@@ -625,12 +654,13 @@
     "title": "Gửi yêu cầu",
     "subtitle": "POST kèm JSON",
     "input": "Đối tượng catalog và config.",
-    "process": "fetch gửi dữ liệu đến cùng địa chỉ cục bộ đang phục vụ cửa sổ.",
+    "process": "hooks/solver.js gọi api.solve. services/api.js mã hóa catalog và config thành JSON, đặt Content-Type và gửi POST cùng nguồn.",
     "output": "Python nhận một yêu cầu và sẽ truyền nhiều sự kiện trong cùng phản hồi.",
     "error": "Nếu mất kết nối, xem thông báo và kiểm tra phiên ứng dụng.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/server.py"
+      "src/frontend/src/services/api.js",
+      "src/frontend/src/hooks/solver.js",
+      "src/backend/src/dto/requests.py"
     ],
     "prev": "12",
     "next": "14",
@@ -643,27 +673,30 @@
   {
     "id": "14",
     "title": "Nhận HTTP",
-    "subtitle": "Máy chủ Python cục bộ",
+    "subtitle": "Uvicorn và LocalOnly",
     "input": "POST /api/solve/stream.",
-    "process": "ExamDeskHandler đọc thân yêu cầu, kiểm tra nguồn nếu có và chuyển tới dispatch_request.",
-    "output": "Đường dẫn, phương thức và dữ liệu UTF-8.",
-    "error": "JSON sai hoặc thân khác đối tượng bị từ chối với mã 400.",
+    "process": "Uvicorn nhận HTTP trên 127.0.0.1. Middleware LocalOnly kiểm tra Host và Origin trước khi FastAPI chọn router.",
+    "output": "Yêu cầu hợp lệ được chuyển đến API xếp lịch.",
+    "error": "Nguồn không được phép nhận HTTP 403 trước khi gọi bộ giải.",
     "files": [
-      "apps/desktop-app/server.py"
+      "src/backend/app/main.py",
+      "src/backend/src/middleware/local.py"
     ],
     "prev": "13",
     "next": "15"
   },
   {
     "id": "15",
-    "title": "Chọn hàm xử lý",
-    "subtitle": "Mở luồng NDJSON",
+    "title": "Kiểm tra DTO",
+    "subtitle": "FastAPI và Pydantic",
     "input": "Đường dẫn xếp lịch và hai đối tượng dữ liệu.",
-    "process": "Router kiểm tra kiểu của catalog và config, chuẩn bị phản hồi application/x-ndjson.",
+    "process": "FastAPI ghép đường dẫn với hàm solve. Pydantic kiểm tra SolveRequest. Hàm trả StreamingResponse để chuyển từng dòng NDJSON.",
     "output": "stream_solve_events bắt đầu xử lý đợt.",
-    "error": "Sau khi mở luồng, lỗi nghiệp vụ đi qua sự kiện error.",
+    "error": "Sai định dạng nhận HTTP 400. Sau khi mở luồng, lỗi nghiệp vụ được trả qua sự kiện error.",
     "files": [
-      "apps/desktop-app/server.py"
+      "src/backend/src/api/scheduling.py",
+      "src/backend/src/dto/requests.py",
+      "src/backend/src/services/scheduling.py"
     ],
     "prev": "14",
     "next": "16"
@@ -677,8 +710,8 @@
     "output": "Dữ liệu cho bộ giải gồm snapshot và config.",
     "error": "Mã này dùng để đối chiếu lần lưu. Đây không phải mã học kỳ do người dùng chọn.",
     "files": [
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/python/schemas.py"
+      "src/backend/src/services/scheduling.py",
+      "src/backend/src/schemas/solver.py"
     ],
     "prev": "15",
     "next": "17"
@@ -692,7 +725,8 @@
     "output": "Đợt được chạy nếu chưa có bộ giải đang hoạt động.",
     "error": "Khi bận, trả sự kiện error để người dùng đợi hoặc dừng đợt hiện tại.",
     "files": [
-      "apps/desktop-app/server.py"
+      "src/backend/src/services/scheduling.py",
+      "src/backend/src/services/session.py"
     ],
     "prev": "16",
     "next": "18"
@@ -702,12 +736,13 @@
     "title": "Mở bộ giải",
     "subtitle": "Tiến trình Python riêng",
     "input": "Trình thông dịch hiện tại và đường dẫn solve.py.",
-    "process": "subprocess.Popen tạo tiến trình con. stdin nhận JSON, stdout trả từng dòng, stderr đi theo nhật ký ứng dụng.",
+    "process": "start_python mở mô-đun services.solve bằng đúng Python của ứng dụng. stdin nhận JSON, stdout trả từng dòng, stderr đi theo nhật ký.",
     "output": "Máy chủ giữ tham chiếu để có thể dừng bộ giải.",
     "error": "Khi không mở được tiến trình, kiểm tra cấu hình Python và desktop-app.log.",
     "files": [
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/python/solve.py"
+      "src/backend/src/services/scheduling.py",
+      "src/backend/src/infra/process.py",
+      "src/backend/src/services/solve.py"
     ],
     "prev": "17",
     "next": "19"
@@ -721,8 +756,8 @@
     "output": "Hai nhánh cùng phục vụ một đợt, gặp nhau ở bước 29.",
     "error": "Nếu tiến trình đóng sớm mà thiếu kết quả, báo lỗi cho cửa sổ.",
     "files": [
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/python/solve.py"
+      "src/backend/src/services/scheduling.py",
+      "src/backend/src/services/solve.py"
     ],
     "prev": "18",
     "next": "20",
@@ -741,8 +776,8 @@
     "output": "Số lượt đã xử lý và thông báo hiện tại.",
     "error": "Nếu lỗi dữ liệu, giữ thông tin dòng và trường do bộ giải cung cấp.",
     "files": [
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/python/solve.py"
+      "src/backend/src/services/scheduling.py",
+      "src/backend/src/services/solve.py"
     ],
     "prev": "19",
     "next": "21"
@@ -752,11 +787,12 @@
     "title": "Truyền tiến độ",
     "subtitle": "Đóng gói từng phần",
     "input": "Một sự kiện progress.",
-    "process": "Ghi một dòng JSON có ký tự xuống dòng vào phản hồi HTTP đang mở. Đẩy dữ liệu ngay sau mỗi phần.",
+    "process": "StreamingResponse nhận từng dòng từ stream_solve_events. Uvicorn chuyển ngay tới cửa sổ mà không chờ đủ các lượt.",
     "output": "Cửa sổ có thể đọc khi bộ giải còn chạy.",
     "error": "Nếu kết nối đóng, máy chủ giải phóng tiến trình và tài nguyên liên quan.",
     "files": [
-      "apps/desktop-app/server.py"
+      "src/backend/src/api/scheduling.py",
+      "src/backend/src/services/scheduling.py"
     ],
     "prev": "20",
     "next": "22"
@@ -770,8 +806,10 @@
     "output": "Đợt đã dừng có trạng thái CANCELLED và danh sách lượt trống.",
     "error": "Đợt đã kết thúc trước lệnh dừng có thể đã bước vào giai đoạn lưu.",
     "files": [
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/ui/app.js"
+      "src/backend/src/api/scheduling.py",
+      "src/backend/src/services/session.py",
+      "src/frontend/src/screens/review.js",
+      "src/frontend/src/services/api.js"
     ],
     "prev": "21",
     "next": "23"
@@ -781,12 +819,12 @@
     "title": "Chuyển phản hồi",
     "subtitle": "Dùng cùng kết nối",
     "input": "Thông báo tiến độ, lỗi hoặc kết quả sau bước W16.",
-    "process": "Python dùng HTTP/1.1 chunked. Một dòng có thể được chia giữa nhiều phần truyền.",
+    "process": "Uvicorn trả HTTP/1.1 dạng chunked trên cùng kết nối. Một bản ghi NDJSON có thể bị chia giữa nhiều phần.",
     "output": "Trình duyệt nhận dần các byte UTF-8.",
     "error": "Máy chủ đóng luồng khi hết dữ liệu hoặc kết nối bị ngắt.",
     "files": [
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/ui/app.js"
+      "src/backend/src/api/scheduling.py",
+      "src/frontend/src/services/stream.js"
     ],
     "prev": "22",
     "next": "24",
@@ -804,7 +842,8 @@
     "output": "ReadableStream cung cấp từng phần dữ liệu.",
     "error": "Không mở được luồng thì báo lỗi và mở khóa nút chạy.",
     "files": [
-      "apps/desktop-app/ui/app.js"
+      "src/frontend/src/hooks/solver.js",
+      "src/frontend/src/services/api.js"
     ],
     "prev": "23",
     "next": "25"
@@ -814,11 +853,11 @@
     "title": "Giải mã UTF-8",
     "subtitle": "Nối các đoạn còn thiếu",
     "input": "Các byte nhận qua reader.read().",
-    "process": "TextDecoder giữ ký tự dở dang. Bộ đệm ghép cho đến khi đủ một dòng JSON.",
+    "process": "readEvents ghép các đoạn byte bằng TextDecoder, tách từng dòng hoàn chỉnh rồi gọi JSON.parse.",
     "output": "Mỗi dòng trở thành một sự kiện có trường type.",
     "error": "JSON lỗi hoặc kết nối hết trước sự kiện cuối sẽ hiện cảnh báo.",
     "files": [
-      "apps/desktop-app/ui/app.js"
+      "src/frontend/src/services/stream.js"
     ],
     "prev": "24",
     "next": "26"
@@ -832,7 +871,8 @@
     "output": "Ví dụ 3 trong 4 lượt tương ứng 75%.",
     "error": "Tính cả lượt không tìm được lịch khi đếm số lượt đã xử lý.",
     "files": [
-      "apps/desktop-app/ui/app.js"
+      "src/frontend/src/hooks/solver.js",
+      "src/frontend/src/screens/review.js"
     ],
     "prev": "25",
     "next": "27"
@@ -846,7 +886,8 @@
     "output": "Cửa sổ giữ được dữ liệu nhập và trạng thái chạy.",
     "error": "Khi bị hủy, người dùng có thể chỉnh cấu hình và thử lại.",
     "files": [
-      "apps/desktop-app/ui/app.js"
+      "src/frontend/src/hooks/solver.js",
+      "src/frontend/src/components/notifications.js"
     ],
     "prev": "26",
     "next": "28"
@@ -860,8 +901,8 @@
     "output": "Mã đợt, danh sách lượt, trạng thái lưu và gói chờ lưu nếu có.",
     "error": "Khi mất luồng, kiểm tra Lịch sử trước khi chạy lại.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/server.py"
+      "src/frontend/src/hooks/solver.js",
+      "src/backend/src/services/scheduling.py"
     ],
     "prev": "27",
     "next": "29"
@@ -875,9 +916,11 @@
     "output": "Trang kết quả hoặc thông báo chưa tìm được lịch.",
     "error": "Có thể lưu lại bằng POST /api/storage/retry-save trước khi đóng cửa sổ.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/python/storage.py"
+      "src/frontend/src/hooks/solver.js",
+      "src/frontend/src/screens/results.js",
+      "src/frontend/src/entities/state.js",
+      "src/backend/src/services/scheduling.py",
+      "src/backend/src/repositories/storage.py"
     ],
     "prev": "28",
     "next": "30",
@@ -895,7 +938,9 @@
     "output": "Lịch đang chọn và bản dữ liệu đi cùng để xuất tệp.",
     "error": "Lượt không có lịch hợp lệ chỉ cung cấp thông tin chẩn đoán.",
     "files": [
-      "apps/desktop-app/ui/app.js"
+      "src/frontend/src/screens/compare.js",
+      "src/frontend/src/components/metrics.js",
+      "src/frontend/src/screens/results.js"
     ],
     "prev": "29",
     "next": "31"
@@ -909,9 +954,11 @@
     "output": "Với bộ mẫu có 6 dòng môn và 7 dòng phân phòng.",
     "error": "Mã 400 nếu chưa có lịch hợp lệ hoặc dữ liệu không đủ.",
     "files": [
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/ui/app.js",
-      "tests/desktop-app/check_exports.py"
+      "src/backend/src/services/export.py",
+      "src/backend/src/api/scheduling.py",
+      "src/frontend/src/hooks/export.js",
+      "src/frontend/src/services/api.js",
+      "src/backend/tests/e2e/check_exports.py"
     ],
     "prev": "30",
     "next": "32"
@@ -925,9 +972,13 @@
     "output": "Lịch cũ mở được mà không phải chạy lại bộ giải.",
     "error": "Bản ghi có tiền tố legacy chỉ cho xem. Lệnh xóa đợt mới được xác nhận trong giao diện.",
     "files": [
-      "apps/desktop-app/ui/app.js",
-      "apps/desktop-app/python/storage.py",
-      "apps/desktop-app/server.py"
+      "src/frontend/src/screens/history.js",
+      "src/frontend/src/hooks/history.js",
+      "src/frontend/src/services/api.js",
+      "src/backend/src/repositories/storage.py",
+      "src/backend/src/api/history.py",
+      "src/backend/src/services/session.py",
+      "src/backend/src/infra/storage_mongo.py"
     ],
     "prev": "31"
   },
@@ -940,8 +991,8 @@
     "output": "Đối tượng Batch gồm snapshot và config.",
     "error": "Mã sai kiểu hoặc số vượt miền trả về sự kiện error.",
     "files": [
-      "apps/desktop-app/python/solve.py",
-      "apps/desktop-app/python/schemas.py"
+      "src/backend/src/services/solve.py",
+      "src/backend/src/schemas/solver.py"
     ],
     "prev": "19",
     "next": "W2",
@@ -959,9 +1010,9 @@
     "output": "Danh sách kề dùng chung trong đợt.",
     "error": "Báo xung đột tự nối, đăng ký trùng hoặc mã môn không có trong danh mục.",
     "files": [
-      "packages/exam-core/src/exam_core/problem.py",
-      "packages/exam-core/src/exam_core/graph/conflicts.py",
-      "apps/desktop-app/python/solve.py"
+      "src/backend/src/services/exam_core/problem.py",
+      "src/backend/src/services/exam_core/graph/conflicts.py",
+      "src/backend/src/services/solve.py"
     ],
     "prev": "W1",
     "next": "W3"
@@ -975,9 +1026,9 @@
     "output": "Một Problem đã kiểm tra. Qua bước này vẫn cần tìm lịch cụ thể.",
     "error": "Nếu hai môn chung sinh viên buộc cùng ca, trả SHARED_FIXED_SLOT.",
     "files": [
-      "packages/exam-core/src/exam_core/problem.py",
-      "packages/exam-core/src/exam_core/graph/bounds.py",
-      "packages/exam-core/src/exam_core/rooms/capacity.py"
+      "src/backend/src/services/exam_core/problem.py",
+      "src/backend/src/services/exam_core/graph/bounds.py",
+      "src/backend/src/services/exam_core/rooms/capacity.py"
     ],
     "prev": "W2",
     "next": "W4"
@@ -991,10 +1042,10 @@
     "output": "Mỗi lượt có đồng hồ riêng, dùng chung dữ liệu đồ thị chỉ đọc.",
     "error": "Một lượt bị lỗi được ghi nhận riêng để các lượt còn lại tiếp tục.",
     "files": [
-      "apps/desktop-app/python/solve.py",
-      "apps/desktop-app/python/solve_run.py",
-      "packages/exam-core/src/exam_core/solvers/registry.py",
-      "packages/rl-policy/src/rl_policy/__init__.py"
+      "src/backend/src/services/solve.py",
+      "src/backend/src/services/solve_run.py",
+      "src/backend/src/services/exam_core/solvers/registry.py",
+      "src/backend/src/services/rl_policy/__init__.py"
     ],
     "prev": "W3",
     "next": "W5",
@@ -1012,11 +1063,11 @@
     "output": "Môn cần xếp tiếp hoặc một phương án thử mới.",
     "error": "EXACT bỏ qua dữ liệu có hơn 16 môn.",
     "files": [
-      "packages/exam-core/src/exam_core/solvers/registry.py",
-      "packages/exam-core/src/exam_core/solvers/greedy.py",
-      "packages/exam-core/src/exam_core/solvers/exact.py",
-      "packages/exam-core/src/exam_core/solvers/population.py",
-      "packages/exam-core/src/exam_core/solvers/local_search.py"
+      "src/backend/src/services/exam_core/solvers/registry.py",
+      "src/backend/src/services/exam_core/solvers/greedy.py",
+      "src/backend/src/services/exam_core/solvers/exact.py",
+      "src/backend/src/services/exam_core/solvers/population.py",
+      "src/backend/src/services/exam_core/solvers/local_search.py"
     ],
     "prev": "W4",
     "next": "W6"
@@ -1030,8 +1081,8 @@
     "output": "Ứng viên gán môn vào một ca.",
     "error": "Khi không còn lựa chọn, quay lui hoặc trả lý do dừng.",
     "files": [
-      "packages/exam-core/src/exam_core/solvers/greedy.py",
-      "packages/exam-core/src/exam_core/graph/conflicts.py"
+      "src/backend/src/services/exam_core/solvers/greedy.py",
+      "src/backend/src/services/exam_core/graph/conflicts.py"
     ],
     "prev": "W5",
     "next": "W7"
@@ -1045,8 +1096,8 @@
     "output": "Mỗi môn có một hoặc nhiều phòng cùng số chỗ đã phân.",
     "error": "Nếu tổng ghế đủ nhưng không chia được, thử ca khác hoặc quay lui.",
     "files": [
-      "packages/exam-core/src/exam_core/rooms/allocate.py",
-      "packages/exam-core/src/exam_core/rooms/capacity.py"
+      "src/backend/src/services/exam_core/rooms/allocate.py",
+      "src/backend/src/services/exam_core/rooms/capacity.py"
     ],
     "prev": "W6",
     "next": "W8"
@@ -1060,9 +1111,9 @@
     "output": "Lịch gốc hợp lệ và baselinePenalty.",
     "error": "Lịch sai ràng buộc không được chuyển cho RL.",
     "files": [
-      "packages/exam-core/src/exam_core/validation/validate_schedule.py",
-      "packages/exam-core/src/exam_core/scoring/penalty.py",
-      "packages/exam-core/src/exam_core/solvers/registry.py"
+      "src/backend/src/services/exam_core/validation/validate_schedule.py",
+      "src/backend/src/services/exam_core/scoring/penalty.py",
+      "src/backend/src/services/exam_core/solvers/registry.py"
     ],
     "prev": "W7",
     "next": "W9",
@@ -1080,9 +1131,9 @@
     "output": "Bắt đầu tinh chỉnh hoặc giữ nguyên lịch gốc.",
     "error": "Thiếu trọng số hoặc sai SHA-256 thì bỏ qua suy luận.",
     "files": [
-      "apps/desktop-app/python/solve_run.py",
-      "packages/rl-policy/src/rl_policy/__init__.py",
-      "ml/registry/model-manifest.json"
+      "src/backend/src/services/solve_run.py",
+      "src/backend/src/services/rl_policy/__init__.py",
+      "config/registry/model-manifest.json"
     ],
     "prev": "W8",
     "next": "W10"
@@ -1096,9 +1147,9 @@
     "output": "Ma trận 25 × 9 cùng mặt nạ các hành động hợp lệ.",
     "error": "Hành động dừng luôn có thể chọn.",
     "files": [
-      "packages/exam-core/src/exam_core/rl_env/environment.py",
-      "packages/exam-core/src/exam_core/rl_env/actions.py",
-      "packages/exam-core/src/exam_core/validation/validate_schedule.py"
+      "src/backend/src/services/exam_core/rl_env/environment.py",
+      "src/backend/src/services/exam_core/rl_env/actions.py",
+      "src/backend/src/services/exam_core/validation/validate_schedule.py"
     ],
     "prev": "W9",
     "next": "W11"
@@ -1112,10 +1163,10 @@
     "output": "Phương án đề xuất cùng điểm và số bước RL.",
     "error": "Hết giờ hoặc suy luận lỗi thì giữ lịch ban đầu.",
     "files": [
-      "packages/rl-policy/src/rl_policy/__init__.py",
-      "packages/rl-policy/src/rl_policy/checkpoint.py",
-      "packages/rl-policy/src/rl_policy/attention_dqn.py",
-      "ml/training/train_double_dqn.py"
+      "src/backend/src/services/rl_policy/__init__.py",
+      "src/backend/src/services/rl_policy/checkpoint.py",
+      "src/backend/src/services/rl_policy/attention_dqn.py",
+      "scripts/ml/training/train_double_dqn.py"
     ],
     "prev": "W10",
     "next": "W12"
@@ -1129,9 +1180,9 @@
     "output": "RL_APPLIED hoặc BASELINE_KEPT cùng lý do.",
     "error": "Nếu đề xuất sai, bằng điểm hoặc vượt thời gian, dùng lại lịch gốc.",
     "files": [
-      "apps/desktop-app/python/solve_run.py",
-      "packages/exam-core/src/exam_core/validation/validate_schedule.py",
-      "packages/exam-core/src/exam_core/scoring/penalty.py"
+      "src/backend/src/services/solve_run.py",
+      "src/backend/src/services/exam_core/validation/validate_schedule.py",
+      "src/backend/src/services/exam_core/scoring/penalty.py"
     ],
     "prev": "W11",
     "next": "W13",
@@ -1149,8 +1200,8 @@
     "output": "Tiến trình con ghi result ra stdout.",
     "error": "Nếu tất cả thất bại, tổng hợp lý do để người dùng điều chỉnh.",
     "files": [
-      "apps/desktop-app/python/solve.py",
-      "apps/desktop-app/server.py"
+      "src/backend/src/services/solve.py",
+      "src/backend/src/services/scheduling.py"
     ],
     "prev": "W12",
     "next": "W14"
@@ -1164,8 +1215,10 @@
     "output": "Gói lưu cho MongoDB.",
     "error": "Nếu mã đã dùng với nội dung khác, từ chối ghi đè.",
     "files": [
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/python/storage.py"
+      "src/backend/src/services/scheduling.py",
+      "src/backend/src/services/session.py",
+      "src/backend/src/repositories/storage.py",
+      "src/backend/src/api/history.py"
     ],
     "prev": "W13",
     "next": "W15"
@@ -1179,8 +1232,8 @@
     "output": "Xác nhận giao dịch hoặc thông báo chưa lưu.",
     "error": "Nếu thao tác trong giao dịch thất bại, không giữ lại đợt ghi dở.",
     "files": [
-      "apps/desktop-app/python/storage.py",
-      "apps/desktop-app/python/storage_mongo.py"
+      "src/backend/src/repositories/storage.py",
+      "src/backend/src/infra/storage_mongo.py"
     ],
     "prev": "W14",
     "next": "W16"
@@ -1190,190 +1243,313 @@
     "title": "Trả về cửa sổ",
     "subtitle": "Gửi sự kiện result",
     "input": "Kết quả xếp lịch và kết quả ghi dữ liệu.",
-    "process": "server.py bổ sung saved, saveError, pendingSave rồi gửi dòng cuối của phản hồi NDJSON.",
+    "process": "services/scheduling.py bổ sung saved, saveError và pendingSave. FastAPI trả sự kiện result trên luồng hiện có để giao diện hiển thị.",
     "output": "Bước 29 hiển thị lịch và tình trạng lưu.",
     "error": "Mất MongoDB vẫn có thể xuất CSV. Cần lưu lại trước khi đóng cửa sổ.",
     "files": [
-      "apps/desktop-app/server.py",
-      "apps/desktop-app/python/storage.py",
-      "apps/desktop-app/ui/app.js"
+      "src/backend/src/services/scheduling.py",
+      "src/backend/src/api/scheduling.py",
+      "src/backend/src/repositories/storage.py",
+      "src/frontend/src/hooks/solver.js"
     ],
     "prev": "W15",
     "next": "29"
   }
 ];
     const files = [
+  ".env.example",
   ".gitattributes",
   ".github/workflows/ci.yml",
   ".gitignore",
-  "apps/desktop-app/assets/campus.png",
-  "apps/desktop-app/assets/ExamDesk.ico",
-  "apps/desktop-app/assets/Lucide-LICENSE.txt",
-  "apps/desktop-app/assets/mark.png",
-  "apps/desktop-app/launcher.py",
-  "apps/desktop-app/python/intake.py",
-  "apps/desktop-app/python/schemas.py",
-  "apps/desktop-app/python/solve.py",
-  "apps/desktop-app/python/solve_run.py",
-  "apps/desktop-app/python/storage.py",
-  "apps/desktop-app/python/storage_mongo.py",
-  "apps/desktop-app/requirements.txt",
-  "apps/desktop-app/server.py",
-  "apps/desktop-app/ui/app.js",
-  "apps/desktop-app/ui/index.html",
-  "apps/desktop-app/ui/style.css",
+  "app.py",
+  "config.yaml",
+  "config/manifests/split-manifest.json",
+  "config/registry/dqn-3c820cb57d49.json",
+  "config/registry/model-manifest.json",
+  "config/settings.py",
+  "config/training.json",
   "docs/legacy/luong-xep-lich-thi.html",
   "docs/operations/recovery.md",
+  "docs/REPORT.html",
   "docs/REPORT.md",
   "docs/testing/acceptance.md",
   "Khoi-dong.cmd",
-  "ml/.gitignore",
-  "ml/configs/training.json",
-  "ml/dataset.py",
-  "ml/evaluation/compare.py",
-  "ml/manifests/split-manifest.json",
-  "ml/pyproject.toml",
-  "ml/README.md",
-  "ml/registry/dqn-3c820cb57d49.json",
-  "ml/registry/model-manifest.json",
-  "ml/training/replay_buffer.py",
-  "ml/training/train_double_dqn.py",
-  "packages/exam-core/pyproject.toml",
-  "packages/exam-core/src/exam_core/__init__.py",
-  "packages/exam-core/src/exam_core/graph/__init__.py",
-  "packages/exam-core/src/exam_core/graph/bounds.py",
-  "packages/exam-core/src/exam_core/graph/conflicts.py",
-  "packages/exam-core/src/exam_core/parsers/__init__.py",
-  "packages/exam-core/src/exam_core/parsers/dimacs.py",
-  "packages/exam-core/src/exam_core/parsers/registrations.py",
-  "packages/exam-core/src/exam_core/parsers/stu_crs.py",
-  "packages/exam-core/src/exam_core/problem.py",
-  "packages/exam-core/src/exam_core/rl_env/__init__.py",
-  "packages/exam-core/src/exam_core/rl_env/actions.py",
-  "packages/exam-core/src/exam_core/rl_env/environment.py",
-  "packages/exam-core/src/exam_core/rooms/__init__.py",
-  "packages/exam-core/src/exam_core/rooms/allocate.py",
-  "packages/exam-core/src/exam_core/rooms/capacity.py",
-  "packages/exam-core/src/exam_core/scoring/__init__.py",
-  "packages/exam-core/src/exam_core/scoring/penalty.py",
-  "packages/exam-core/src/exam_core/solvers/__init__.py",
-  "packages/exam-core/src/exam_core/solvers/exact.py",
-  "packages/exam-core/src/exam_core/solvers/greedy.py",
-  "packages/exam-core/src/exam_core/solvers/local_search.py",
-  "packages/exam-core/src/exam_core/solvers/population.py",
-  "packages/exam-core/src/exam_core/solvers/registry.py",
-  "packages/exam-core/src/exam_core/validation/__init__.py",
-  "packages/exam-core/src/exam_core/validation/validate_schedule.py",
-  "packages/exam-core/tests/test_course_input.py",
-  "packages/exam-core/tests/test_parsers.py",
-  "packages/exam-core/tests/test_schedule.py",
-  "packages/rl-policy/pyproject.toml",
-  "packages/rl-policy/src/rl_policy/__init__.py",
-  "packages/rl-policy/src/rl_policy/attention_dqn.py",
-  "packages/rl-policy/src/rl_policy/checkpoint.py",
-  "packages/rl-policy/tests/test_policy.py",
+  "pyproject.toml",
   "README.md",
-  "tests/desktop-app/check_exports.py",
-  "tests/desktop-app/test_desktop_server.py",
-  "tests/desktop-app/test_intake.py",
-  "tests/desktop-app/test_solver.py",
-  "tests/desktop-app/test_storage.py",
-  "tools/convert.py",
-  "tools/Dung.cmd"
+  "requirements.txt",
+  "scripts/convert.py",
+  "scripts/Dung.cmd",
+  "scripts/ml/dataset.py",
+  "scripts/ml/evaluation/compare.py",
+  "scripts/ml/README.md",
+  "scripts/ml/training/replay_buffer.py",
+  "scripts/ml/training/train_double_dqn.py",
+  "src/backend/app/launcher.py",
+  "src/backend/app/main.py",
+  "src/backend/src/api/history.py",
+  "src/backend/src/api/intake.py",
+  "src/backend/src/api/scheduling.py",
+  "src/backend/src/api/session.py",
+  "src/backend/src/dto/requests.py",
+  "src/backend/src/infra/process.py",
+  "src/backend/src/infra/storage_mongo.py",
+  "src/backend/src/middleware/local.py",
+  "src/backend/src/repositories/storage.py",
+  "src/backend/src/schemas/solver.py",
+  "src/backend/src/services/exam_core/__init__.py",
+  "src/backend/src/services/exam_core/graph/__init__.py",
+  "src/backend/src/services/exam_core/graph/bounds.py",
+  "src/backend/src/services/exam_core/graph/conflicts.py",
+  "src/backend/src/services/exam_core/parsers/__init__.py",
+  "src/backend/src/services/exam_core/parsers/dimacs.py",
+  "src/backend/src/services/exam_core/parsers/registrations.py",
+  "src/backend/src/services/exam_core/parsers/stu_crs.py",
+  "src/backend/src/services/exam_core/problem.py",
+  "src/backend/src/services/exam_core/rl_env/__init__.py",
+  "src/backend/src/services/exam_core/rl_env/actions.py",
+  "src/backend/src/services/exam_core/rl_env/environment.py",
+  "src/backend/src/services/exam_core/rooms/__init__.py",
+  "src/backend/src/services/exam_core/rooms/allocate.py",
+  "src/backend/src/services/exam_core/rooms/capacity.py",
+  "src/backend/src/services/exam_core/scoring/__init__.py",
+  "src/backend/src/services/exam_core/scoring/penalty.py",
+  "src/backend/src/services/exam_core/solvers/__init__.py",
+  "src/backend/src/services/exam_core/solvers/exact.py",
+  "src/backend/src/services/exam_core/solvers/greedy.py",
+  "src/backend/src/services/exam_core/solvers/local_search.py",
+  "src/backend/src/services/exam_core/solvers/population.py",
+  "src/backend/src/services/exam_core/solvers/registry.py",
+  "src/backend/src/services/exam_core/validation/__init__.py",
+  "src/backend/src/services/exam_core/validation/validate_schedule.py",
+  "src/backend/src/services/export.py",
+  "src/backend/src/services/intake.py",
+  "src/backend/src/services/rl_policy/__init__.py",
+  "src/backend/src/services/rl_policy/attention_dqn.py",
+  "src/backend/src/services/rl_policy/checkpoint.py",
+  "src/backend/src/services/sample.py",
+  "src/backend/src/services/scheduling.py",
+  "src/backend/src/services/session.py",
+  "src/backend/src/services/solve.py",
+  "src/backend/src/services/solve_run.py",
+  "src/backend/tests/__init__.py",
+  "src/backend/tests/e2e/__init__.py",
+  "src/backend/tests/e2e/check_exports.py",
+  "src/backend/tests/e2e/test_desktop_server.py",
+  "src/backend/tests/integration/__init__.py",
+  "src/backend/tests/integration/test_solver.py",
+  "src/backend/tests/integration/test_storage.py",
+  "src/backend/tests/unit/__init__.py",
+  "src/backend/tests/unit/test_course_input.py",
+  "src/backend/tests/unit/test_intake.py",
+  "src/backend/tests/unit/test_parsers.py",
+  "src/backend/tests/unit/test_policy.py",
+  "src/backend/tests/unit/test_schedule.py",
+  "src/frontend/assets/campus.png",
+  "src/frontend/assets/ExamDesk.ico",
+  "src/frontend/assets/Lucide-LICENSE.txt",
+  "src/frontend/assets/mark.png",
+  "src/frontend/index.html",
+  "src/frontend/src/app.js",
+  "src/frontend/src/components/icons.js",
+  "src/frontend/src/components/layout.js",
+  "src/frontend/src/components/metrics.js",
+  "src/frontend/src/components/notifications.js",
+  "src/frontend/src/components/planner.js",
+  "src/frontend/src/components/roster.js",
+  "src/frontend/src/components/splash.js",
+  "src/frontend/src/components/tables.js",
+  "src/frontend/src/entities/format.js",
+  "src/frontend/src/entities/state.js",
+  "src/frontend/src/hooks/editor.js",
+  "src/frontend/src/hooks/events.js",
+  "src/frontend/src/hooks/export.js",
+  "src/frontend/src/hooks/files.js",
+  "src/frontend/src/hooks/history.js",
+  "src/frontend/src/hooks/navigation.js",
+  "src/frontend/src/hooks/review.js",
+  "src/frontend/src/hooks/sample.js",
+  "src/frontend/src/hooks/solver.js",
+  "src/frontend/src/screens/compare.js",
+  "src/frontend/src/screens/editor.js",
+  "src/frontend/src/screens/help.js",
+  "src/frontend/src/screens/history.js",
+  "src/frontend/src/screens/home.js",
+  "src/frontend/src/screens/results.js",
+  "src/frontend/src/screens/review.js",
+  "src/frontend/src/screens/sources.js",
+  "src/frontend/src/services/api.js",
+  "src/frontend/src/services/stream.js",
+  "src/frontend/src/services/validation.js",
+  "src/frontend/src/styles/style.css",
+  "src/frontend/src/types/catalog.js",
+  "src/frontend/tests/frontend.test.mjs"
 ];
     const descriptions = {
-  "apps": "Mã chạy của ứng dụng ExamDesk trên máy cá nhân.",
-  "apps/desktop-app": "Mở cửa sổ, phục vụ giao diện và điều phối từng đợt thi.",
-  "apps/desktop-app/ui": "Các màn hình trong cùng một cửa sổ. JavaScript gọi Python qua địa chỉ cục bộ.",
-  "apps/desktop-app/assets": "Ảnh và biểu tượng đi kèm cửa sổ.",
-  "apps/desktop-app/python": "Đọc dữ liệu, chuẩn bị đợt thi, chạy thuật toán và giao tiếp MongoDB.",
-  "packages": "Thư viện dùng chung cho ứng dụng, kiểm thử và huấn luyện.",
-  "packages/exam-core": "Luật xếp lịch, tô màu đồ thị, phân phòng và kiểm định.",
-  "packages/rl-policy": "Suy luận bằng NumPy và định nghĩa mạng dùng khi huấn luyện.",
-  "ml": "Tạo dữ liệu tổng hợp, huấn luyện ngoại tuyến, đánh giá và lưu mô hình đã chọn.",
-  "ml/registry": "Phiên bản mô hình dùng cho các lượt bật RL.",
-  "docs": "Báo cáo kỹ thuật, hướng dẫn khôi phục, nghiệm thu và lưu đồ.",
-  "docs/legacy": "Giữ vị trí gốc của lưu đồ để các liên kết cũ vẫn mở được.",
-  "tools": "Dừng ứng dụng và chuyển đổi bộ dữ liệu thử nghiệm.",
-  "tests": "Kiểm thử qua ranh giới giữa giao diện, máy chủ, bộ giải và kho dữ liệu.",
-  "tests/desktop-app": "Kiểm tra đầu vào, luồng sự kiện, tệp CSV và giao dịch MongoDB.",
   ".gitignore": "Loại môi trường, dữ liệu máy và tệp sinh tự động khỏi Git.",
   ".gitattributes": "Quy định xuống dòng cho tập lệnh Windows và mã nguồn.",
-  "ml/.gitignore": "Quy tắc bỏ qua kết quả huấn luyện tại thư mục ml.",
-  "ml/README.md": "Hướng dẫn huấn luyện và so sánh các chính sách.",
-  "ml/manifests/split-manifest.json": "Tách nguồn dữ liệu TRAIN, VAL và TEST trước khi tạo biến thể.",
-  "Khoi-dong.cmd": "Chọn Python, kiểm tra thư viện và gọi launcher.py. Đây là điểm mở ứng dụng.",
-  "tools/Dung.cmd": "Gửi lệnh dừng tới đúng phiên cục bộ đã ghi nhận.",
-  "tools/convert.py": "Đổi STU và CRS thành CSV, hoặc chuyển đồ thị DIMACS thành JSON để kiểm tra.",
-  ".github/workflows/ci.yml": "Tự động kiểm tra cú pháp giao diện và chạy ba nhóm kiểm thử Python.",
+  "scripts/ml/README.md": "Hướng dẫn huấn luyện và so sánh các chính sách.",
+  "config/manifests/split-manifest.json": "Tách nguồn dữ liệu TRAIN, VAL và TEST trước khi tạo biến thể.",
+  "Khoi-dong.cmd": "Chọn Python, kiểm tra thư viện trong requirements.txt rồi chạy app.py.",
+  "scripts/Dung.cmd": "Gọi app.py --stop để dừng đúng phiên đã xác minh bằng PID.",
+  "scripts/convert.py": "Đổi STU và CRS thành CSV, hoặc chuyển đồ thị DIMACS thành JSON để kiểm tra.",
+  ".github/workflows/ci.yml": "Cài thư viện và chạy các nhóm kiểm thử Python cùng JavaScript trên Windows.",
   "README.md": "Hướng dẫn cài đặt và chạy thử nhanh.",
   "docs/REPORT.md": "Giải thích kiến trúc, thuật toán, dữ liệu và cách kiểm chứng kết quả.",
   "docs/legacy/luong-xep-lich-thi.html": "Lưu đồ tương tác và cây tệp của ứng dụng CMD.",
   "docs/testing/acceptance.md": "Kịch bản nghiệm thu và lệnh chạy kiểm thử.",
   "docs/operations/recovery.md": "Xử lý sự cố, xác định đúng kho dữ liệu và khôi phục bản sao.",
-  "apps/desktop-app/launcher.py": "Tìm phiên đang chạy, chọn cổng và mở cửa sổ ứng dụng.",
-  "apps/desktop-app/server.py": "Nhận yêu cầu HTTP, gọi bộ giải, lưu kết quả, truyền tiến độ và xuất CSV.",
-  "apps/desktop-app/requirements.txt": "Khai báo phiên bản Pydantic, NumPy và PyMongo mà ứng dụng dùng.",
-  "apps/desktop-app/ui/index.html": "Khung cửa sổ, thanh điều hướng và vùng nội dung.",
-  "apps/desktop-app/ui/app.js": "Quản lý dữ liệu nhập và 10 màn hình. Gửi yêu cầu, đọc NDJSON, hiển thị kết quả.",
-  "apps/desktop-app/ui/style.css": "Màu sắc, bố cục, bảng nhập liệu và trạng thái tương tác.",
-  "apps/desktop-app/python/intake.py": "Đọc CSV, DIMACS hoặc bảng nhập tay. Báo lỗi theo nguồn, dòng và trường.",
-  "apps/desktop-app/python/schemas.py": "Định nghĩa kiểu Pydantic cho môn, đăng ký, phòng, ca, cấu hình và đợt chạy.",
-  "apps/desktop-app/python/solve.py": "Đọc một đợt từ stdin, kiểm tra đồ thị một lần, phân lượt và phát sự kiện.",
-  "apps/desktop-app/python/solve_run.py": "Chạy một cặp thuật toán và seed. So sánh lịch gốc với đề xuất của RL.",
-  "apps/desktop-app/python/storage.py": "Đọc, ghi, thử lưu lại và xóa lịch sử theo giao dịch.",
-  "apps/desktop-app/python/storage_mongo.py": "Chọn đúng thư mục, cổng, replica set và tiến trình MongoDB.",
-  "packages/exam-core/src/exam_core/problem.py": "Lập chỉ mục, tính sĩ số, thời lượng, đồ thị và tập ca hợp lệ.",
-  "packages/exam-core/src/exam_core/graph/conflicts.py": "Gộp xung đột theo sinh viên, giảng viên và cặp môn được khai báo.",
-  "packages/exam-core/src/exam_core/graph/bounds.py": "Phát hiện sớm mâu thuẫn ở ca cố định, nhóm môn và tổng tài nguyên.",
-  "packages/exam-core/src/exam_core/rooms/capacity.py": "Tính giới hạn phòng theo ca, giám thị và số ghế khả dụng.",
-  "packages/exam-core/src/exam_core/rooms/allocate.py": "Tìm tổ hợp phòng, quay lui nếu cần và lập danh sách chỗ cho từng môn.",
-  "packages/exam-core/src/exam_core/scoring/penalty.py": "Đếm bốn thành phần và tính tổng điểm phạt có trọng số.",
-  "packages/exam-core/src/exam_core/solvers/registry.py": "Điều phối chín thuật toán và trả trạng thái từng lượt.",
-  "packages/exam-core/src/exam_core/solvers/greedy.py": "Chọn môn, thử ca và quay lui cho DSATUR, WP, FF, BF và các bộ giải dùng chung.",
-  "packages/exam-core/src/exam_core/solvers/exact.py": "Duyệt để tìm lịch khả thi cho tối đa 16 môn.",
-  "packages/exam-core/src/exam_core/solvers/local_search.py": "Cải thiện lịch bằng ủ mô phỏng hoặc tìm kiếm tabu.",
-  "packages/exam-core/src/exam_core/solvers/population.py": "Thử nhiều phương án bằng giải thuật di truyền hoặc đàn kiến.",
-  "packages/exam-core/src/exam_core/validation/validate_schedule.py": "Kiểm tra lại toàn lịch và từ chối phương án vi phạm.",
-  "packages/exam-core/src/exam_core/rl_env/actions.py": "Sinh đề xuất chuyển ca, đổi ca và thay cách ghép phòng.",
-  "packages/exam-core/src/exam_core/rl_env/environment.py": "Biểu diễn trạng thái, che hành động sai và tính phần thưởng.",
-  "packages/rl-policy/src/rl_policy/__init__.py": "Nạp chính sách, xác minh tệp và giữ lịch gốc khi suy luận thất bại.",
-  "packages/rl-policy/src/rl_policy/attention_dqn.py": "Mạng PyTorch dùng cơ chế chú ý để chấm các hành động hợp lệ.",
-  "packages/rl-policy/src/rl_policy/checkpoint.py": "Kiểm tra hình dạng tensor, xuất trọng số và tính Q bằng NumPy.",
-  "ml/dataset.py": "Tạo bộ dữ liệu tổng hợp và kiểm tra các tập dữ liệu không chồng lấn.",
-  "ml/training/train_double_dqn.py": "Huấn luyện Double DQN ngoại tuyến và chọn phiên bản trên VAL.",
-  "ml/configs/training.json": "Seed, số lần huấn luyện, dung lượng bộ nhớ và tham số học.",
-  "ml/registry/model-manifest.json": "Mã băm, phiên bản, kiến trúc và kết quả thẩm định mô hình mẫu.",
-  "ml/training/replay_buffer.py": "Lưu và lấy mẫu lại các chuyển trạng thái để huấn luyện.",
-  "ml/evaluation/compare.py": "So sánh bảy cách tạo hoặc cải thiện lịch trên tập TEST.",
-  "packages/exam-core/src/exam_core/parsers/dimacs.py": "Đọc tệp đồ thị .col cho công cụ chuyển đổi.",
-  "packages/exam-core/src/exam_core/parsers/stu_crs.py": "Ghép tệp sinh viên và môn thi để tạo dữ liệu đăng ký.",
-  "packages/exam-core/src/exam_core/parsers/registrations.py": "Kiểm tra và chuẩn hóa đăng ký theo cặp sinh viên và môn.",
-  "tests/desktop-app/check_exports.py": "Đối chiếu tệp xuất theo môn và theo phòng với dữ liệu đăng ký.",
-  "tests/desktop-app/test_solver.py": "Chạy tiến trình thật, kiểm tra sự kiện và điều kiện giữ lịch gốc.",
-  "tests/desktop-app/test_storage.py": "Kiểm tra giao dịch và bảo vệ lịch sử bằng kho MongoDB thử riêng.",
-  "tests/desktop-app/test_intake.py": "Kiểm tra tệp và bảng nhập, bao gồm vị trí lỗi.",
-  "tests/desktop-app/test_desktop_server.py": "Kiểm thử giao diện tĩnh, HTTP cục bộ, truyền tiến độ và CSV.",
-  "packages/exam-core/tests/test_schedule.py": "Kiểm tra bộ giải, chấm điểm, giới hạn thời gian và tính hợp lệ.",
-  "packages/exam-core/tests/test_course_input.py": "Kiểm tra thời lượng, xung đột và sĩ số từ nhiều nguồn.",
-  "packages/exam-core/tests/test_parsers.py": "Kiểm tra các bộ đọc định dạng dữ liệu.",
-  "packages/rl-policy/tests/test_policy.py": "Kiểm tra mặt nạ, suy luận, bảo toàn lịch gốc và tách dữ liệu.",
-  "apps/desktop-app/assets/campus.png": "Ảnh nền giao diện.",
-  "apps/desktop-app/assets/ExamDesk.ico": "Biểu tượng cửa sổ và favicon.",
-  "apps/desktop-app/assets/Lucide-LICENSE.txt": "Điều khoản sử dụng các biểu tượng Lucide.",
-  "apps/desktop-app/assets/mark.png": "Biểu trưng nền trong suốt dùng trong kiểm tra tài nguyên.",
-  "ml/pyproject.toml": "Khai báo tên gói, phiên bản Python và phụ thuộc của ml.",
-  "ml/registry/dqn-3c820cb57d49.json": "Tensor số của mô hình đã duyệt. Đọc kèm model-manifest.json.",
-  "packages/exam-core/pyproject.toml": "Khai báo tên gói, phiên bản Python và phụ thuộc của exam-core.",
-  "packages/exam-core/src/exam_core/__init__.py": "Định nghĩa gói Python exam_core và các tên có thể nhập từ gói.",
-  "packages/exam-core/src/exam_core/graph/__init__.py": "Định nghĩa gói Python graph và các tên có thể nhập từ gói.",
-  "packages/exam-core/src/exam_core/parsers/__init__.py": "Định nghĩa gói Python parsers và các tên có thể nhập từ gói.",
-  "packages/exam-core/src/exam_core/rl_env/__init__.py": "Định nghĩa gói Python rl_env và các tên có thể nhập từ gói.",
-  "packages/exam-core/src/exam_core/rooms/__init__.py": "Định nghĩa gói Python rooms và các tên có thể nhập từ gói.",
-  "packages/exam-core/src/exam_core/scoring/__init__.py": "Định nghĩa gói Python scoring và các tên có thể nhập từ gói.",
-  "packages/exam-core/src/exam_core/solvers/__init__.py": "Định nghĩa gói Python solvers và các tên có thể nhập từ gói.",
-  "packages/exam-core/src/exam_core/validation/__init__.py": "Định nghĩa gói Python validation và các tên có thể nhập từ gói.",
-  "packages/rl-policy/pyproject.toml": "Khai báo tên gói, phiên bản Python và phụ thuộc của rl-policy."
+  "src/backend/app/launcher.py": "Chọn cổng, kiểm tra PID và dùng lại phiên hiện có hoặc mở cửa sổ mới.",
+  "src/backend/app/main.py": "Tạo FastAPI, gắn middleware, các router và tệp giao diện. Quản lý Uvicorn và thời điểm tắt.",
+  "requirements.txt": "Thư viện cần cho FastAPI, Uvicorn, cấu hình, MongoDB và suy luận.",
+  "src/frontend/index.html": "Khung cửa sổ, thanh điều hướng và vùng nội dung.",
+  "src/frontend/src/app.js": "Khởi tạo cửa sổ, đăng ký điều hướng và chọn hàm dựng màn hình.",
+  "src/frontend/src/styles/style.css": "Màu sắc, bố cục, bảng nhập liệu và trạng thái tương tác.",
+  "src/backend/src/services/intake.py": "Đọc CSV, DIMACS hoặc bảng nhập tay. Báo lỗi theo nguồn, dòng và trường.",
+  "src/backend/src/schemas/solver.py": "Kiểm tra bản chụp môn, ca, phòng, đăng ký và cấu hình bằng Batch.",
+  "src/backend/src/services/solve.py": "Đọc một đợt từ stdin, kiểm tra đồ thị một lần, phân lượt và phát sự kiện.",
+  "src/backend/src/services/solve_run.py": "Chạy một cặp thuật toán và seed. So sánh lịch gốc với đề xuất của RL.",
+  "src/backend/src/repositories/storage.py": "Đọc, ghi, thử lưu lại và xóa lịch sử theo giao dịch.",
+  "src/backend/src/infra/storage_mongo.py": "Chọn đúng thư mục, cổng, replica set và tiến trình MongoDB.",
+  "src/backend/src/services/exam_core/problem.py": "Lập chỉ mục, tính sĩ số, thời lượng, đồ thị và tập ca hợp lệ.",
+  "src/backend/src/services/exam_core/graph/conflicts.py": "Gộp xung đột theo sinh viên, giảng viên và cặp môn được khai báo.",
+  "src/backend/src/services/exam_core/graph/bounds.py": "Phát hiện sớm mâu thuẫn ở ca cố định, nhóm môn và tổng tài nguyên.",
+  "src/backend/src/services/exam_core/rooms/capacity.py": "Tính giới hạn phòng theo ca, giám thị và số ghế khả dụng.",
+  "src/backend/src/services/exam_core/rooms/allocate.py": "Tìm tổ hợp phòng, quay lui nếu cần và lập danh sách chỗ cho từng môn.",
+  "src/backend/src/services/exam_core/scoring/penalty.py": "Đếm bốn thành phần và tính tổng điểm phạt có trọng số.",
+  "src/backend/src/services/exam_core/solvers/registry.py": "Điều phối chín thuật toán và trả trạng thái từng lượt.",
+  "src/backend/src/services/exam_core/solvers/greedy.py": "Chọn môn, thử ca và quay lui cho DSATUR, WP, FF, BF và các bộ giải dùng chung.",
+  "src/backend/src/services/exam_core/solvers/exact.py": "Duyệt để tìm lịch khả thi cho tối đa 16 môn.",
+  "src/backend/src/services/exam_core/solvers/local_search.py": "Cải thiện lịch bằng ủ mô phỏng hoặc tìm kiếm tabu.",
+  "src/backend/src/services/exam_core/solvers/population.py": "Thử nhiều phương án bằng giải thuật di truyền hoặc đàn kiến.",
+  "src/backend/src/services/exam_core/validation/validate_schedule.py": "Kiểm tra lại toàn lịch và từ chối phương án vi phạm.",
+  "src/backend/src/services/exam_core/rl_env/actions.py": "Sinh đề xuất chuyển ca, đổi ca và thay cách ghép phòng.",
+  "src/backend/src/services/exam_core/rl_env/environment.py": "Biểu diễn trạng thái, che hành động sai và tính phần thưởng.",
+  "src/backend/src/services/rl_policy/__init__.py": "Nạp chính sách, xác minh tệp và giữ lịch gốc khi suy luận thất bại.",
+  "src/backend/src/services/rl_policy/attention_dqn.py": "Mạng PyTorch dùng cơ chế chú ý để chấm các hành động hợp lệ.",
+  "src/backend/src/services/rl_policy/checkpoint.py": "Kiểm tra hình dạng tensor, xuất trọng số và tính Q bằng NumPy.",
+  "scripts/ml/dataset.py": "Tạo bộ dữ liệu tổng hợp và kiểm tra các tập dữ liệu không chồng lấn.",
+  "scripts/ml/training/train_double_dqn.py": "Huấn luyện Double DQN ngoại tuyến và chọn phiên bản trên VAL.",
+  "config/training.json": "Seed, số lần huấn luyện, dung lượng bộ nhớ và tham số học.",
+  "config/registry/model-manifest.json": "Mã băm, phiên bản, kiến trúc và kết quả thẩm định mô hình mẫu.",
+  "scripts/ml/training/replay_buffer.py": "Lưu và lấy mẫu lại các chuyển trạng thái để huấn luyện.",
+  "scripts/ml/evaluation/compare.py": "So sánh bảy cách tạo hoặc cải thiện lịch trên tập TEST.",
+  "src/backend/src/services/exam_core/parsers/dimacs.py": "Đọc tệp đồ thị .col cho công cụ chuyển đổi.",
+  "src/backend/src/services/exam_core/parsers/stu_crs.py": "Ghép tệp sinh viên và môn thi để tạo dữ liệu đăng ký.",
+  "src/backend/src/services/exam_core/parsers/registrations.py": "Kiểm tra và chuẩn hóa đăng ký theo cặp sinh viên và môn.",
+  "src/backend/tests/e2e/check_exports.py": "Đối chiếu tệp xuất theo môn và theo phòng với dữ liệu đăng ký.",
+  "src/backend/tests/integration/test_solver.py": "Chạy tiến trình thật, kiểm tra sự kiện và điều kiện giữ lịch gốc.",
+  "src/backend/tests/integration/test_storage.py": "Kiểm tra giao dịch và bảo vệ lịch sử bằng kho MongoDB thử riêng.",
+  "src/backend/tests/unit/test_intake.py": "Kiểm tra tệp và bảng nhập, bao gồm vị trí lỗi.",
+  "src/backend/tests/e2e/test_desktop_server.py": "Thử vòng đời máy chủ, API, NDJSON, hủy, lưu lại và xuất CSV.",
+  "src/backend/tests/unit/test_schedule.py": "Kiểm tra bộ giải, chấm điểm, giới hạn thời gian và tính hợp lệ.",
+  "src/backend/tests/unit/test_course_input.py": "Kiểm tra thời lượng, xung đột và sĩ số từ nhiều nguồn.",
+  "src/backend/tests/unit/test_parsers.py": "Kiểm tra các bộ đọc định dạng dữ liệu.",
+  "src/backend/tests/unit/test_policy.py": "Kiểm tra mặt nạ, suy luận, bảo toàn lịch gốc và tách dữ liệu.",
+  "src/frontend/assets/campus.png": "Ảnh nền giao diện.",
+  "src/frontend/assets/ExamDesk.ico": "Biểu tượng cửa sổ và favicon.",
+  "src/frontend/assets/Lucide-LICENSE.txt": "Điều khoản sử dụng các biểu tượng Lucide.",
+  "src/frontend/assets/mark.png": "Biểu trưng nền trong suốt dùng trong kiểm tra tài nguyên.",
+  "config/registry/dqn-3c820cb57d49.json": "Tensor số của mô hình đã duyệt. Đọc kèm model-manifest.json.",
+  "src/backend/src/services/exam_core/__init__.py": "Định nghĩa gói Python exam_core và các tên có thể nhập từ gói.",
+  "src/backend/src/services/exam_core/graph/__init__.py": "Định nghĩa gói Python graph và các tên có thể nhập từ gói.",
+  "src/backend/src/services/exam_core/parsers/__init__.py": "Định nghĩa gói Python parsers và các tên có thể nhập từ gói.",
+  "src/backend/src/services/exam_core/rl_env/__init__.py": "Định nghĩa gói Python rl_env và các tên có thể nhập từ gói.",
+  "src/backend/src/services/exam_core/rooms/__init__.py": "Định nghĩa gói Python rooms và các tên có thể nhập từ gói.",
+  "src/backend/src/services/exam_core/scoring/__init__.py": "Định nghĩa gói Python scoring và các tên có thể nhập từ gói.",
+  "src/backend/src/services/exam_core/solvers/__init__.py": "Định nghĩa gói Python solvers và các tên có thể nhập từ gói.",
+  "src/backend/src/services/exam_core/validation/__init__.py": "Định nghĩa gói Python validation và các tên có thể nhập từ gói.",
+  ".env.example": "Danh sách biến môi trường có thể ghi vào .env để đổi cổng, vị trí dữ liệu hoặc mô hình.",
+  "app.py": "Nhận tham số --no-browser hoặc --stop và chuyển lệnh cho launcher.",
+  "config.yaml": "Giá trị mặc định cho hai cổng, số luồng giải và thời gian chờ cửa sổ.",
+  "config": "Đặt cấu hình chạy, chỉ mục mô hình và cấu hình thí nghiệm.",
+  "config/settings.py": "Đọc YAML, kiểm tra kiểu dữ liệu, xác định thư mục gốc và nạp .env khi khởi động.",
+  "config/manifests": "Phép chia dữ liệu tổng hợp thành ba tập TRAIN, VAL và TEST.",
+  "config/registry": "Trọng số NumPy cùng manifest xác nhận phiên bản và mã băm.",
+  "pyproject.toml": "Phiên bản Python, phụ thuộc tùy chọn cho huấn luyện và cách tìm bộ kiểm thử.",
+  "scripts": "Các lệnh phụ trợ, chuyển dữ liệu và thí nghiệm ngoại tuyến.",
+  "scripts/ml": "Tạo dữ liệu tổng hợp, huấn luyện và so sánh các bộ giải ngoại tuyến.",
+  "scripts/ml/training": "Huấn luyện Double DQN bằng PyTorch và chọn mô hình trên VAL.",
+  "scripts/ml/evaluation": "Đánh giá các phương pháp trên cùng dữ liệu TEST.",
+  "src": "Chứa mã nguồn giao diện và máy chủ cục bộ của một ứng dụng.",
+  "src/backend": "Mở cửa sổ, phục vụ HTTP, giải lịch và ghi lịch sử MongoDB.",
+  "src/backend/app": "Khởi động ứng dụng và kết nối các lớp xử lý.",
+  "src/backend/src": "Các lớp tiếp nhận, kiểm tra, xử lý và lưu dữ liệu.",
+  "src/backend/tests": "Kiểm thử backend ở ba cấp độ.",
+  "src/backend/tests/unit": "Kiểm tra quy tắc từng phần với các đầu vào nhỏ có thể đối chiếu.",
+  "src/backend/tests/integration": "Kiểm tra giao tiếp giữa các tiến trình và giao dịch với MongoDB tạm.",
+  "src/backend/tests/e2e": "Chạy qua HTTP thật trên localhost và đối chiếu tệp xuất.",
+  "src/frontend": "Giao diện HTML, CSS và các mô-đun JavaScript chạy trực tiếp trong trình duyệt.",
+  "src/frontend/src": "Gắn sự kiện, hiển thị màn hình và nhận tiến độ từ FastAPI.",
+  "src/frontend/assets": "Biểu tượng, ảnh nền và giấy phép tài nguyên.",
+  "src/frontend/tests": "Kiểm thử giao diện bằng Node, không cần máy chủ.",
+  "src/frontend/tests/frontend.test.mjs": "Thử ngày, seed, nhận dạng tệp, trạng thái nháp, tách NDJSON và yêu cầu HTTP.",
+  "src/backend/src/api": "Ánh xạ HTTP vào các hàm nghiệp vụ và xác định phản hồi.",
+  "src/backend/src/api/intake.py": "Cấp bộ mẫu, đọc tệp và báo chính xác ô dữ liệu nhập sai.",
+  "src/backend/src/api/scheduling.py": "Nhận lệnh xếp lịch, truyền NDJSON, nhận lệnh dừng và trả tệp CSV.",
+  "src/backend/src/api/session.py": "Tiếp nhận heartbeat, kiểm tra MongoDB và mô hình, ghi nhận đóng cửa sổ.",
+  "src/backend/src/api/history.py": "Liệt kê, đọc, xóa lịch và thực hiện lại gói lưu bị gián đoạn.",
+  "src/backend/src/middleware": "Kiểm tra các yêu cầu trước khi chúng tới router.",
+  "src/backend/src/middleware/local.py": "Giới hạn Host, kiểm tra Origin và ngăn trình duyệt lưu bản giao diện cũ.",
+  "src/backend/src/dto": "Cấu trúc dữ liệu tại biên HTTP.",
+  "src/backend/src/dto/requests.py": "Mô hình Pydantic cho nhập tệp, bảng, lệnh giải, lưu lại và xuất CSV.",
+  "src/backend/src/infra": "Quản lý các tài nguyên bên ngoài mã nghiệp vụ.",
+  "src/backend/src/infra/process.py": "Khởi chạy đúng tiến trình Python trong môi trường ảo để theo dõi và hủy theo PID.",
+  "src/backend/src/schemas": "Kiểu dữ liệu mà bộ giải yêu cầu sau khi chuẩn hóa.",
+  "src/backend/src/repositories": "Đọc và ghi lịch sử qua PyMongo.",
+  "src/backend/src/services": "Nghiệp vụ nhập, chuẩn hóa, lập lịch, tối ưu và xuất kết quả.",
+  "src/backend/src/services/session.py": "Quản lý trạng thái phiên, khóa tiến trình và vòng đời kết nối kho lịch sử.",
+  "src/backend/src/services/sample.py": "Tạo 6 môn, 4 ca và 3 phòng cho chế độ dùng thử.",
+  "src/backend/src/services/scheduling.py": "Tạo mã đợt, chạy bộ giải riêng, đọc tiến độ và lưu lịch hoặc trả gói chờ.",
+  "src/backend/src/services/export.py": "Xuất CSV theo môn hoặc phòng, thêm BOM và xử lý ký tự mở đầu công thức.",
+  "src/backend/src/services/exam_core": "Dựng đồ thị, xếp ca, phân phòng, kiểm định và chấm điểm.",
+  "src/backend/src/services/rl_policy": "Đọc mô hình đã duyệt và thử cải thiện lịch trong thời gian còn lại.",
+  "src/frontend/src/types": "Quy ước cho danh mục, thuật toán và định dạng tệp.",
+  "src/frontend/src/types/catalog.js": "Mô tả các kiểu dữ liệu, tiêu đề CSV, bốn nguồn tải lên và chín thuật toán.",
+  "src/frontend/src/entities": "Trạng thái và các hàm xử lý dữ liệu dùng chung.",
+  "src/frontend/src/entities/state.js": "Giữ bản nháp, cấu hình, tiến độ, kết quả và lịch sử. Bỏ kết quả cũ khi sửa dữ liệu.",
+  "src/frontend/src/entities/format.js": "Chuyển ngày, tách mã và seed, chuẩn hóa chuỗi và mã hóa ký tự HTML.",
+  "src/frontend/src/hooks": "Điều phối hành động người dùng, cập nhật trạng thái và yêu cầu vẽ lại.",
+  "src/frontend/src/hooks/navigation.js": "Chuyển màn hình, đặt lại bản nháp và chặn rời màn hình khi đang chạy.",
+  "src/frontend/src/hooks/editor.js": "Thêm dòng môn, ca hoặc phòng và đặt con trỏ vào ô nhập.",
+  "src/frontend/src/hooks/events.js": "Đăng ký phím tắt, gửi heartbeat và thông báo khi đóng cửa sổ.",
+  "src/frontend/src/hooks/files.js": "Nhận dạng tệp, tải mẫu và ghép dữ liệu đã phân tích vào bản nháp.",
+  "src/frontend/src/hooks/history.js": "Lấy danh sách, mở lại hoặc xóa đợt đã lưu.",
+  "src/frontend/src/hooks/review.js": "Rà soát ca và phòng, kiểm tra môn rồi ghép catalog để gửi.",
+  "src/frontend/src/hooks/sample.js": "Đưa bộ dữ liệu mẫu vào vùng làm việc.",
+  "src/frontend/src/hooks/solver.js": "Khóa gửi, nhận sự kiện xếp lịch, chọn kết quả và thử lưu lại khi cần.",
+  "src/frontend/src/hooks/export.js": "Tạo liên kết tải từ phản hồi CSV theo môn hoặc theo phòng.",
+  "src/frontend/src/screens": "Mỗi tệp dựng một màn hình hoặc nhóm màn hình dùng chung cách chỉnh sửa.",
+  "src/frontend/src/screens/home.js": "Trang đầu và lối vào các cách nhập dữ liệu.",
+  "src/frontend/src/screens/sources.js": "Vùng kéo thả tệp và sửa dòng CSV bị báo lỗi.",
+  "src/frontend/src/screens/editor.js": "Bảng soạn thảo dùng chung cho ba màn hình môn, ca và phòng.",
+  "src/frontend/src/screens/review.js": "Kiểm tra cấu hình, chọn thuật toán, bật RL, xem tiến độ hoặc dừng.",
+  "src/frontend/src/screens/results.js": "Xem và lọc lịch theo môn, ca hoặc phòng.",
+  "src/frontend/src/screens/compare.js": "So sánh số ca, điểm phạt và thời gian của các phương án.",
+  "src/frontend/src/screens/history.js": "Hiển thị đợt đã lưu, nút mở và bước xác nhận xóa.",
+  "src/frontend/src/screens/help.js": "Hướng dẫn thao tác, phím tắt và dữ liệu mẫu.",
+  "src/frontend/src/components": "Các phần giao diện tái sử dụng giữa nhiều màn hình.",
+  "src/frontend/src/components/icons.js": "Dựng biểu tượng SVG và logo.",
+  "src/frontend/src/components/layout.js": "Thanh bên, tiêu đề, nút tiếp tục, chạy lịch, lưu và tải tệp.",
+  "src/frontend/src/components/metrics.js": "Hiển thị các số liệu tóm tắt và thẻ kết quả.",
+  "src/frontend/src/components/notifications.js": "Hiển thị thông báo nhanh và trạng thái của cửa sổ.",
+  "src/frontend/src/components/planner.js": "Tạo nhiều ca theo ngày và khung giờ.",
+  "src/frontend/src/components/roster.js": "Chỉnh danh sách sinh viên của từng môn.",
+  "src/frontend/src/components/splash.js": "Chạy và kết thúc hiệu ứng mở cửa sổ.",
+  "src/frontend/src/components/tables.js": "Tạo ba bảng nhập liệu, gắn sự kiện và hiển thị lỗi theo ô.",
+  "src/frontend/src/services": "Phương thức HTTP, giải mã phản hồi và kiểm tra dữ liệu phía giao diện.",
+  "src/frontend/src/services/api.js": "Tập trung đường dẫn, phương thức HTTP, mã hóa JSON và gọi fetch.",
+  "src/frontend/src/services/stream.js": "Tách từng dòng NDJSON, kể cả khi dữ liệu bị cắt giữa ký tự tiếng Việt.",
+  "src/frontend/src/services/validation.js": "Kiểm tra giá trị ô môn, ca và phòng trước khi gửi.",
+  "src/frontend/src/styles": "Quy tắc hiển thị của cửa sổ.",
+  "src/backend/tests/__init__.py": "Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối.",
+  "src/backend/tests/e2e/__init__.py": "Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối.",
+  "src/backend/tests/integration/__init__.py": "Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối.",
+  "src/backend/tests/unit/__init__.py": "Đánh dấu gói Python để khám phá kiểm thử và dùng import tương đối.",
+  "docs/REPORT.html": "Bản đọc tương tác với tìm kiếm, mục lục, sơ đồ và bảng so sánh.",
+  "docs": "Báo cáo, lưu đồ và các quy trình vận hành, nghiệm thu.",
+  "docs/legacy": "Lưu đồ tương tác của phiên bản hiện tại và cây thư mục có thể tra cứu.",
+  ".github": "Cấu hình tự động hóa cho kho mã.",
+  ".github/workflows": "Kiểm thử khi thay đổi mã nguồn."
 };
     const stages = [
   {
@@ -1409,8 +1585,8 @@
   },
   {
     "name": "database",
-    "title": "Python tiếp nhận",
-    "stack": "HTTP · 127.0.0.1",
+    "title": "FastAPI tiếp nhận",
+    "stack": "Uvicorn · Pydantic",
     "symbol": "server",
     "color": "purple",
     "steps": [
@@ -1425,7 +1601,7 @@
   {
     "name": "return",
     "title": "Truyền sự kiện",
-    "stack": "Python · NDJSON",
+    "stack": "FastAPI · NDJSON",
     "symbol": "send",
     "color": "purple",
     "steps": [
@@ -1868,7 +2044,7 @@
       a.name.localeCompare(b.name, "vi");
     for (const item of tree.values()) item.children?.sort(folderFirst);
     const folders = [...tree.values()].filter(item => item.children).length - 1;
-    const openFolders = new Set(["", "apps", "apps/desktop-app", "packages"]);
+    const openFolders = new Set(["", "src", "src/backend", "src/backend/src", "src/frontend", "src/frontend/src"]);
     let selected = "";
     function describe(item) {
       if (!item.path) return folders + " thư mục và " + files.length + " file trong cây mã nguồn tại thời điểm lập lưu đồ.";

@@ -8,6 +8,6 @@ __pycache__/
 *.log
 *.pt
 .pytest_cache/
-ml/artifacts/
+scripts/ml/artifacts/
 *.egg-info/
 .vscode/

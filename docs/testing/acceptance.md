@@ -7,15 +7,14 @@
 Từ thư mục gốc, dùng cùng trình thông dịch Python như lúc khởi động. Nếu dùng môi trường ảo, thay `python` bằng `.\.venv\Scripts\python.exe`.
 
 ```powershell
-python -B -X utf8 -m unittest discover -s packages/exam-core/tests -v
-python -B -X utf8 -m unittest discover -s packages/rl-policy/tests -v
-python -B -X utf8 -m unittest discover -s tests/desktop-app -v
-node --check apps/desktop-app/ui/app.js
+python -B -X utf8 -m unittest discover -s src/backend/tests -v
+node --test src/frontend/tests/frontend.test.mjs
 ```
 
-Mốc đối chiếu ngày 15/12/2026 gồm 19 ca lõi, 7 ca chính sách và 38 ca ứng dụng. Kiểm tra số ca bỏ qua ở mỗi lần chạy. Một số ca cần PyTorch hoặc mongod. Node dùng cho bước kiểm tra cú pháp. Bộ thử lưu trữ tự tạo thư mục và cổng riêng.
+Mốc đối chiếu ngày 16/12/2026 gồm 40 bài unit, 18 bài integration, 10 bài e2e và 6 bài JavaScript. Node 22.12 trở lên dùng cho kiểm thử giao diện. MongoDB thử dùng thư mục và cổng riêng. Kiểm tra số bài bị bỏ qua khi máy thiếu mongod hoặc PyTorch.
 
-Để đánh giá lại chính sách đi kèm, chạy `python -B -X utf8 ml/evaluation/compare.py`. Kết quả ghi vào `ml/artifacts/test-report.json`. Không chạy lệnh huấn luyện nếu chỉ cần đo mô hình hiện hành.
+Để đánh giá lại chính sách đi kèm, chạy `python -B -X utf8 -m scripts.ml.evaluation.compare`. Kết quả ghi vào `scripts/ml/artifacts/test-report.json`. Khi chỉ đo mô hình hiện hành, giữ nguyên manifest và trọng số.
+
 
 ## Phiên thử độc lập trên Windows
 
@@ -30,7 +29,7 @@ $env:RL_MODEL_DIR = ''
 .\Khoi-dong.cmd
 ```
 
-Muốn kiểm tra HTTP bằng công cụ tự động, thay lệnh cuối bằng `.\Khoi-dong.cmd --no-browser`. Dùng địa chỉ được in ra. Chế độ này vẫn phục vụ giao diện, không tự mở cửa sổ. Kết thúc bằng `.\tools\Dung.cmd` trong cùng phiên PowerShell.
+Muốn kiểm tra HTTP bằng công cụ tự động, thay lệnh cuối bằng `.\Khoi-dong.cmd --no-browser`. Dùng địa chỉ được in ra. Chế độ này vẫn phục vụ giao diện, không tự mở cửa sổ. Kết thúc bằng `.\scripts\Dung.cmd` trong cùng phiên PowerShell.
 
 ## Ma trận nghiệm thu thủ công
 
@@ -62,4 +61,3 @@ Chỉ thực hiện các thử nghiệm xóa, cố tình làm gián đoạn và 
 | Kết quả | Số lượt đạt, số ca, điểm trước và sau, thời gian, trạng thái lưu |
 | Bằng chứng | Kết quả kiểm thử, bảng đối chiếu hai CSV, kết quả mở lại từ lịch sử |
 | Nếu sai | Ca tái hiện nhỏ nhất, kết quả mong đợi, thực tế và vị trí xử lý |
-

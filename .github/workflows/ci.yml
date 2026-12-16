@@ -15,12 +15,8 @@ jobs:
         with:
           python-version: '3.13'
       - name: Install Python dependencies
-        run: python -m pip install -r apps/desktop-app/requirements.txt
-      - name: Check the window scripts
-        run: node --check apps/desktop-app/ui/app.js
-      - name: Validate scheduling constraints and allocation
-        run: python -X utf8 -B -m unittest discover -s packages/exam-core/tests
-      - name: Check inference and fallback
-        run: python -X utf8 -B -m unittest discover -s packages/rl-policy/tests
-      - name: Check input, solver, local HTTP and storage
-        run: python -X utf8 -B -m unittest discover -s tests/desktop-app
+        run: python -m pip install -r requirements.txt
+      - name: Test browser modules
+        run: node --test src/frontend/tests/frontend.test.mjs
+      - name: Test backend, solver, HTTP and storage
+        run: python -B -X utf8 -m unittest discover -s src/backend/tests -v
