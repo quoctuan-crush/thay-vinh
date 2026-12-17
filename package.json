@@ -64,11 +64,14 @@
   },
   "jest": {
     "testEnvironment": "node",
+    "roots": [
+      "<rootDir>/src/backend/tests",
+      "<rootDir>/src/rl/tests",
+      "<rootDir>/src/solver/tests",
+      "<rootDir>/src/intake/tests"
+    ],
     "testMatch": [
-      "<rootDir>/src/backend/tests/**/*.spec.ts",
-      "<rootDir>/src/rl/tests/**/*.spec.ts",
-      "<rootDir>/src/solver/tests/**/*.spec.ts",
-      "<rootDir>/src/intake/tests/**/*.spec.ts"
+      "**/*.spec.ts"
     ],
     "transform": {
       "^.+\\.ts$": [
