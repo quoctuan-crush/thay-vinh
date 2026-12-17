@@ -195,3 +195,107 @@ test("rejects a concurrent batch, then cancels the actual Python process", async
   }
   expect(service.busy).toBe(false);
 });
+
+test("rejects invalid nested config before scheduling or opening a stream", async () => {
+  const solve = jest.spyOn(app.get(SolverService), "solve");
+  try {
+    for (const config of [
+      { algorithms: ["NOPE"] },
+      { algorithms: ["WP", "WP"] },
+      { seeds: [17, 17] },
+      { seeds: [-1] },
+      { limitMs: 60001 },
+      { maxRlSteps: 0 },
+      { weights: [3, 1] },
+      { enableRl: "true" },
+      { roomIds: [5] },
+      { unexpected: true },
+      {
+        algorithms: ["WP", "FF"],
+        seeds: Array.from({ length: 121 }, (_, i) => i),
+      },
+    ]) {
+      const res = await post("solve/stream", { catalog, config });
+      expect(res.status).toBe(400);
+      expect(res.headers.get("content-type")).toContain("application/json");
+      expect(await res.json()).toMatchObject({ type: "error" });
+    }
+    expect(solve).not.toHaveBeenCalled();
+  } finally {
+    solve.mockRestore();
+  }
+});
+test("reports malformed arrays before starting the Python solver", async () => {
+  for (const patch of [
+    { courses: [] },
+    { slots: [1] },
+    { rooms: null },
+    { enrollments: "bad" },
+    { invigilatorsPerRoom: 0 },
+  ]) {
+    expect(
+      (await post("solve/stream", { catalog: { ...catalog, ...patch } }))
+        .status,
+    ).toBe(400);
+  }
+});
+test("partial config uses matching worker and history defaults", async () => {
+  const res = await post("solve/stream", {
+    catalog,
+    config: { algorithms: ["WP"], seeds: [17] },
+  });
+  const last = JSON.parse((await res.text()).trim().split("\n").at(-1)!);
+  expect(last).toMatchObject({
+    type: "result",
+    status: "COMPLETED",
+    saved: false,
+    pendingSave: {
+      config: {
+        weights: [3, 1, 5, 2],
+        enableRl: false,
+        limitMs: 20000,
+        maxRlSteps: 40,
+      },
+    },
+  });
+});
+test("rejects retry without config, duplicate runs and mismatched seeds before storage", async () => {
+  const save = jest
+    .spyOn(app.get(HistoryRepository), "save")
+    .mockResolvedValue(undefined);
+  const run = { algorithm: "WP", seed: 17, status: "FAILED" };
+  const data = {
+    action: "save",
+    id: "retry",
+    status: "FAILED",
+    catalog,
+    config: { algorithms: ["WP"], seeds: [17, 31] },
+    runs: [run, run],
+  };
+  try {
+    for (const patch of [
+      {},
+      { config: undefined },
+      { runs: [run] },
+      { runs: [run, { ...run, seed: 39 }] },
+    ]) {
+      expect(
+        (await post("storage/retry-save", { ...data, ...patch })).status,
+      ).toBe(400);
+    }
+    expect(save).not.toHaveBeenCalled();
+  } finally {
+    save.mockRestore();
+  }
+});
+test("publishes nested scheduling DTOs to the API explorer", async () => {
+  const spec = await (await fetch(url + "/openapi.json")).json();
+  const schemas = spec.components.schemas;
+  expect(schemas.SolveDto.properties.config.$ref).toBe(
+    "#/components/schemas/ConfigDto",
+  );
+  expect(schemas.ConfigDto.properties.algorithms.items.enum).toHaveLength(9);
+  expect(schemas.CatalogDto.required).toEqual(
+    expect.arrayContaining(["courses", "slots", "rooms"]),
+  );
+});

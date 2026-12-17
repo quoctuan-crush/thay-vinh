@@ -1,3 +1,4 @@
+import type { Draft } from "../../../shared/contracts";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { ExportDto } from "../dto/requests";
 export function cell(value: unknown) {
@@ -7,7 +8,7 @@ export function cell(value: unknown) {
 }
 @Injectable()
 export class CatalogService {
-  sample() {
+  sample(): Draft {
     const specs: [string, string, string, number, boolean, number, number][] = [
       ["MATH101", "Toán cao cấp", "Trần Minh", 90, false, 1, 46],
       ["WEB201", "Lập trình Web", "Lê Thu", 60, true, 28, 30],

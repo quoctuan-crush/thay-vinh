@@ -1,14 +1,35 @@
-export type View =
-  | "home"
-  | "sources"
-  | "courses"
-  | "slots"
-  | "rooms"
-  | "review"
-  | "results"
-  | "compare"
-  | "history"
-  | "help";
+export type CourseRow = {
+  courseId: string;
+  name: string;
+  enrolled: string;
+  lecturer: string;
+  durationMinutes: string;
+  requireLab: boolean;
+  allowedSlotIds: string;
+  conflictIds: string;
+  studentIds: string;
+};
+export type SlotRow = {
+  slotId: string;
+  date: string;
+  time: string;
+  invigilators: string;
+  maxRooms: string;
+};
+export type RoomRow = {
+  roomId: string;
+  building: string;
+  capacity: string;
+  lab: boolean;
+  availableSlotIds: string;
+};
+export interface Draft {
+  courses: CourseRow[];
+  slots: SlotRow[];
+  rooms: RoomRow[];
+  invigilatorsPerRoom: number;
+}
+
 export interface Course {
   courseId: string;
   name: string;
@@ -132,3 +153,24 @@ export interface Ready {
   rlReady: boolean;
   rlVersion?: string;
 }
+
+export const ALGORITHM_IDS = [
+  "DSATUR",
+  "WP",
+  "FF",
+  "BF",
+  "TABU",
+  "SA",
+  "GA",
+  "ACO",
+  "EXACT",
+] as const;
+export const MAX_RUNS = 240;
+export const DEFAULT_CONFIG: Config = {
+  algorithms: ["DSATUR", "WP"],
+  seeds: [17, 31],
+  limitMs: 20000,
+  enableRl: false,
+  maxRlSteps: 40,
+  weights: [3, 1, 5, 2],
+};

@@ -7,6 +7,7 @@
 Từ thư mục gốc, dùng cùng trình thông dịch Python như lúc khởi động. Nếu dùng môi trường ảo, thay `python` bằng `.\.venv\Scripts\python.exe`.
 
 ```powershell
+python -m pip install -r requirements.txt
 npm ci
 npm run lint
 npm run build
@@ -14,10 +15,18 @@ npm test
 python -B -X utf8 -m unittest discover -s src/backend/tests -v
 ```
 
-Mốc đối chiếu ngày 16/12/2026 gồm 49 bài unittest, 22 bài Jest và 9 bài Vitest. Cần Node.js từ 22.12, Python từ 3.11, mongod cho nhóm giao dịch và PyTorch để kiểm tra đối chiếu mô hình. Kiểm tra số bài bỏ qua nếu thiếu hai thành phần sau. Bộ thử MongoDB tạo thư mục và cổng riêng.
+Mốc đối chiếu ngày 16/12/2026 gồm 49 bài unittest, 27 bài Jest và 14 bài Vitest. Cần Node.js từ 22.12, Python từ 3.11, mongod cho nhóm giao dịch và PyTorch để kiểm tra đối chiếu mô hình. Kiểm tra số bài bỏ qua nếu thiếu hai thành phần sau. Bộ thử MongoDB tạo thư mục và cổng riêng.
 
 Để đánh giá lại chính sách đi kèm, chạy `python -B -X utf8 -m scripts.ml.evaluation.compare`. Kết quả ghi vào `scripts/ml/artifacts/test-report.json`. Khi chỉ đo mô hình hiện hành, giữ nguyên manifest và trọng số.
 
+
+## Kiểm tra các thay đổi ở React và NestJS
+
+- Đổi mã ca mặc định, chọn **Kỳ thi mới** và giữ bản nháp. Mã vừa sửa vẫn còn.
+- Trong bảng môn, dùng Insert để thêm dòng, F4 để sửa sinh viên, Esc để đóng khung và Ctrl+Enter để kiểm tra.
+- Thử chọn hai tệp cùng loại một lúc. Giao diện báo lỗi và giữ các tệp đã chọn từ trước.
+- Gửi seed trùng hoặc cấu hình vượt 240 lượt. NestJS trả HTTP 400 trước khi mở NDJSON.
+- Gửi lại một đợt lưu bị trùng cặp thuật toán và seed. Hệ thống từ chối trước khi ghi MongoDB.
 
 ## Phiên thử độc lập trên Windows
 

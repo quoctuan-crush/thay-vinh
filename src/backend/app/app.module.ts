@@ -1,22 +1,31 @@
-import { HistoryService } from "../src/services/history.service";
-import { Module } from "@nestjs/common";
+import { Module, ValidationPipe } from "@nestjs/common";
+import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
 import { SessionController } from "../src/api/session.controller";
-import { SchedulingController } from "../src/api/scheduling.controller";
-import { HistoryController } from "../src/api/history.controller";
 import { SessionService } from "../src/services/session.service";
-import { SolverService } from "../src/services/solver.service";
-import { CatalogService } from "../src/services/catalog.service";
-import { HistoryRepository } from "../src/repositories/history.repository";
-import { MongoStore } from "../src/infra/mongo";
+import { HistoryModule } from "../src/history.module";
+import { SchedulingModule } from "../src/scheduling.module";
+import { ApiErrors, LocalMiddleware } from "../src/middleware/local";
+import { ResponsePolicy } from "../src/middleware/response.interceptor";
+
 @Module({
-  controllers: [SessionController, SchedulingController, HistoryController],
+  imports: [HistoryModule, SchedulingModule],
+  controllers: [SessionController],
   providers: [
-    HistoryService,
     SessionService,
-    SolverService,
-    CatalogService,
-    HistoryRepository,
-    MongoStore,
+    LocalMiddleware,
+    { provide: APP_FILTER, useClass: ApiErrors },
+    { provide: APP_INTERCEPTOR, useClass: ResponsePolicy },
+    {
+      provide: APP_PIPE,
+      useFactory: () =>
+        new ValidationPipe({
+          transform: true,
+          whitelist: true,
+          forbidNonWhitelisted: true,
+          forbidUnknownValues: true,
+          validationError: { target: false, value: false },
+        }),
+    },
   ],
 })
 export class AppModule {}

@@ -1,5 +1,13 @@
 import { ApiProduces, ApiOperation } from "@nestjs/swagger";
-import { Controller, Get, Post, HttpCode, Body, Res } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Post,
+  HttpCode,
+  Body,
+  Res,
+  StreamableFile,
+} from "@nestjs/common";
 import type { Response } from "express";
 import { once } from "node:events";
 import { CatalogService } from "../services/catalog.service";
@@ -30,6 +38,7 @@ export class SchedulingController {
   @HttpCode(200)
   @Post("solve/stream")
   async stream(@Body() data: SolveDto, @Res() res: Response) {
+    this.solver.checkLimit(data.config);
     res.status(200).type("application/x-ndjson");
     res.flushHeaders();
     try {
@@ -60,18 +69,16 @@ export class SchedulingController {
       res.end();
     }
   }
-  @ApiProduces("text/csv") @HttpCode(200) @Post("export/csv") export(
-    @Body() data: ExportDto,
-    @Res() res: Response,
-  ) {
-    const csv = this.catalog.csv(data);
+  @ApiProduces("text/csv")
+  @HttpCode(200)
+  @Post("export/csv")
+  export(@Body() data: ExportDto) {
     const date = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
-    res
-      .status(200)
-      .attachment(
-        "Lich-theo-" + (data.byRoom ? "phong" : "mon") + "-" + date + ".csv",
-      )
-      .type("text/csv")
-      .send(csv);
+    const filename =
+      "Lich-theo-" + (data.byRoom ? "phong" : "mon") + "-" + date + ".csv";
+    return new StreamableFile(Buffer.from(this.catalog.csv(data)), {
+      type: "text/csv; charset=utf-8",
+      disposition: 'attachment; filename="' + filename + '"',
+    });
   }
 }

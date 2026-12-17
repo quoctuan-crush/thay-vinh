@@ -18,6 +18,8 @@ import type {
   Status,
 } from "../../../shared/contracts";
 
+import { MAX_RUNS } from "../../../shared/contracts";
+
 const legacyPrefix = "legacy:";
 function id(value: string) {
   if (!value?.trim() || value.length > 160)
@@ -25,7 +27,7 @@ function id(value: string) {
   return value;
 }
 function keys(rid: string, count: number) {
-  if (!Number.isInteger(count) || count < 0 || count > 240)
+  if (!Number.isInteger(count) || count < 0 || count > MAX_RUNS)
     throw new ConflictException("Số lượt không hợp lệ.");
   return Array.from({ length: count }, (_, i) => rid + ":" + i);
 }
@@ -119,7 +121,7 @@ export class HistoryRepository {
         catalog.rooms,
         catalog.enrollments,
       ].every(Array.isArray) ||
-      runs.length > 240 ||
+      runs.length > MAX_RUNS ||
       runs.some(
         (r) =>
           !["SUCCEEDED", "FAILED", "TIMEOUT", "SKIPPED"].includes(r.status),

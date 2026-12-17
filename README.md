@@ -6,7 +6,7 @@ Mở **[Khoi-dong.cmd](Khoi-dong.cmd)** trên Windows để nhập môn, chọn 
 
 ## Chạy lần đầu
 
-- Cài Node.js từ 22.12 (kèm npm) và Python từ 3.11. Nhóm kiểm tra đã dùng Node.js 24.21 và Python 3.15. CMD ưu tiên `.venv\Scripts\python.exe` rồi đến `python` trên PATH. Nếu thiếu thư viện, lần mở đầu cần kết nối để cài [các phụ thuộc](requirements.txt).
+- Cài Node.js từ 22.12 (kèm npm) và Python từ 3.11. Bản này đã chạy với Node.js 24.21 và Python 3.15. CMD dùng `python` trên PATH. Nếu bạn tự tạo `.venv`, CMD ưu tiên Python trong đó. Nếu thiếu thư viện, lần mở đầu cần kết nối để cài [các phụ thuộc](requirements.txt).
 - Ứng dụng dùng Edge hoặc Chrome để hiển thị cửa sổ. Nếu không tìm thấy, trình duyệt mặc định sẽ mở địa chỉ cục bộ.
 - Muốn lưu và mở lịch sử, cài MongoDB Server có `mongod` hoặc cấu hình `MONGODB_URI` trỏ đến kho hỗ trợ giao dịch. Khi kho chưa sẵn sàng, vẫn có thể xếp lịch và xuất CSV.
 - Mô hình RL mẫu đã đi kèm. PyTorch chỉ cần cho việc huấn luyện và kiểm tra tương đương với mạng khi học.
@@ -40,6 +40,10 @@ Giao diện chạy trong `src/frontend`. Máy chủ NestJS với Express mở tr
 | MongoDB | [HistoryService](src/backend/src/services/history.service.ts), [repository](src/backend/src/repositories/history.repository.ts) | Ghi đợt và các lượt bằng giao dịch Mongoose |
 | Phản hồi | [Results](src/frontend/src/screens/Results.tsx), [History](src/frontend/src/screens/History.tsx) | So sánh phương án, xuất CSV và đọc lịch đã lưu |
 
+[AppModule](src/backend/app/app.module.ts) ghép [SchedulingModule](src/backend/src/scheduling.module.ts) với [HistoryModule](src/backend/src/history.module.ts). Ở giao diện, [useSources](src/frontend/src/hooks/useSources.ts) xử lý nhập tệp, [useExam](src/frontend/src/hooks/useExam.ts) theo dõi phiên và điều phối xếp lịch, [useHistory](src/frontend/src/hooks/useHistory.ts) quản lý lịch sử. ESLint kiểm tra quy tắc React Hooks và phát hiện màn hình gọi thẳng dịch vụ hoặc controller gọi thẳng kho dữ liệu.
+
+NestJS đọc số luồng từ `config.yaml` và chuyển cho [tiến trình Python](src/backend/src/infra/python.ts) qua `EXAMDESK_SOLVER_THREADS`. Khi chạy bộ giải Python riêng, mặc định là 2 luồng.
+
 Cấu hình chung nằm trong [config.yaml](config.yaml). Muốn đổi riêng trên máy, sao chép [.env.example](.env.example) thành `.env`. Dữ liệu mặc định nằm trong `.runtime`. Giữ nguyên cổng và đường dẫn dữ liệu khi nâng cấp.
 
 Để tra 14 thao tác API, chạy `.\Khoi-dong.cmd --no-browser` rồi mở đường dẫn `/docs` hoặc `/openapi.json` tại địa chỉ in ra. Đóng phiên bằng `.\scripts\Dung.cmd` sau khi lưu xong.
@@ -55,7 +59,7 @@ python -m pip install -r requirements.txt
 python -B -X utf8 -m unittest discover -s src/backend/tests -v
 ```
 
-Dùng cùng Python với ứng dụng. Nếu dùng môi trường ảo, thay `python` bằng `.\.venv\Scripts\python.exe`. Jest kiểm tra các tuyến NestJS và giao dịch, Vitest kiểm tra React. unittest kiểm tra thuật toán và worker. Để chạy đủ 80 bài cần mongod và PyTorch. Xem [kịch bản nghiệm thu](docs/testing/acceptance.md) trước khi thử ghi hoặc xóa.
+Dùng cùng Python với ứng dụng. Nếu dùng môi trường ảo, thay `python` bằng `.\.venv\Scripts\python.exe`. Jest kiểm tra các tuyến NestJS và giao dịch, Vitest kiểm tra React. unittest kiểm tra thuật toán và worker. Để chạy đủ 90 bài cần mongod và PyTorch. Xem [kịch bản nghiệm thu](docs/testing/acceptance.md) trước khi thử ghi hoặc xóa.
 
 ## Đọc mã
 

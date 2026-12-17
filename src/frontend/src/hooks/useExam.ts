@@ -1,11 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError, readEvents } from "../services/api";
 import { prepare, InputIssue } from "../services/catalog";
 import { current, edit, update, go, valid } from "../entities/store";
 import { parseSeeds } from "../entities/format";
-import { editors } from "../types/catalog";
-import type { View } from "../../../shared/contracts";
+import { editors, type View } from "../types/catalog";
+import { MAX_RUNS } from "../../../shared/contracts";
 export function report(err: unknown) {
   const problem = err instanceof ApiError ? err.detail : undefined;
   const message =
@@ -34,6 +34,7 @@ export function sample() {
     edit(draft);
     update({
       view: "courses",
+      uploads: Array(4).fill(null),
       row: 0,
       message: "Đã nạp 6 môn, 4 ca và 3 phòng mẫu.",
     });
@@ -62,6 +63,47 @@ export function useExam() {
     refetchOnWindowFocus: false,
     retry: 1,
   });
+  function cancel() {
+    return api.cancel().catch(report);
+  }
+  function exportCsv(byRoom: boolean) {
+    return action(async () => {
+      const { batch, selected } = current();
+      const run = batch?.runs.filter(valid)[selected];
+      if (!batch || !run) throw Error("Chưa có lịch hợp lệ để xuất.");
+      await api.export(batch.catalog, run, byRoom);
+    });
+  }
+  const shortcut = useEffectEvent((e: KeyboardEvent) => {
+    if (
+      document.querySelector("dialog[open]") ||
+      e.defaultPrevented ||
+      e.isComposing ||
+      e.repeat
+    )
+      return;
+    const { view, progress, busy } = current();
+    if (e.key === "Escape" && progress) {
+      void cancel();
+      return;
+    }
+    if (busy) return;
+    if (e.key === "F1") {
+      e.preventDefault();
+      go("help");
+    } else if (e.ctrlKey || e.metaKey) {
+      const key = e.key.toLowerCase();
+      if (key === "enter") {
+        e.preventDefault();
+        if (editors.some((x) => x === view)) void review();
+        else if (view === "review") void run();
+        else if (view === "results") void exportCsv(true);
+      } else if (key === "h" || key === "o") {
+        e.preventDefault();
+        go(key === "h" ? "history" : "sources");
+      }
+    }
+  });
   useEffect(() => {
     const timer = setInterval(
       () => void api.heartbeat().catch(() => undefined),
@@ -73,33 +115,8 @@ export function useExam() {
         e.returnValue = true;
       }
     }
-    const close = () => navigator.sendBeacon?.("/api/window-closed", "{}");
-    function keys(e: KeyboardEvent) {
-      if (e.key === "Escape" && current().progress)
-        void api.cancel().catch(report);
-      else if (e.key === "F1") {
-        e.preventDefault();
-        go("help");
-      } else if (e.key === "F4" && current().view === "courses") {
-        e.preventDefault();
-        document.getElementById("roster")?.click();
-      } else if (
-        e.key === "Insert" &&
-        editors.some((x) => x === current().view)
-      )
-        document.getElementById("btn-add-row")?.click();
-      else if (e.ctrlKey || e.metaKey) {
-        const key = e.key.toLowerCase();
-        if (key === "enter") {
-          e.preventDefault();
-          document.querySelector<HTMLButtonElement>("header .primary")?.click();
-        }
-        if (key === "h" || key === "o") {
-          e.preventDefault();
-          go(key === "h" ? "history" : "sources");
-        }
-      }
-    }
+    const close = () => api.closeWindow();
+    const keys = (e: KeyboardEvent) => shortcut(e);
     window.addEventListener("beforeunload", before);
     window.addEventListener("pagehide", close);
     window.addEventListener("keydown", keys);
@@ -118,15 +135,19 @@ export function useExam() {
       if (
         !seeds ||
         !config.algorithms.length ||
-        seeds.length * config.algorithms.length > 240
+        seeds.length * config.algorithms.length > MAX_RUNS
       )
         throw Error(
           "Chọn thuật toán và seed nguyên không trùng, tối đa 240 lượt.",
         );
       if (
+        !Number.isInteger(config.limitMs) ||
         config.limitMs < 100 ||
         config.limitMs > 60000 ||
-        config.weights.some((x) => x < 0 || x > 1000000) ||
+        config.weights.length !== 4 ||
+        config.weights.some(
+          (x) => !Number.isFinite(x) || x < 0 || x > 1000000,
+        ) ||
         !Number.isInteger(config.maxRlSteps) ||
         config.maxRlSteps < 1 ||
         config.maxRlSteps > 100
@@ -134,6 +155,7 @@ export function useExam() {
         throw Error("Kiểm tra thời gian, trọng số và số bước RL.");
       const options = {
         ...config,
+        enableRl: config.enableRl && !!init.data?.rlReady,
         seeds,
         roomIds: prepared.rooms.map((r) => r.roomId),
       };
@@ -146,7 +168,6 @@ export function useExam() {
         },
         batch: undefined,
         selected: 0,
-        historyId: undefined,
       });
       try {
         const response = await api.solve(prepared, options);
@@ -193,5 +214,5 @@ export function useExam() {
       await client.invalidateQueries({ queryKey: ["init"] });
     });
   }
-  return { init, run, retry };
+  return { init, run, retry, cancel, exportCsv };
 }

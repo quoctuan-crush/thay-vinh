@@ -1,12 +1,16 @@
+import { CalendarPlus, X } from "lucide-react";
 import { useState } from "react";
 import { current, edit, update } from "../entities/store";
 import { iso, dmy, splitCodes } from "../entities/format";
+import { Button, FieldLabel, Input, InsetPanel } from "./ui";
+
 export function Planner({ close }: { close: () => void }) {
   const [date, setDate] = useState(iso(current().draft.slots[0]?.date ?? ""));
   const [days, setDays] = useState(2);
   const [times, setTimes] = useState("07:30, 13:30");
   const [staff, setStaff] = useState(6);
   const [rooms, setRooms] = useState(3);
+
   function generate() {
     const list = splitCodes(times);
     if (
@@ -43,52 +47,76 @@ export function Planner({ close }: { close: () => void }) {
     edit({ slots });
     close();
   }
+
   return (
-    <div className="inset">
-      <h3>Tạo nhanh nhiều ca</h3>
-      <div className="fields">
-        <label>
+    <InsetPanel className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
+          <CalendarPlus className="size-4 text-indigo-500" />
+          Tạo nhanh nhiều ca
+        </h3>
+        <Button
+          variant="ghost"
+          size="iconSm"
+          aria-label="Đóng công cụ tạo ca"
+          onClick={close}
+        >
+          <X />
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <FieldLabel>
           Ngày đầu
-          <input
+          <Input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />
-        </label>
-        <label>
+        </FieldLabel>
+        <FieldLabel>
           Số ngày
-          <input
+          <Input
             type="number"
             min={1}
             max={120}
             value={days}
             onChange={(e) => setDays(+e.target.value)}
           />
-        </label>
-        <label>
+        </FieldLabel>
+        <FieldLabel>
           Giờ bắt đầu
-          <input value={times} onChange={(e) => setTimes(e.target.value)} />
-        </label>
-        <label>
+          <Input
+            value={times}
+            className="font-mono text-xs"
+            onChange={(e) => setTimes(e.target.value)}
+          />
+        </FieldLabel>
+        <FieldLabel>
           Giám thị mỗi ca
-          <input
+          <Input
             type="number"
             min={0}
             value={staff}
             onChange={(e) => setStaff(+e.target.value)}
           />
-        </label>
-        <label>
+        </FieldLabel>
+        <FieldLabel>
           Phòng tối đa
-          <input
+          <Input
             type="number"
             min={1}
             value={rooms}
             onChange={(e) => setRooms(+e.target.value)}
           />
-        </label>
+        </FieldLabel>
       </div>
-      <button onClick={generate}>Thay bảng ca hiện tại</button>
-    </div>
+
+      <div className="flex justify-end">
+        <Button variant="primary" size="sm" onClick={generate}>
+          Thay bảng ca hiện tại
+        </Button>
+      </div>
+    </InsetPanel>
   );
 }

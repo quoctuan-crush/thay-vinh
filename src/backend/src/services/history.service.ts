@@ -4,7 +4,7 @@ import {
   ServiceUnavailableException,
   HttpException,
 } from "@nestjs/common";
-import type { Save } from "../../../shared/contracts";
+import { MAX_RUNS, type Save } from "../../../shared/contracts";
 import { HistoryRepository } from "../repositories/history.repository";
 
 @Injectable()
@@ -30,13 +30,30 @@ export class HistoryService {
     return this.access(() => this.repo.remove(id));
   }
   async save(data: Save) {
-    const { runs, status } = data;
-    const valid = runs.some(
-      (r) =>
-        r.status === "SUCCEEDED" &&
-        Array.isArray(r.schedule) &&
-        r.schedule.length > 0,
-    );
+    const { runs, status, config } = data;
+    const expected = config.algorithms.length * config.seeds.length;
+    if (
+      expected > MAX_RUNS ||
+      (status !== "CANCELLED" && runs.length !== expected)
+    ) {
+      throw new BadRequestException("Số lượt lưu không khớp với cấu hình đợt.");
+    }
+    const seen = new Set<string>();
+    for (const run of runs) {
+      const key = run.algorithm + ":" + run.seed;
+      if (
+        seen.has(key) ||
+        !config.algorithms.includes(run.algorithm) ||
+        !config.seeds.includes(run.seed) ||
+        (run.status === "SUCCEEDED" &&
+          (!Array.isArray(run.schedule) || !run.schedule.length))
+      )
+        throw new BadRequestException(
+          "Lượt lưu bị trùng, thiếu lịch hoặc sai cấu hình.",
+        );
+      seen.add(key);
+    }
+    const valid = runs.some((r) => r.status === "SUCCEEDED");
     if (
       (status === "COMPLETED") !== valid ||
       (status === "CANCELLED" && runs.length)

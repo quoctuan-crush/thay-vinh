@@ -1,14 +1,13 @@
-"""Configuration shared by the scheduling engine and offline experiments."""
+"""Project paths and limits for standalone and NestJS-managed workers."""
+import os
 from pathlib import Path
-
-from pydantic import BaseModel, Field
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Settings(BaseModel):
-    solver_threads: int = Field(ge=1, le=8, strict=True)
-
-
-SETTINGS = Settings.model_validate(yaml.safe_load((ROOT / "config.yaml").read_text(encoding="utf-8")))
+def solver_threads() -> int:
+    # NestJS validates config.yaml and forwards only the worker setting.
+    count = int(os.environ.get("EXAMDESK_SOLVER_THREADS", "2"))
+    if not 1 <= count <= 8:
+        raise ValueError("EXAMDESK_SOLVER_THREADS must be between 1 and 8")
+    return count

@@ -15,7 +15,7 @@ if errorlevel 1 (
  echo Can cai Python 3.11 tro len.
  goto :fail
 )
-"%PY%" -B -c "import yaml, numpy, pydantic; from pydantic import StringConstraints; assert (2,10) <= tuple(map(int,pydantic.__version__.split('.')[:2])) < (3,0) and (1,26) <= tuple(map(int,numpy.__version__.split('.')[:2])) < (3,0)" >nul 2>&1
+"%PY%" -B -c "import numpy, pydantic; from pydantic import StringConstraints; assert (2,10) <= tuple(map(int,pydantic.__version__.split('.')[:2])) < (3,0) and (1,26) <= tuple(map(int,numpy.__version__.split('.')[:2])) < (3,0)" >nul 2>&1
 if errorlevel 1 (
  "%PY%" -m pip install -r requirements.txt
  if errorlevel 1 goto :fail

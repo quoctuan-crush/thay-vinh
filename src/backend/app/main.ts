@@ -1,12 +1,9 @@
 import "reflect-metadata";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import { ResponsePolicy } from "../src/middleware/response.interceptor";
 import { NestFactory } from "@nestjs/core";
-import { ValidationPipe } from "@nestjs/common";
 import { NestExpressApplication } from "@nestjs/platform-express";
-import express from "express";
 import { AppModule } from "./app.module";
-import { ApiErrors, LocalMiddleware } from "../src/middleware/local";
+import { LocalMiddleware } from "../src/middleware/local";
 import { port, settings } from "../src/infra/settings";
 import { SessionService } from "../src/services/session.service";
 import { SolverService } from "../src/services/solver.service";
@@ -16,18 +13,10 @@ export async function createApp() {
     bodyParser: false,
     logger: ["error", "warn"],
   });
-  app.use(new LocalMiddleware().use);
-  app.use(express.json({ limit: "80mb" }));
-  app.useGlobalPipes(
-    new ValidationPipe({
-      transform: true,
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      forbidUnknownValues: true,
-    }),
-  );
-  app.useGlobalFilters(new ApiErrors());
-  app.useGlobalInterceptors(new ResponsePolicy());
+  // Apply the local origin check before JSON parsing, Swagger and static files.
+  const local = app.get(LocalMiddleware);
+  app.use(local.use.bind(local));
+  app.useBodyParser("json", { limit: "80mb" });
   const spec = new DocumentBuilder()
     .setTitle("ExamDesk")
     .setVersion("3.0")
@@ -36,7 +25,6 @@ export async function createApp() {
   SwaggerModule.setup("docs", app, SwaggerModule.createDocument(app, spec), {
     jsonDocumentUrl: "openapi.json",
   });
-  app.useStaticAssets(settings.assets, { prefix: "/assets/" });
   app.useStaticAssets(settings.frontend);
   return app;
 }

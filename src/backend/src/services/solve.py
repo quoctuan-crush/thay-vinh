@@ -7,7 +7,7 @@ import sys
 import traceback
 from time import monotonic
 
-from config.settings import SETTINGS
+from config.settings import solver_threads
 
 
 def emit(kind, message, **values):
@@ -143,7 +143,7 @@ def process(batch):
     emit("progress", "Đang xếp lịch thi…", finished=0, total=total)
     runs = []
     # Keep all work in this process so cancellation cannot orphan a solver.
-    with ThreadPoolExecutor(max_workers=SETTINGS.solver_threads) as pool:
+    with ThreadPoolExecutor(max_workers=solver_threads()) as pool:
         jobs = [
             pool.submit(run_one, problem, algorithm, seed, config, model)
             for algorithm, seed in product(config.algorithms, config.seeds)

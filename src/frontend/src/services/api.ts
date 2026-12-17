@@ -3,6 +3,8 @@ import type {
   Config,
   Batch,
   Run,
+  Draft,
+  Slot,
   Save,
   Intake,
   HistoryEntry,
@@ -10,7 +12,6 @@ import type {
   Failure,
   SolveEvent,
 } from "../../../shared/contracts";
-import type { Draft } from "../types/catalog";
 import { download } from "../entities/format";
 export class ApiError extends Error {
   constructor(public detail: Failure) {
@@ -44,10 +45,18 @@ async function json<T>(
 }
 export const api = {
   init: () => json<Ready>("init", {}),
+  closeWindow: () => navigator.sendBeacon?.("/api/window-closed", "{}"),
   heartbeat: () => request("heartbeat", {}),
   sample: () => json<Draft>("sample"),
-  parse: (data: object) => json<Intake>("intake/parse", data),
-  validate: (data: object) => json<Intake>("intake/validate", data),
+  parse: (data: {
+    csv?: string;
+    slotCsv?: string;
+    roomCsv?: string;
+    dimacs?: string;
+    slots: Pick<Slot, "slotId">[];
+  }) => json<Intake>("intake/parse", data),
+  validate: (data: { rows: Draft["courses"]; slots: Slot[] }) =>
+    json<Intake>("intake/validate", data),
   solve: (catalog: Catalog, config: Config) =>
     request("solve/stream", { catalog, config }),
   cancel: () => request("solve/cancel", {}),
@@ -84,6 +93,7 @@ export async function* readEvents(
       if (done) return;
     }
   } finally {
+    await reader.cancel().catch(() => undefined);
     reader.releaseLock();
   }
 }

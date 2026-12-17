@@ -25,9 +25,17 @@ test("validates resources before issuing a network request", async () => {
   });
 });
 test("edits invalidate the prepared schedule", () => {
-  update({ historyId: "abc" });
+  update({
+    prepared: {
+      courses: [],
+      rooms: [],
+      slots: [],
+      enrollments: [],
+      invigilatorsPerRoom: 2,
+    },
+  });
   edit({ rooms: [] });
-  expect(current().historyId).toBeUndefined();
+  expect(current().prepared).toBeUndefined();
 });
 test("decodes Vietnamese byte by byte with a missing trailing newline", async () => {
   const events = [{ type: "progress", message: "Đã xếp" }, { type: "result" }];

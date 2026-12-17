@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import type {
-  View,
   Batch,
   Config,
   Catalog,
@@ -8,7 +7,8 @@ import type {
   Progress,
   Run,
 } from "../../../shared/contracts";
-import type { Draft, Upload, CourseRow, RoomRow } from "../types/catalog";
+import { DEFAULT_CONFIG as defaults } from "../../../shared/contracts";
+import type { View, Draft, Upload, CourseRow, RoomRow } from "../types/catalog";
 export function emptyCourse(): CourseRow {
   return {
     courseId: "",
@@ -47,14 +47,6 @@ export function emptyDraft(): Draft {
     })),
   };
 }
-export const defaults: Config = {
-  algorithms: ["DSATUR", "WP"],
-  seeds: [17, 31],
-  limitMs: 20000,
-  enableRl: false,
-  maxRlSteps: 40,
-  weights: [3, 1, 5, 2],
-};
 interface State {
   view: View;
   draft: Draft;
@@ -63,7 +55,6 @@ interface State {
   prepared?: Catalog;
   batch?: Batch;
   selected: number;
-  historyId?: string;
   progress?: Progress;
   pending: Save[];
   message: string;
@@ -71,12 +62,13 @@ interface State {
   busy: boolean;
   uploads: (Upload | null)[];
   row: number;
+  dirty: boolean;
 }
 export const useDesk = create<State>(() => ({
   view: "home",
   draft: emptyDraft(),
   config: defaults,
-  seeds: "17, 31",
+  seeds: defaults.seeds.join(", "),
   selected: 0,
   pending: [],
   message: "Sẵn sàng",
@@ -84,15 +76,16 @@ export const useDesk = create<State>(() => ({
   busy: false,
   uploads: Array(4).fill(null),
   row: 0,
+  dirty: false,
 }));
 export const update = useDesk.setState;
 export const current = useDesk.getState;
 export function edit(changes: Partial<Draft>) {
   update((s) => ({
     draft: { ...s.draft, ...changes },
+    dirty: true,
     prepared: undefined,
     batch: undefined,
-    historyId: undefined,
     selected: 0,
     error: "",
     message: "Đang chỉnh sửa dữ liệu",
@@ -108,8 +101,9 @@ export function reset() {
   edit(emptyDraft());
   update({
     view: "sources",
+    dirty: false,
     config: defaults,
-    seeds: "17, 31",
+    seeds: defaults.seeds.join(", "),
     row: 0,
     uploads: Array(4).fill(null),
     message: "Đã tạo kỳ thi mới.",
