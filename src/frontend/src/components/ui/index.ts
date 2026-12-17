@@ -1,10 +1,5 @@
-export { cn, type ClassValue } from "./cn";
-export {
-  Button,
-  type ButtonProps,
-  type ButtonSize,
-  type ButtonVariant,
-} from "./button";
+export { cn } from "./cn";
+export { Button } from "./button";
 export {
   Card,
   CardContent,
@@ -15,7 +10,7 @@ export {
   InsetPanel,
   type TileTone,
 } from "./card";
-export { Badge, Kbd, type BadgeVariant } from "./badge";
+export { Badge, Kbd } from "./badge";
 export {
   Checkbox,
   FieldLabel,

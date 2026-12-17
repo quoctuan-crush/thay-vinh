@@ -61,7 +61,7 @@ export class ValidateDto {
   @IsObject({ each: true })
   rows!: object[];
 }
-// Validate the request envelope here. Python checks individual records and
+// Validate the request envelope here. The TypeScript solver checks individual records and
 // cross-references so row numbers and domain errors survive the round trip.
 class CatalogDto implements Catalog {
   @ApiProperty({ type: [Object] })
@@ -187,5 +187,11 @@ export class SaveDto extends CatalogRequest implements Save {
 export class ExportDto {
   @ApiProperty({ type: Object }) @IsObject() catalog!: Catalog;
   @ApiProperty({ type: Object }) @IsObject() run!: Run;
+  @ApiPropertyOptional({ type: ConfigDto })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsObject()
+  @Type(() => ConfigDto)
+  @ValidateNested()
+  config?: Partial<Config>;
   @ApiPropertyOptional({ type: Boolean }) @IsBoolean() byRoom = false;
 }

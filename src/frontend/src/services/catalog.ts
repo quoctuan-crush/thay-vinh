@@ -1,6 +1,6 @@
 import type { Draft, EditorView } from "../types/catalog";
 import type { Catalog, Slot, Intake } from "../../../shared/contracts";
-import { code, splitCodes, iso, dmy } from "../entities/format";
+import { code, splitCodes, iso, dmy, parseAsciiInt } from "../entities/format";
 import { api } from "./api";
 export class InputIssue extends Error {
   constructor(
@@ -14,7 +14,7 @@ export class InputIssue extends Error {
 export async function prepare(d: Draft): Promise<Catalog> {
   if (!d.courses.length)
     throw new InputIssue("courses", "Hãy thêm ít nhất một môn thi.");
-  if (!Number.isInteger(d.invigilatorsPerRoom) || d.invigilatorsPerRoom < 1)
+  if (!Number.isSafeInteger(d.invigilatorsPerRoom) || d.invigilatorsPerRoom < 1)
     throw new InputIssue(
       "rooms",
       "Số giám thị mỗi phòng phải là số nguyên dương.",
@@ -26,16 +26,17 @@ export async function prepare(d: Draft): Promise<Catalog> {
   const slots: Slot[] = d.slots.map((s, i) => {
     const date = iso(s.date.trim()),
       time = s.time.trim(),
-      slotId = s.slotId.trim();
+      slotId = s.slotId.trim(),
+      invigilators = parseAsciiInt(s.invigilators, 0, 1_000_000),
+      maxRooms = parseAsciiInt(s.maxRooms, 1, 1_000_000);
     if (
       !date ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
       !code.test(slotId) ||
       ids.has(slotId) ||
       times.has(date + time) ||
-      !/^\d+$/.test(s.invigilators) ||
-      !/^\d+$/.test(s.maxRooms) ||
-      Number(s.maxRooms) < 1
+      invigilators === null ||
+      maxRooms === null
     )
       throw new InputIssue(
         "slots",
@@ -51,8 +52,8 @@ export async function prepare(d: Draft): Promise<Catalog> {
       date,
       time,
       slotId,
-      invigilators: +s.invigilators,
-      maxRooms: +s.maxRooms,
+      invigilators,
+      maxRooms,
     };
   });
   for (const [date, n] of dates)
@@ -68,13 +69,14 @@ export async function prepare(d: Draft): Promise<Catalog> {
   const rooms = d.rooms.map((r, i) => {
     const roomId = r.roomId.trim(),
       building = r.building.trim(),
+      capacity = parseAsciiInt(r.capacity, 1, 1_000_000),
       list = splitCodes(r.availableSlotIds);
     if (
       !code.test(roomId) ||
       !building ||
+      [...building].length > 160 ||
       seen.has(roomId) ||
-      !/^\d+$/.test(r.capacity) ||
-      +r.capacity < 1 ||
+      capacity === null ||
       list.some((id) => !ids.has(id)) ||
       new Set(list).size !== list.length
     )
@@ -89,7 +91,7 @@ export async function prepare(d: Draft): Promise<Catalog> {
     return {
       roomId,
       building,
-      capacity: +r.capacity,
+      capacity,
       lab: r.lab,
       availableSlotIds: list.length ? list : [...ids],
     };

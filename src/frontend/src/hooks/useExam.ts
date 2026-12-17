@@ -71,7 +71,7 @@ export function useExam() {
       const { batch, selected } = current();
       const run = batch?.runs.filter(valid)[selected];
       if (!batch || !run) throw Error("Chưa có lịch hợp lệ để xuất.");
-      await api.export(batch.catalog, run, byRoom);
+      await api.export(batch, run, byRoom);
     });
   }
   const shortcut = useEffectEvent((e: KeyboardEvent) => {

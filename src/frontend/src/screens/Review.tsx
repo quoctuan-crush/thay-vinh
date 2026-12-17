@@ -308,7 +308,7 @@ export function Review({
                   </label>
                   <small className="block pl-6.5 text-xs text-slate-500 dark:text-slate-400">
                     {ready
-                      ? "Double DQN · " + version
+                      ? "Double DQN · TensorFlow.js · " + version
                       : "Chưa nạp được mô hình. Bộ giải vẫn hoạt động."}
                   </small>
                 </div>

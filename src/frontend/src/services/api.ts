@@ -65,8 +65,15 @@ export const api = {
   load: (id: string) => json<Batch>("history/" + encodeURIComponent(id)),
   remove: (id: string) =>
     json("history/" + encodeURIComponent(id), undefined, "DELETE"),
-  async export(catalog: Catalog, run: Run, byRoom: boolean) {
-    const res = await request("export/csv", { catalog, run, byRoom });
+  async export({ catalog, config }: Batch, run: Run, byRoom: boolean) {
+    const res = await request("export/csv", {
+      catalog,
+      run,
+      byRoom,
+      config: config?.weights
+        ? { weights: config.weights, roomIds: config.roomIds }
+        : undefined,
+    });
     download(
       await res.blob(),
       res.headers

@@ -1,6 +1,6 @@
 import { Module, ValidationPipe } from "@nestjs/common";
 import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
-import { SessionController } from "../src/api/session.controller";
+import { SessionController } from "../src/controllers/session.controller";
 import { SessionService } from "../src/services/session.service";
 import { HistoryModule } from "../src/history.module";
 import { SchedulingModule } from "../src/scheduling.module";

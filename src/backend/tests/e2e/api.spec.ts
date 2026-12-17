@@ -4,6 +4,8 @@ import { MongoStore } from "../../src/infra/mongo";
 import { SolverService } from "../../src/services/solver.service";
 import { HistoryRepository } from "../../src/repositories/history.repository";
 import { CatalogService } from "../../src/services/catalog.service";
+import { solve } from "../../../solver/src/algorithms/registry";
+import { prepare } from "../../../solver/src/problem";
 import type { Catalog, Intake, Result } from "../../../shared/contracts";
 
 let app: NestExpressApplication, url: string;
@@ -101,6 +103,84 @@ test("rejects a forged success without a schedule", async () => {
   });
   expect(res.status).toBe(400);
 });
+test.each(["room", "date", "seats", "missing", "slots", "score", "nested"])(
+  "rejects a tampered %s before saving or exporting",
+  async (change) => {
+    const weights = [10, 3, 5, 4];
+    const run = solve(prepare({ ...catalog, weights }), "DSATUR", 17, 5000);
+    expect(run.status).toBe("SUCCEEDED");
+    const row = run.schedule![0];
+    switch (change) {
+      case "room":
+        row.rooms[0].roomId = "UNKNOWN";
+        break;
+      case "date":
+        row.date = "2000-01-01";
+        break;
+      case "seats":
+        row.rooms[0].allocated++;
+        break;
+      case "missing":
+        run.schedule!.pop();
+        break;
+      case "slots":
+        run.slotsUsed = 0;
+        break;
+      case "score":
+        run.finalPenalty = -1;
+        break;
+      case "nested":
+        Object.assign(row, { rooms: [null] });
+        break;
+    }
+    const options = { algorithms: ["DSATUR"], seeds: [17], weights };
+    const save = jest
+      .spyOn(app.get(HistoryRepository), "save")
+      .mockResolvedValue(undefined);
+    try {
+      expect(
+        (
+          await post("storage/retry-save", {
+            action: "save",
+            status: "COMPLETED",
+            id: "check",
+            catalog,
+            config: options,
+            runs: [run],
+          })
+        ).status,
+      ).toBe(400);
+      expect(save).not.toHaveBeenCalled();
+      expect(
+        (
+          await post("export/csv", {
+            catalog,
+            config: { weights },
+            run,
+            byRoom: true,
+          })
+        ).status,
+      ).toBe(400);
+    } finally {
+      save.mockRestore();
+    }
+  },
+);
+test("checks the selected room pool and custom penalty weights on export", async () => {
+  const weights = [10, 3, 5, 4];
+  const run = solve(prepare({ ...catalog, weights }), "DSATUR", 17, 5000);
+  expect(
+    (await post("export/csv", { catalog, run, config: { weights } })).status,
+  ).toBe(200);
+  const excluded = run.schedule![0].rooms[0].roomId;
+  const roomIds = catalog.rooms
+    .map((r) => r.roomId)
+    .filter((id) => id !== excluded);
+  expect(
+    (await post("export/csv", { catalog, run, config: { weights, roomIds } }))
+      .status,
+  ).toBe(400);
+});
 test("legacy snapshots cannot be deleted", async () => {
   expect(
     (await fetch(url + "/api/history/legacy%3Aabc", { method: "DELETE" }))
@@ -170,7 +250,36 @@ test("streams 4 results, retries after disconnection and exports both formats", 
     expect(bytes.toString().trim().split("\r\n")).toHaveLength(byRoom ? 8 : 7);
   }
 });
-test("rejects a concurrent batch, then cancels the actual Python process", async () => {
+test("uses the same verified TensorFlow.js version for every run in the batch", async () => {
+  const service = app.get(SolverService);
+  const previous = process.env.RL_MODEL_DIR;
+  process.env.RL_MODEL_DIR = "config/registry";
+  try {
+    const model = await service.model();
+    expect(model.ready).toBe(true);
+    const response = await post("solve/stream", {
+      catalog,
+      config: { ...config, enableRl: true, maxRlSteps: 40 },
+    });
+    const last: unknown = JSON.parse(
+      (await response.text()).trim().split("\n").at(-1)!,
+    );
+    expect(last).toMatchObject({
+      type: "result",
+      status: "COMPLETED",
+      runs: Array.from({ length: 4 }, () => ({
+        status: "SUCCEEDED",
+        optimization: "RL_APPLIED",
+        modelVersion: model.version,
+        finalPenalty: 5,
+      })),
+    });
+  } finally {
+    if (previous === undefined) delete process.env.RL_MODEL_DIR;
+    else process.env.RL_MODEL_DIR = previous;
+  }
+});
+test("rejects a concurrent batch, then cancels the actual Node.js solver process", async () => {
   const service = app.get(SolverService);
   const stream = service.solve({
     catalog,
@@ -225,7 +334,7 @@ test("rejects invalid nested config before scheduling or opening a stream", asyn
     solve.mockRestore();
   }
 });
-test("reports malformed arrays before starting the Python solver", async () => {
+test("reports malformed arrays before starting the TypeScript solver", async () => {
   for (const patch of [
     { courses: [] },
     { slots: [1] },

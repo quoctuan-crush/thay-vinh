@@ -1,17 +1,17 @@
 {
+  "architecture": "MaskableAttentionDQN/1",
+  "observationVersion": 1,
+  "actionVersion": 1,
+  "version": "dqn-2a2d3b3c4805",
+  "sha256": "2a2d3b3c4805d5fdfe9cb13339ec598d02df49073f0468fb38233ceaf0bfdc0a",
+  "approved": true,
+  "engine": "@tensorflow/tfjs",
   "data": "synthetic-v1",
   "seed": 17,
-  "episode": 24,
+  "episode": 72,
   "validation": {
     "cases": 9,
     "baselineTotal": 292,
     "finalTotal": 23
-  },
-  "description": "Synthetic demo only",
-  "architecture": "MaskableAttentionDQN/1",
-  "observationVersion": 1,
-  "actionVersion": 1,
-  "version": "dqn-3c820cb57d49",
-  "sha256": "3c820cb57d4982f3b274fed77dc1467062c08f0c1074e7036ec6181c9eeb9cd7",
-  "approved": true
+  }
 }

@@ -1,9 +1,17 @@
 import { expect, test, vi } from "vitest";
 import { iso, dmy, parseSeeds, classify } from "../src/entities/format";
 import { api, readEvents } from "../src/services/api";
-import { edit, current, emptyDraft, update } from "../src/entities/store";
+import {
+  edit,
+  current,
+  emptyDraft,
+  emptyCourse,
+  emptyRoom,
+  update,
+} from "../src/entities/store";
 import { prepare } from "../src/services/catalog";
 test("leap years round-trip", () => {
+  expect(iso("01/01/0000")).toBe("");
   expect(iso("29/02/2027")).toBe("");
   expect(dmy(iso("29/02/2028"))).toBe("29/02/2028");
 });
@@ -23,6 +31,20 @@ test("validates resources before issuing a network request", async () => {
   await expect(prepare(emptyDraft())).rejects.toMatchObject({
     view: "courses",
   });
+});
+test("rejects out-of-range room and slot values before submitting the draft", async () => {
+  const d = emptyDraft();
+  d.courses = [emptyCourse()];
+  d.rooms = [
+    { ...emptyRoom(), roomId: "P1", building: "A", capacity: "1000001" },
+  ];
+  await expect(prepare(d)).rejects.toMatchObject({ view: "rooms", row: 0 });
+  d.rooms[0].capacity = "30";
+  d.slots[1].maxRooms = "1000001";
+  await expect(prepare(d)).rejects.toMatchObject({ view: "slots", row: 1 });
+  d.slots[1].maxRooms = "1";
+  d.slots[0].invigilators = "1000001";
+  await expect(prepare(d)).rejects.toMatchObject({ view: "slots", row: 0 });
 });
 test("edits invalidate the prepared schedule", () => {
   update({

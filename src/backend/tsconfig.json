@@ -4,6 +4,7 @@
     "module": "CommonJS",
     "moduleResolution": "Node",
     "strict": true,
+    "noImplicitAny": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "experimentalDecorators": true,
@@ -15,11 +16,16 @@
       "node",
       "jest"
     ],
+    "noUnusedParameters": true,
     "noUnusedLocals": true
   },
   "include": [
     "app/**/*.ts",
     "src/**/*.ts",
-    "../shared/**/*.ts"
+    "../rl/src/**/*.ts",
+    "../solver/src/**/*.ts",
+    "../shared/**/*.ts",
+    "../intake/*.ts",
+    "../intake/parsers/**/*.ts"
   ]
 }

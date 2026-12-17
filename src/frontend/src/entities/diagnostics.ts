@@ -6,9 +6,9 @@ import type {
   SlotRow,
   Upload,
 } from "../types/catalog";
-import { code, dmy, iso, plain, splitCodes } from "./format";
+import { code, dmy, iso, plain, splitCodes, parseAsciiInt } from "./format";
 
-export type IssueSeverity = "error" | "warning";
+type IssueSeverity = "error" | "warning";
 export type FileSlotIndex = 0 | 1 | 2 | 3;
 
 export interface FileIssue {
@@ -22,7 +22,7 @@ export interface FileIssue {
   hint?: string;
 }
 
-export interface FileSlotSummary {
+interface FileSlotSummary {
   slot: FileSlotIndex;
   fileName: string;
   formatLabel: string;
@@ -32,7 +32,7 @@ export interface FileSlotSummary {
   issues: FileIssue[];
 }
 
-export interface StagedFilesReport {
+interface StagedFilesReport {
   summaries: (FileSlotSummary | null)[];
   issues: FileIssue[];
   errorCount: number;
@@ -49,7 +49,7 @@ export interface DraftIssue {
   message: string;
 }
 
-export interface DraftHealthReport {
+interface DraftHealthReport {
   issues: DraftIssue[];
   errorCount: number;
   warningCount: number;
@@ -107,15 +107,6 @@ const FILE_SLOT_LABELS: Record<FileSlotIndex, string> = {
 
 function colKey(label: string): string {
   return plain(label.trim()).split(/\s+/).filter(Boolean).join("_");
-}
-
-function parseAsciiInt(raw: string, min: number, max: number): number | null {
-  const s = raw.trim();
-  if (!/^\d+$/.test(s)) return null;
-  const digits = s.replace(/^0+/, "") || "0";
-  if (digits.length > String(max).length) return null;
-  const n = Number(digits);
-  return Number.isSafeInteger(n) && n >= min && n <= max ? n : null;
 }
 
 interface CsvRecord {
@@ -1804,7 +1795,7 @@ export function inspectDraft(draft: Draft): DraftHealthReport {
     }
   });
 
-  // Precompute per-slot capacity bounds (matching Python rooms/capacity.py)
+  // Precompute per-slot capacity bounds (matching solver/rooms/capacity.ts)
   const effStaff =
     Number.isInteger(staffPerRoom) && staffPerRoom >= 1 ? staffPerRoom : 1;
   const slotCapacity = new Map<
@@ -2210,7 +2201,7 @@ export function inspectDraft(draft: Draft): DraftHealthReport {
       }
     }
 
-    // Global resource bound check (matching Python graph/bounds.py)
+    // Global resource bound check (matching solver/graph/bounds.ts)
     if (parsedCourses.length > 0) {
       let totalCapacityAllSlots = 0;
       let totalRoomOpenings = 0;
@@ -2235,7 +2226,7 @@ export function inspectDraft(draft: Draft): DraftHealthReport {
         });
       }
 
-      // Greedy clique domain bound check (matching Python graph/bounds.py)
+      // Greedy clique domain bound check (matching solver/graph/bounds.ts)
       const ordered = [...parsedCourses].sort(
         (a, b) => a.allowed.length - b.allowed.length,
       );
@@ -2319,12 +2310,12 @@ export function inspectDraft(draft: Draft): DraftHealthReport {
   };
 }
 
-export interface FilePreviewRow {
+interface FilePreviewRow {
   line: number;
   cells: string[];
 }
 
-export interface FilePreviewTable {
+interface FilePreviewTable {
   headers: string[];
   rows: FilePreviewRow[];
   totalRows: number;

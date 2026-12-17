@@ -1,12 +1,16 @@
 import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "./cn";
 
-export type ButtonVariant =
+type ButtonVariant =
   "primary" | "secondary" | "soft" | "danger" | "dangerSoft" | "ghost" | "link";
 
-export type ButtonSize = "xs" | "sm" | "md" | "lg" | "icon" | "iconSm";
+type ButtonSize = "xs" | "sm" | "md" | "lg" | "icon" | "iconSm";
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+// Exclude React's untyped RDFa attribute from the button's public props.
+interface ButtonProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "inlist"
+> {
   variant?: ButtonVariant;
   size?: ButtonSize;
 }

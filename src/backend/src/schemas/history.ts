@@ -1,6 +1,6 @@
 import { Schema, Connection } from "mongoose";
 import type { Save, Run } from "../../../shared/contracts";
-export type RecordDoc = Omit<Save, "id" | "action" | "runs"> & {
+type RecordDoc = Omit<Save, "id" | "action" | "runs"> & {
   _id: string;
   createdAt: Date;
   runsTotal: number;
@@ -8,7 +8,7 @@ export type RecordDoc = Omit<Save, "id" | "action" | "runs"> & {
   digest: string;
   semesterId?: string;
 };
-export type RunDoc = Run & { _id: string; ordinal: number };
+type RunDoc = Run & { _id: string; ordinal: number };
 const historySchema = new Schema<RecordDoc>(
   {
     _id: String,
@@ -38,7 +38,7 @@ const runSchema = new Schema<RunDoc>(
     slotsUsed: Number,
     modelVersion: String,
     rlSteps: Number,
-    schedule: [Schema.Types.Mixed],
+    schedule: { type: [Schema.Types.Mixed], default: undefined },
   },
   { collection: "native_runs", versionKey: false },
 );

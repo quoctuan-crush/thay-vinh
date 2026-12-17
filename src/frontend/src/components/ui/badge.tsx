@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "./cn";
 
-export type BadgeVariant =
+type BadgeVariant =
   "indigo" | "success" | "warning" | "sky" | "rose" | "neutral";
 
 const badgeStyles: Record<BadgeVariant, string> = {

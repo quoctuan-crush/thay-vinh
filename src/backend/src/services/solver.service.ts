@@ -5,7 +5,8 @@ import {
 } from "@nestjs/common";
 import type { ChildProcessWithoutNullStreams } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { worker, requestWorker } from "../infra/python";
+import { worker, requestIntake } from "../infra/worker";
+import { loadRegistry } from "../../../rl/src/registry";
 import { DEFAULT_CONFIG, MAX_RUNS } from "../../../shared/contracts";
 import { HistoryService } from "./history.service";
 import { SolveDto, ParseDto, ValidateDto } from "../dto/requests";
@@ -13,7 +14,6 @@ import type {
   SolveEvent,
   Save,
   Failure,
-  Intake,
   Run,
   Config,
 } from "../../../shared/contracts";
@@ -33,14 +33,15 @@ export class SolverService implements OnModuleDestroy {
   get busy() {
     return !!this.current;
   }
-  model() {
-    return requestWorker<{ ready: boolean; version?: string }>(
-      "model_status",
-      {},
-    ).catch(() => ({ ready: false, version: undefined }));
+  async model() {
+    const model = loadRegistry();
+    return {
+      ready: model.ready,
+      version: model.ready ? model.version : undefined,
+    };
   }
   intake(action: "parse" | "validate", data: ParseDto | ValidateDto) {
-    return requestWorker<Intake>("intake", { ...data, action });
+    return requestIntake({ ...data, action });
   }
   cancel() {
     const job = this.current;
@@ -98,7 +99,7 @@ export class SolverService implements OnModuleDestroy {
           failure ?? {
             type: "error",
             message:
-              "Bộ giải dừng trước khi trả kết quả. Kiểm tra Python và nhật ký.",
+              "Bộ giải dừng trước khi trả kết quả. Kiểm tra bản dựng TypeScript và nhật ký.",
           }
         );
         return;
@@ -118,7 +119,7 @@ export class SolverService implements OnModuleDestroy {
       };
       let saved = false;
       try {
-        await this.history.save(pending);
+        await this.history.save(pending, "solver");
         saved = true;
       } catch {
         /* Keep the complete payload in the window for a retry. */

@@ -30,7 +30,7 @@ export default ts.config(
     },
   },
   {
-    files: ["src/backend/src/api/**/*.ts"],
+    files: ["src/backend/src/controllers/**/*.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

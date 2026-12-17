@@ -1,4 +1,4 @@
-import { mkdtempSync, existsSync } from "node:fs";
+import { mkdtempSync, existsSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -16,6 +16,12 @@ const suite =
     ? describe
     : describe.skip;
 suite("isolated MongoDB replica set", () => {
+  const original = {
+    data: settings.data,
+    port: process.env.MONGO_PORT,
+    uri: process.env.MONGODB_URI,
+  };
+  let testFolder: string | undefined;
   let store: MongoStore, repo: HistoryRepository;
   const payload: Save = {
     action: "save",
@@ -45,7 +51,8 @@ suite("isolated MongoDB replica set", () => {
     if (!addr || typeof addr === "string") throw Error("No port");
     process.env.MONGO_PORT = String(addr.port);
     process.env.MONGODB_URI = "";
-    settings.data = mkdtempSync(join(tmpdir(), "examdesk-mongo-"));
+    testFolder = mkdtempSync(join(tmpdir(), "examdesk-mongo-"));
+    settings.data = testFolder;
     sock.close();
     await once(sock, "close");
     store = new MongoStore();
@@ -53,7 +60,25 @@ suite("isolated MongoDB replica set", () => {
     await store.connect();
   });
   afterAll(async () => {
-    await store?.onApplicationShutdown();
+    try {
+      await store?.onApplicationShutdown();
+      if (testFolder)
+        rmSync(testFolder, {
+          recursive: true,
+          force: true,
+          maxRetries: 5,
+          retryDelay: 200,
+        });
+    } finally {
+      settings.data = original.data;
+      for (const [key, value] of Object.entries({
+        MONGO_PORT: original.port,
+        MONGODB_URI: original.uri,
+      })) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
   });
   test("saves an id once and rejects conflicting retries", async () => {
     await repo.save(payload);
@@ -62,7 +87,7 @@ suite("isolated MongoDB replica set", () => {
       repo.save({ ...payload, status: "CANCELLED" }),
     ).rejects.toThrow();
     expect((await repo.list()).items).toHaveLength(1);
-    expect((await repo.load(payload.id)).runs[0].algorithm).toBe("WP");
+    expect((await repo.load(payload.id)).runs).toEqual(payload.runs);
     await repo.remove(payload.id);
     expect((await repo.list()).items).toHaveLength(0);
   });

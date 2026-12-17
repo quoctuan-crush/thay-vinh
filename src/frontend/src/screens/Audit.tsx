@@ -285,7 +285,7 @@ export function Audit() {
               <p className="max-w-2xl text-[13.5px] leading-relaxed text-slate-500 dark:text-slate-400">
                 Trạm kiểm định tự động đối chiếu cú pháp tệp CSV/DIMACS, sự
                 thống nhất mã ca – mã môn, định mức giám thị, sức chứa phòng máy
-                và các nhóm môn xung đột trước khi gọi bộ giải Python.
+                và các nhóm môn xung đột trước khi gọi bộ giải xếp lịch.
               </p>
             </div>
           </div>

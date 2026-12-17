@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { MAX_RUNS, type Save } from "../../../shared/contracts";
 import { HistoryRepository } from "../repositories/history.repository";
+import { requestVerification } from "../infra/worker";
 
 @Injectable()
 export class HistoryService {
@@ -29,7 +30,7 @@ export class HistoryService {
   remove(id: string) {
     return this.access(() => this.repo.remove(id));
   }
-  async save(data: Save) {
+  async save(data: Save, source: "solver" | "retry") {
     const { runs, status, config } = data;
     const expected = config.algorithms.length * config.seeds.length;
     if (
@@ -45,8 +46,15 @@ export class HistoryService {
         seen.has(key) ||
         !config.algorithms.includes(run.algorithm) ||
         !config.seeds.includes(run.seed) ||
-        (run.status === "SUCCEEDED" &&
-          (!Array.isArray(run.schedule) || !run.schedule.length))
+        !["SUCCEEDED", "SKIPPED", "FAILED", "TIMEOUT"].includes(run.status) ||
+        (run.status === "SUCCEEDED"
+          ? !Array.isArray(run.schedule) ||
+            !run.schedule.length ||
+            !Number.isSafeInteger(run.slotsUsed) ||
+            !Number.isFinite(run.finalPenalty)
+          : run.schedule !== undefined ||
+            run.finalPenalty !== undefined ||
+            run.slotsUsed !== undefined)
       )
         throw new BadRequestException(
           "Lượt lưu bị trùng, thiếu lịch hoặc sai cấu hình.",
@@ -61,6 +69,7 @@ export class HistoryService {
       throw new BadRequestException(
         "Trạng thái đợt không khớp với các lượt thi.",
       );
+    if (source === "retry") await requestVerification(data);
     await this.access(() => this.repo.save(data));
   }
 }

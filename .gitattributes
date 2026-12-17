@@ -1,5 +1,8 @@
 *.cmd text eol=crlf
-*.py text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mts text eol=lf
+*.MD text eol=lf
 *.js text eol=lf
 *.css text eol=lf
 *.html text eol=lf

@@ -37,26 +37,3 @@ export const settings = {
   data: path.resolve(root, process.env.EXAM_DATA || ".runtime"),
   frontend: path.resolve(root, "dist/frontend"),
 };
-export function python() {
-  const win = process.platform === "win32";
-  const venv = path.resolve(root, ".venv");
-  const local = path.join(venv, win ? "Scripts/python.exe" : "bin/python");
-  const env = {
-    ...process.env,
-    PYTHONDONTWRITEBYTECODE: "1",
-    EXAMDESK_SOLVER_THREADS: String(settings.solverThreads),
-  };
-  if (!existsSync(local)) return { exe: win ? "python" : "python3", env };
-  // Bypass the Windows venv redirector so cancel targets the worker itself.
-  if (win) {
-    const base = readFileSync(path.join(venv, "pyvenv.cfg"), "utf8")
-      .match(/^home\s*=\s*(.+)$/m)?.[1]
-      ?.trim();
-    if (base && existsSync(path.join(base, "python.exe")))
-      return {
-        exe: path.join(base, "python.exe"),
-        env: { ...env, __PYVENV_LAUNCHER__: local },
-      };
-  }
-  return { exe: local, env };
-}

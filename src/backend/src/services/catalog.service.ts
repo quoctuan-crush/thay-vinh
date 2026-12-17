@@ -1,6 +1,7 @@
 import type { Draft } from "../../../shared/contracts";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { ExportDto } from "../dto/requests";
+import { requestVerification } from "../infra/worker";
 export function cell(value: unknown) {
   let s = String(value ?? "");
   if (/^[\s\uFEFF]*[=+@-]|^[\r\t\n]/.test(s)) s = "'" + s;
@@ -53,13 +54,14 @@ export class CatalogService {
     }));
     return { courses, slots, rooms, invigilatorsPerRoom: 2 };
   }
-  csv({ catalog, run, byRoom }: ExportDto) {
+  async csv({ catalog, run, byRoom, config }: ExportDto) {
     if (
       run.status !== "SUCCEEDED" ||
       !Array.isArray(run.schedule) ||
       !run.schedule.length
     )
       throw new BadRequestException("Chưa có lịch hợp lệ.");
+    await requestVerification({ catalog, runs: [run], config });
     try {
       const courses = new Map(catalog.courses.map((c) => [c.courseId, c]));
       const times = new Map(catalog.slots.map((s) => [s.slotId, s.time]));

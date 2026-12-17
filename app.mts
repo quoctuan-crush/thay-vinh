@@ -17,10 +17,11 @@ function modified(path: string): number {
 function npm(action: "ci" | "build") {
   const args =
     action === "ci" ? ["ci", "--no-fund", "--no-audit"] : ["run", "build"];
+  const windows = process.platform === "win32";
   const result = spawnSync(
-    process.platform === "win32" ? "npm.cmd" : "npm",
-    args,
-    { stdio: "inherit", shell: process.platform === "win32" },
+    windows ? "cmd.exe" : "npm",
+    windows ? ["/d", "/c", "npm.cmd", ...args] : args,
+    { stdio: "inherit", windowsHide: true },
   );
   if (result.status !== 0) process.exit(1);
 }
@@ -34,11 +35,21 @@ if (
 if (
   !existsSync(launcher) ||
   !existsSync("dist/backend/app/main.js") ||
+  !existsSync("dist/intake/worker.js") ||
+  !existsSync("dist/solver/src/solve.js") ||
+  !existsSync("dist/solver/src/worker.js") ||
+  !existsSync("dist/solver/src/validation/check-runs.js") ||
   !existsSync("dist/frontend/index.html") ||
   modified("dist/.built") <
     Math.max(
       config,
-      modified("src"),
+      modified("app.mts"),
+      modified("src/backend"),
+      modified("src/rl"),
+      modified("src/solver"),
+      modified("src/intake"),
+      modified("src/frontend"),
+      modified("src/shared"),
       modified("node_modules/.package-lock.json"),
     )
 ) {

@@ -4,20 +4,18 @@
 
 ## Kiểm thử tự động
 
-Từ thư mục gốc, dùng cùng trình thông dịch Python như lúc khởi động. Nếu dùng môi trường ảo, thay `python` bằng `.\.venv\Scripts\python.exe`.
+Dùng Node.js từ 22.12 và npm. Chạy các lệnh sau tại thư mục gốc.
 
 ```powershell
-python -m pip install -r requirements.txt
 npm ci
 npm run lint
-npm run build
+npm run build:ui
 npm test
-python -B -X utf8 -m unittest discover -s src/backend/tests -v
 ```
 
-Mốc đối chiếu ngày 16/12/2026 gồm 49 bài unittest, 27 bài Jest và 14 bài Vitest. Cần Node.js từ 22.12, Python từ 3.11, mongod cho nhóm giao dịch và PyTorch để kiểm tra đối chiếu mô hình. Kiểm tra số bài bỏ qua nếu thiếu hai thành phần sau. Bộ thử MongoDB tạo thư mục và cổng riêng.
+Mốc đối chiếu gồm 117 bài Jest (gồm 21 bài nhập liệu) và 23 bài Vitest. Cần Node.js từ 22.12 và mongod cho nhóm giao dịch. Lệnh `npm test` tự biên dịch lại mã phía máy chủ, bộ nhập liệu, bộ giải và Deep RL trước khi chạy Jest. Dùng `npm run build:ui` để kiểm tra thêm bản đóng gói React. Bộ thử MongoDB tạo thư mục và cổng riêng.
 
-Để đánh giá lại chính sách đi kèm, chạy `python -B -X utf8 -m scripts.ml.evaluation.compare`. Kết quả ghi vào `scripts/ml/artifacts/test-report.json`. Khi chỉ đo mô hình hiện hành, giữ nguyên manifest và trọng số.
+Để đánh giá lại chính sách đi kèm, chạy `npm run rl:evaluate`. Kết quả ghi vào `scripts/ml/artifacts/test-report.json`. Khi chỉ đo mô hình hiện hành, giữ nguyên manifest và trọng số.
 
 
 ## Kiểm tra các thay đổi ở React và NestJS
@@ -51,7 +49,7 @@ Muốn kiểm tra HTTP bằng công cụ tự động, thay lệnh cuối bằng
 | A02 | Tiếp tục với cấu hình mặc định | DSATUR, WP, seed 17 và 31, tổng cộng 4 lượt |
 | A03 | Bấm chạy, quan sát bộ đếm | Không tạo hai đợt do bấm đúp, bộ đếm đạt 4/4 |
 | A04 | Kiểm tra lịch | Toán và Web khác ca, hai môn máy dùng phòng máy đúng thời điểm |
-| A05 | Bật RL và chạy lại | Chỉ nhận đề xuất khi hợp lệ và giảm điểm. Mô hình hiện hành cho 5 điểm ở bộ mẫu với DSATUR seed 17 |
+| A05 | Bật RL và chạy lại | Chỉ nhận đề xuất khi hợp lệ và giảm điểm. Kiểm tra giao diện hiển thị TensorFlow.js, lịch sử có phiên bản mô hình và 5 điểm ở bộ mẫu với DSATUR seed 17 |
 | A06 | Xuất hai CSV | 6 dòng môn, 7 dòng phân phòng, tổng 202 người được phân theo lượt đăng ký |
 | A07 | Mở lại cửa sổ hoặc tải lại rồi vào Lịch sử | Mở được đợt đã lưu và xuất lại lịch |
 | A08 | Dùng hai môn và dữ liệu mục 07.5, ép cả hai vào C1 | Báo SHARED_FIXED_SLOT |
@@ -59,7 +57,7 @@ Muốn kiểm tra HTTP bằng công cụ tự động, thay lệnh cuối bằng
 | A10 | Mở phiên thử với thư mục mô hình trống | Có thể chạy bộ giải gốc, lựa chọn RL không sẵn sàng |
 | A11 | Mô phỏng lỗi lưu trên kho thử | Còn kết quả để xuất, có nút lưu lại và không nhân đôi cùng mã |
 | A12 | Xóa riêng đợt thử đã chọn | Các đợt khác vẫn mở được, lịch cũ được bảo vệ |
-| A13 | Mở lưu đồ, kéo, thu phóng, tìm `solve.py` ở trang cấu trúc | Có thể đi từ bước W1 tới tệp và quay lại |
+| A13 | Mở lưu đồ, kéo, thu phóng, tìm `solve.ts` ở trang cấu trúc | Có thể đi từ bước W1 tới tệp và quay lại |
 
 Chỉ thực hiện các thử nghiệm xóa, cố tình làm gián đoạn và thay cấu hình trên dữ liệu thử.
 
@@ -67,7 +65,7 @@ Chỉ thực hiện các thử nghiệm xóa, cố tình làm gián đoạn và 
 
 | Mục ghi nhận | Giá trị cần lưu |
 |---|---|
-| Môi trường | Phiên bản mã, hệ điều hành, Python, MongoDB và phiên bản mô hình |
+| Môi trường | Phiên bản mã, hệ điều hành, Node.js, MongoDB và phiên bản mô hình |
 | Đầu vào | Số môn, số người, số đăng ký, số ca, phòng, cặp xung đột |
 | Cấu hình | Thuật toán, seed, giới hạn, trọng số, số bước RL |
 | Kết quả | Số lượt đạt, số ca, điểm trước và sau, thời gian, trạng thái lưu |

@@ -5,7 +5,7 @@ import { dmy } from "../../entities/format";
 import { Badge } from "./badge";
 import { cn } from "./cn";
 
-export interface SlotMetric {
+interface SlotMetric {
   slotId: string;
   date: string;
   time: string;
@@ -70,7 +70,7 @@ export function computeSlotMetrics(
     });
 }
 
-export interface PenaltyBreakdownItem {
+interface PenaltyBreakdownItem {
   label: string;
   weight: number;
   count: number;
