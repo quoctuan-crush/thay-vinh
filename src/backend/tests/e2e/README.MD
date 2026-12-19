@@ -2,8 +2,6 @@
 
 # src/backend/tests/e2e/
 
-## Chức năng
-
 Kiểm tra các tuyến HTTP từ khi nhận yêu cầu đến khi trả dữ liệu cho giao diện.
 
 ## Cấu trúc thư mục

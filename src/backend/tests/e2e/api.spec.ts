@@ -1,11 +1,11 @@
-import { createApp } from "../../app/main";
+import { createApp } from "../../src/main";
 import { NestExpressApplication } from "@nestjs/platform-express";
-import { MongoStore } from "../../src/infra/mongo";
-import { SolverService } from "../../src/services/solver.service";
-import { HistoryRepository } from "../../src/repositories/history.repository";
-import { CatalogService } from "../../src/services/catalog.service";
-import { solve } from "../../../solver/src/algorithms/registry";
-import { prepare } from "../../../solver/src/problem";
+import { MongoStore } from "../../src/infrastructure/database/mongo.service";
+import { SchedulingService } from "../../src/modules/scheduling/scheduling.service";
+import { HistoryRepository } from "../../src/modules/history/history.repository";
+import { CatalogService } from "../../src/modules/catalog/catalog.service";
+import { solve } from "../../../engine/src/scheduling/algorithms/registry";
+import { prepare } from "../../../engine/src/scheduling/problem";
 import type { Catalog, Intake, Result } from "../../../shared/contracts";
 
 let app: NestExpressApplication, url: string;
@@ -250,7 +250,7 @@ test("streams 4 results, retries after disconnection and exports both formats", 
   }
 });
 test("uses the same verified TensorFlow.js version for every run in the batch", async () => {
-  const service = app.get(SolverService);
+  const service = app.get(SchedulingService);
   const previous = process.env.RL_MODEL_DIR;
   process.env.RL_MODEL_DIR = "config/registry";
   try {
@@ -279,7 +279,7 @@ test("uses the same verified TensorFlow.js version for every run in the batch", 
   }
 });
 test("rejects a concurrent batch, then cancels the actual Node.js solver process", async () => {
-  const service = app.get(SolverService);
+  const service = app.get(SchedulingService);
   const stream = service.solve({
     catalog,
     config: {
@@ -305,7 +305,7 @@ test("rejects a concurrent batch, then cancels the actual Node.js solver process
 });
 
 test("rejects invalid nested config before scheduling or opening a stream", async () => {
-  const solve = jest.spyOn(app.get(SolverService), "solve");
+  const solve = jest.spyOn(app.get(SchedulingService), "solve");
   try {
     for (const config of [
       { algorithms: ["NOPE"] },
@@ -406,4 +406,24 @@ test("publishes nested scheduling DTOs to the API explorer", async () => {
   expect(schemas.CatalogDto.required).toEqual(
     expect.arrayContaining(["courses", "slots", "rooms"]),
   );
+});
+
+test("checks all penalty counts on export but accepts an older run without them", async () => {
+  const weights = [10, 3, 5, 4];
+  const run = solve(prepare({ ...catalog, weights }), "DSATUR", 17, 5000);
+  expect(run.penaltyBreakdown).toBeDefined();
+  const legacy = { ...run };
+  delete legacy.penaltyBreakdown;
+  expect(
+    (await post("export/csv", { catalog, run: legacy, config: { weights } }))
+      .status,
+  ).toBe(200);
+  const altered = {
+    ...run,
+    penaltyBreakdown: { ...run.penaltyBreakdown, adjacent: -1 },
+  };
+  expect(
+    (await post("export/csv", { catalog, run: altered, config: { weights } }))
+      .status,
+  ).toBe(400);
 });

@@ -2,13 +2,12 @@
 
 # src/frontend/src/services/
 
-## Chức năng
-
-Chuyển dữ liệu biểu mẫu thành yêu cầu HTTP và đọc phản hồi từ máy chủ.
+Gửi HTTP và giải mã sự kiện NDJSON cho các nhóm tính năng.
 
 ## Cấu trúc thư mục
 
 | Thành phần | Chức năng |
 |---|---|
-| [`api.ts`](api.ts) | Dùng `fetch` gọi các đường dẫn dưới `/api/`, xử lý lỗi, đọc tiến độ và tải CSV. |
-| [`catalog.ts`](catalog.ts) | `prepare()` kiểm tra bản nháp, chuẩn hóa ca và phòng rồi yêu cầu kiểm tra môn. `imported()` ghép dữ liệu từ tệp vào bản nháp. |
+| [`api.ts`](api.ts) | Tập hợp các phương thức API của từng tính năng thành một đối tượng. |
+| [`http-client.ts`](http-client.ts) | Gọi fetch, mã hóa JSON và chuyển phản hồi HTTP lỗi thành ApiError. |
+| [`stream.ts`](stream.ts) | Giải mã từng đoạn UTF-8 và ghép các dòng NDJSON thành sự kiện. |

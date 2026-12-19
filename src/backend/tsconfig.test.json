@@ -6,8 +6,6 @@
   },
   "include": [
     "tests/**/*.ts",
-    "../intake/tests/**/*.ts",
-    "../solver/tests/**/*.ts",
-    "../rl/tests/**/*.ts"
+    "../engine/tests/**/*.ts"
   ]
 }

@@ -1,5 +1,4 @@
-type ClassValue =
-  string | number | boolean | null | undefined | ClassValue[];
+type ClassValue = string | number | boolean | null | undefined | ClassValue[];
 
 export function cn(...inputs: ClassValue[]): string {
   const classes: string[] = [];

@@ -4,10 +4,16 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { once } from "node:events";
 import { spawnSync } from "node:child_process";
-import { HistoryRepository } from "../../src/repositories/history.repository";
-import { initializeHistory, models } from "../../src/schemas/history";
-import { MongoStore, mongoPath } from "../../src/infra/mongo";
-import { settings } from "../../src/infra/settings";
+import { HistoryRepository } from "../../src/modules/history/history.repository";
+import {
+  initializeHistory,
+  models,
+} from "../../src/modules/history/history.schema";
+import {
+  MongoStore,
+  mongoPath,
+} from "../../src/infrastructure/database/mongo.service";
+import { settings } from "../../src/config/settings";
 import type { Save } from "../../../shared/contracts";
 
 const suite =

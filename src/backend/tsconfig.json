@@ -8,7 +8,7 @@
     "skipLibCheck": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
-    "rootDir": "..",
+    "rootDir": "../..",
     "outDir": "../../dist",
     "sourceMap": true,
     "types": [
@@ -19,12 +19,9 @@
     "noUnusedLocals": true
   },
   "include": [
-    "app/**/*.ts",
     "src/**/*.ts",
-    "../rl/src/**/*.ts",
-    "../solver/src/**/*.ts",
     "../shared/**/*.ts",
-    "../intake/*.ts",
-    "../intake/parsers/**/*.ts"
+    "../engine/src/**/*.ts",
+    "../../scripts/tools/**/*.ts"
   ]
 }

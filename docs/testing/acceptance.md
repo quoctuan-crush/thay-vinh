@@ -1,6 +1,6 @@
 # Kiểm thử và nghiệm thu ExamDesk
 
-[Đọc báo cáo và kết quả đo](../REPORT.md#muc-12) · [Mở lưu đồ](../legacy/luong-xep-lich-thi.html) · [Xử lý lỗi lưu](../operations/recovery.md)
+[Đọc báo cáo và kết quả đo](../REPORT.md#muc-12) · [Mở lưu đồ](../architecture/luong-xep-lich-thi.html) · [Xử lý lỗi lưu](../operations/recovery.md)
 
 ## Kiểm thử tự động
 
@@ -8,12 +8,10 @@ Dùng Node.js từ 22.12 và npm. Chạy các lệnh sau tại thư mục gốc.
 
 ```powershell
 npm ci
-npm run lint
-npm run build:ui
-npm test
+npm run check
 ```
 
-Mốc đối chiếu gồm 121 bài Jest (gồm 21 bài nhập liệu) và 24 bài Vitest. Cần Node.js từ 22.12 và mongod cho nhóm giao dịch. Lệnh `npm test` tự biên dịch lại mã phía máy chủ, bộ nhập liệu, bộ giải và Deep RL trước khi chạy Jest. Dùng `npm run build:ui` để kiểm tra thêm bản đóng gói React. Bộ thử MongoDB tạo thư mục và cổng riêng.
+Lệnh `npm run check` kiểm tra ESLint, kiểu TypeScript, bản dựng React và chạy Jest, Vitest. Mốc đối chiếu gồm 125 bài Jest (gồm 24 bài nhập liệu và quy tắc chung) và 26 bài Vitest. Cần Node.js từ 22.12 và mongod cho nhóm giao dịch. Lệnh `npm test` tự biên dịch lại mã phía máy chủ, bộ nhập liệu, bộ giải và Deep RL trước khi chạy Jest. Dùng `npm run build:ui` để kiểm tra thêm bản đóng gói React. Bộ thử MongoDB tạo thư mục và cổng riêng.
 
 Để đánh giá lại chính sách đi kèm, chạy `npm run rl:evaluate`. Kết quả ghi vào `scripts/ml/artifacts/test-report.json`. Khi chỉ đo mô hình hiện hành, giữ nguyên manifest và trọng số.
 
@@ -57,7 +55,7 @@ Muốn kiểm tra HTTP bằng công cụ tự động, thay lệnh cuối bằng
 | A10 | Mở phiên thử với thư mục mô hình trống | Có thể chạy bộ giải gốc, lựa chọn RL không sẵn sàng |
 | A11 | Mô phỏng lỗi lưu trên kho thử | Còn kết quả để xuất, có nút lưu lại và không nhân đôi cùng mã |
 | A12 | Xóa riêng đợt thử đã chọn | Các đợt khác vẫn mở được. Thiếu lượt hoặc sai mã liên kết sẽ hủy giao dịch |
-| A13 | Mở lưu đồ, kéo, thu phóng, tìm `solve.ts` ở trang cấu trúc | Có thể đi từ bước W1 tới tệp và quay lại |
+| A13 | Mở lưu đồ, kéo, thu phóng, tìm `solve-batch.ts` ở trang cấu trúc | Có thể đi từ bước W1 tới tệp và quay lại |
 | A14 | Mở kho thử mới rồi lưu đợt A02 | Ban đầu chỉ có `native_history` và `native_runs` rỗng. Sau khi lưu có 1 đợt và 4 lượt cùng `batchId`, thứ tự 0 đến 3 |
 | A15 | Chọn **Lịch sử đã lưu → Dữ liệu** ở đợt A09 | Xem được mã, đầu vào và cấu hình kể cả khi chưa có lịch. Bản nháp đang nhập vẫn còn |
 | A16 | Mở đầu báo cáo HTML và lần lượt chọn 9 chặng | Liên kết ở mỗi chặng mở đúng ô trong lưu đồ và đúng mục báo cáo |

@@ -2,8 +2,6 @@
 
 # src/frontend/tests/
 
-## Chức năng
-
 Kiểm tra thao tác trên giao diện, định dạng dữ liệu, biểu đồ và thông báo lỗi.
 
 ## Cấu trúc thư mục

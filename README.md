@@ -2,11 +2,18 @@
 
 ExamDesk giúp cán bộ khảo thí xếp ca cho các môn có sinh viên chung, phân phòng đủ chỗ và so sánh các phương án. Ứng dụng chạy cục bộ trên Windows. Giao diện, máy chủ, bộ giải và Deep RL đều dùng TypeScript.
 
-**[Báo cáo kỹ thuật](docs/REPORT.md) · [Báo cáo HTML](docs/REPORT.html) · [Bản Word](docs/REPORT.docx) · [Lưu đồ 48 bước](docs/legacy/luong-xep-lich-thi.html) · [Kiểm thử](docs/testing/acceptance.md)**
+**[Báo cáo kỹ thuật](docs/REPORT.md) · [Báo cáo HTML](docs/REPORT.html) · [Bản Word](docs/REPORT.docx) · [Lưu đồ 48 bước](docs/architecture/luong-xep-lich-thi.html) · [Kiểm thử](docs/testing/acceptance.md)**
 
 > Để kéo, phóng to hoặc chọn từng bước trên lưu đồ, mở `docs/REPORT.html` trong trình duyệt từ thư mục dự án. Giữ nguyên cấu trúc thư mục để các liên kết tới mã nguồn hoạt động.
 
-## Chức năng
+## Bắt đầu với ExamDesk
+
+| Bạn muốn tìm | Thư mục | Điểm bắt đầu |
+|---|---|---|
+| Giao diện và thao tác | [frontend](src/frontend/README.MD) | `main.tsx` → `App` → `Layout` → `features` |
+| Endpoint và dữ liệu lưu | [backend](src/backend/README.MD) | `main.ts` → `AppModule` → `modules` |
+| Xếp ca, phòng và Deep RL | [engine](src/engine/README.MD) | `runtime/solve-batch.ts` → `scheduling` → `rl` |
+| Hợp đồng và công thức | [shared](src/shared/README.MD) | `contracts`, `validation`, `constants`, `penalty.ts` |
 
 ### Chạy thử trên Windows
 
@@ -20,12 +27,12 @@ ExamDesk giúp cán bộ khảo thí xếp ca cho các môn có sinh viên chung
 
 | Chặng | Dữ liệu đi đâu? | Điểm vào trong mã |
 |---|---|---|
-| Nhập và kiểm tra | React chuẩn hóa ca, phòng. NestJS chuyển bảng môn cho bộ nhập liệu kiểm tra đăng ký. | [useExam.ts](src/frontend/src/hooks/useExam.ts) · [intake](src/intake/README.MD) |
-| Gửi yêu cầu | React gửi đầu vào `catalog` và cấu hình `config` qua `POST /api/solve/stream`. | [api.ts](src/frontend/src/services/api.ts) · [SchedulingController](src/backend/src/controllers/scheduling.controller.ts) |
-| Tạo đợt | NestJS kiểm tra đầu vào, tạo mã đợt và gửi bản chụp cho tiến trình Node.js qua `stdin`. | [SolverService](src/backend/src/services/solver.service.ts) |
-| Xếp lịch | Bộ giải dựng đồ thị xung đột, chia lượt cho các luồng, xếp ca, phân phòng và kiểm định. Nếu bật RL, mô hình TensorFlow.js đề xuất thay đổi. Chỉ nhận lịch hợp lệ có điểm phạt thấp hơn. | [solve.ts](src/solver/src/solve.ts) · [optimize.ts](src/solver/src/rl_policy/optimize.ts) |
-| Báo tiến độ | Bộ giải ghi sự kiện ra `stdout`. NestJS gửi từng dòng JSON qua cùng phản hồi HTTP. React cập nhật tiến độ ngay khi nhận được. | [worker.ts](src/backend/src/infra/worker.ts) · [useExam.ts](src/frontend/src/hooks/useExam.ts) |
-| Lưu và trả kết quả | NestJS thử ghi đợt và các lượt trong cùng giao dịch MongoDB. React nhận lịch cùng trạng thái lưu. Nếu lưu lỗi, giữ cửa sổ mở, xuất CSV và thử lưu lại. | [HistoryRepository](src/backend/src/repositories/history.repository.ts) · [History.tsx](src/frontend/src/screens/History.tsx) |
+| Nhập và kiểm tra | React chuẩn hóa ca, phòng. NestJS chuyển bảng môn cho bộ nhập liệu kiểm tra đăng ký. | [navigate.ts](src/frontend/src/app/navigate.ts) · [intake](src/engine/src/intake/README.MD) |
+| Gửi yêu cầu | React gửi đầu vào `catalog` và cấu hình `config` qua `POST /api/solve/stream`. | [api.ts](src/frontend/src/services/api.ts) · [SchedulingController](src/backend/src/modules/scheduling/scheduling.controller.ts) |
+| Tạo đợt | NestJS kiểm tra đầu vào, tạo mã đợt và gửi bản chụp cho tiến trình Node.js qua `stdin`. | [SchedulingService](src/backend/src/modules/scheduling/scheduling.service.ts) |
+| Xếp lịch | Bộ giải dựng đồ thị xung đột, chia lượt cho các luồng, xếp ca, phân phòng và kiểm định. Nếu bật RL, mô hình TensorFlow.js đề xuất thay đổi. Chỉ nhận lịch hợp lệ có điểm phạt thấp hơn. | [solve-batch.ts](src/engine/src/runtime/solve-batch.ts) · [optimize.ts](src/engine/src/rl/inference/optimize.ts) |
+| Báo tiến độ | Bộ giải ghi sự kiện ra `stdout`. NestJS gửi từng dòng JSON qua cùng phản hồi HTTP. React cập nhật tiến độ ngay khi nhận được. | [engine-client.service.ts](src/backend/src/infrastructure/engine/engine-client.service.ts) · [useScheduling.ts](src/frontend/src/features/scheduling/useScheduling.ts) |
+| Lưu và trả kết quả | NestJS thử ghi đợt và các lượt trong cùng giao dịch MongoDB. React nhận lịch cùng trạng thái lưu. Nếu lưu lỗi, giữ cửa sổ mở, xuất CSV và thử lưu lại. | [HistoryRepository](src/backend/src/modules/history/history.repository.ts) · [HistoryPage.tsx](src/frontend/src/features/history/HistoryPage.tsx) |
 
 **Đọc đúng kết quả.** `4/4` nghĩa là cả bốn lượt đã xử lý xong. `status` cho biết đợt có lịch hợp lệ hay đã dừng hoặc thất bại. `saved` cho biết MongoDB đã xác nhận lưu hay chưa.
 
@@ -46,6 +53,8 @@ Chạy từ thư mục gốc sau khi cài các gói npm. Nếu mới tải mã v
 
 | Lệnh | Mục đích |
 |---|---|
+| `npm run check` | Chạy cùng quy trình với GitHub Actions, gồm ESLint, kiểm tra kiểu, dựng giao diện và toàn bộ kiểm thử |
+| `npm run typecheck` | Kiểm tra mã nguồn và các tệp kiểm thử TypeScript |
 | `npm run lint` | Kiểm tra mã bằng ESLint |
 | `npm run build` | Biên dịch TypeScript và đóng gói React bằng Vite |
 | `npm test` | Chạy Jest và Vitest. Nhóm tích hợp dùng MongoDB tạm |
@@ -61,7 +70,7 @@ Chạy từ thư mục gốc sau khi cài các gói npm. Nếu mới tải mã v
 | [`.github/`](.github/README.MD) | Chứa cấu hình tự động kiểm tra dự án trên GitHub. |
 | [`config/`](config/README.MD) | Chứa tham số huấn luyện, cách chia dữ liệu và các phiên bản mô hình RL. |
 | [`docs/`](docs/README.MD) | Tập hợp báo cáo kiến trúc, lưu đồ, tài liệu vận hành và tiêu chí nghiệm thu. |
-| [`scripts/`](scripts/README.MD) | Chứa công cụ dừng phiên và thư mục kết quả thực nghiệm. |
+| [`scripts/`](scripts/README.MD) | Quản lý phiên cục bộ, công cụ dòng lệnh và kết quả thực nghiệm. |
 | [`src/`](src/README.MD) | Mã TypeScript của React, NestJS, nhập liệu, chín thuật toán xếp lịch và Deep RL. |
 | [`.env.example`](.env.example) | Mẫu biến môi trường cho kết nối cơ sở dữ liệu và đường dẫn dữ liệu. |
 | [`.gitattributes`](.gitattributes) | Quy định cách Git xử lý định dạng và ký tự xuống dòng. |

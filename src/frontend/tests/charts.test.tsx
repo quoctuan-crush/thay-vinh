@@ -2,12 +2,11 @@
 import { afterEach, expect, test } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { Batch } from "../../shared/contracts";
-import { Results, Compare } from "../src/screens/Results";
-import {
-  computePenaltyBreakdown,
-  computeSlotMetrics,
-} from "../src/components/ui";
-import { current, reset } from "../src/entities/store";
+import { Results } from "../src/features/results/ResultsPage";
+import { Compare } from "../src/features/results/ComparePage";
+import { computeSlotMetrics } from "../src/features/results/charts/SlotLoadChart";
+import { penaltyItems } from "../src/features/results/charts/RoomAndPenaltyVisual";
+import { current, reset } from "../src/store/exam.store";
 
 afterEach(() => {
   cleanup();
@@ -107,6 +106,12 @@ const sampleBatch: Batch = {
       optimization: "RL_APPLIED",
       baselinePenalty: 25,
       finalPenalty: 11,
+      penaltyBreakdown: {
+        adjacent: 1,
+        sameDay: 1,
+        extraRooms: 1,
+        extraBuildings: 1,
+      },
       slotsUsed: 2,
       elapsedMs: 42,
       schedule: [
@@ -155,7 +160,7 @@ const sampleBatch: Batch = {
   ],
 };
 
-test("computes slot load metrics and 4-component penalty breakdown accurately", () => {
+test("shows weighted engine counts alongside slot metrics", () => {
   const schedule = sampleBatch.runs[0].schedule!;
   const slotMetrics = computeSlotMetrics(sampleBatch.catalog, schedule);
   expect(slotMetrics).toHaveLength(3);
@@ -163,9 +168,8 @@ test("computes slot load metrics and 4-component penalty breakdown accurately", 
   expect(slotMetrics[0].openedCapacity).toBe(60);
   expect(slotMetrics[2].enrolled).toBe(0);
 
-  const penalties = computePenaltyBreakdown(
-    sampleBatch.catalog,
-    schedule,
+  const penalties = penaltyItems(
+    sampleBatch.runs[0],
     sampleBatch.config.weights,
   );
   // 1 shared student in C1 & C2 on same day (adjacent=1 -> 3, sameDay=1 -> 1) + 1 extra room (5) + 1 extra building (2) = 11
@@ -198,4 +202,10 @@ test("Compare renders grouped penalty/slots chart and runtime bars", () => {
   fireEvent.click(screen.getByRole("button", { name: "WP #17" }));
   expect(current().view).toBe("results");
   expect(current().selected).toBe(1);
+});
+
+test("legacy runs keep only the recorded penalty", () => {
+  expect(penaltyItems(sampleBatch.runs[1], sampleBatch.config.weights)).toEqual(
+    [],
+  );
 });

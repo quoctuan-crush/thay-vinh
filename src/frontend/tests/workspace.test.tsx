@@ -3,10 +3,10 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DEFAULT_CONFIG } from "../../shared/contracts";
-import { History } from "../src/screens/History";
-import { Layout } from "../src/components/Layout";
+import { History } from "../src/features/history/HistoryPage";
+import { Layout } from "../src/app/Layout";
 import { api } from "../src/services/api";
-import { current, reset, go, update } from "../src/entities/store";
+import { current, reset, go, update } from "../src/store/exam.store";
 
 afterEach(() => {
   cleanup();

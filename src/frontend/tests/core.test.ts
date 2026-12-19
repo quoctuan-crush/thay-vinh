@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { iso, dmy, parseSeeds, classify } from "../src/entities/format";
+import { iso, dmy, parseSeeds, classify } from "../src/utils/format";
 import { api, readEvents } from "../src/services/api";
 import {
   edit,
@@ -8,8 +8,8 @@ import {
   emptyCourse,
   emptyRoom,
   update,
-} from "../src/entities/store";
-import { prepare } from "../src/services/catalog";
+} from "../src/store/exam.store";
+import { prepare } from "../src/features/catalog/catalog.service";
 test("leap years round-trip", () => {
   expect(iso("01/01/0000")).toBe("");
   expect(iso("29/02/2027")).toBe("");

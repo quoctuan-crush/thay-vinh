@@ -2,8 +2,6 @@
 
 # src/backend/tests/integration/
 
-## Chức năng
-
 Kiểm tra thao tác ghi, đọc và xóa lịch sử trên MongoDB riêng cho kiểm thử.
 
 ## Cấu trúc thư mục

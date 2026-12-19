@@ -1,11 +1,13 @@
-import { CatalogService, cell } from "../../src/services/catalog.service";
-import { localPort } from "../../src/infra/mongo";
-import { digest } from "../../src/repositories/history.repository";
+import { cell } from "../../src/modules/export/export.service";
+import { EngineClient } from "../../src/infrastructure/engine/engine-client.service";
+import { CatalogService } from "../../src/modules/catalog/catalog.service";
+import { localPort } from "../../src/infrastructure/database/mongo.service";
+import { digest } from "../../src/modules/history/history.repository";
 import { DEFAULT_CONFIG, type Save } from "../../../shared/contracts";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { port } from "../../src/infra/settings";
+import { port } from "../../src/config/settings";
 describe("Desktop settings", () => {
   test.each([0, 65536, "1e3", "123.5"])("rejects invalid port %s", (v) =>
     expect(() => port(v)).toThrow(),
@@ -52,7 +54,7 @@ test("retry digest ignores field order, preserves changes", () => {
   expect(digest(first)).not.toBe(digest(second));
 });
 test("sample preserves registration and resource counts", () => {
-  const sample = new CatalogService().sample();
+  const sample = new CatalogService(new EngineClient()).sample();
   const ids = sample.courses.flatMap((c) => c.studentIds.split(", "));
   expect([
     sample.courses.length,

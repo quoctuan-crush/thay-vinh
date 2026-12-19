@@ -24,9 +24,9 @@ Cần **Node.js 22.12 trở lên**, npm và **MongoDB Server** có `mongod.exe`.
 |---|---|---|
 | 1. Nhập dữ liệu | [React](../src/frontend/README.MD) | Nhận dữ liệu từ bảng hoặc tệp CSV. Khi bạn bấm **Tiếp tục xếp lịch**, giao diện chuẩn hóa ca và phòng rồi gửi danh sách môn cho máy chủ kiểm tra. |
 | 2. Tạo đợt | [NestJS](../src/backend/README.MD) | Nhận dữ liệu và cấu hình qua `POST /api/solve/stream`, kiểm tra yêu cầu và chuyển từng đợt cho bộ giải. |
-| 3. Xếp lịch | [Bộ giải TypeScript](../src/solver/README.MD) | Dựng đồ thị xung đột, xếp ca, phân phòng và kiểm định từng phương án. |
-| 4. Tối ưu nếu bật | [Double DQN với TensorFlow.js](../src/rl/README.MD) | Đề xuất thay đổi cho lịch gốc. Bộ giải chỉ nhận lịch mới nếu vẫn hợp lệ và có điểm phạt thấp hơn. |
-| 5. Trả kết quả | [NestJS và MongoDB](../src/backend/src/repositories/README.MD) | NestJS gửi tiến độ về React trong lúc giải. Khi có kết quả, máy chủ thử lưu đợt và các lượt chạy rồi trả lịch kèm trạng thái lưu. |
+| 3. Xếp lịch | [Bộ giải TypeScript](../src/engine/src/scheduling/README.MD) | Dựng đồ thị xung đột, xếp ca, phân phòng và kiểm định từng phương án. |
+| 4. Tối ưu nếu bật | [Double DQN với TensorFlow.js](../src/engine/src/rl/README.MD) | Đề xuất thay đổi cho lịch gốc. Bộ giải chỉ nhận lịch mới nếu vẫn hợp lệ và có điểm phạt thấp hơn. |
+| 5. Trả kết quả | [NestJS và MongoDB](../src/backend/src/modules/history/README.MD) | NestJS gửi tiến độ về React trong lúc giải. Khi có kết quả, máy chủ thử lưu đợt và các lượt chạy rồi trả lịch kèm trạng thái lưu. |
 
 Deep RL mặc định tắt. Để so sánh, hãy giữ nguyên dữ liệu, thuật toán và seed, mở **Nâng cao**, bật **Tối ưu bằng Deep RL** rồi chạy lại. Đối chiếu cả điểm phạt và thời gian chạy.
 
@@ -36,12 +36,12 @@ Deep RL mặc định tắt. Để so sánh, hãy giữ nguyên dữ liệu, thu
 
 Thư mục [`.github/workflows/`](workflows/README.MD) chứa [`ci.yml`](workflows/ci.yml), tệp cấu hình GitHub Actions của ExamDesk. Quy trình chạy khi đẩy mã, khi có sự kiện pull request hoặc khi được khởi chạy thủ công.
 
-Trên Windows Server 2022 với Node.js 24, GitHub Actions chạy lần lượt các lệnh sau.
+Trên Windows Server 2022 với Node.js 24, GitHub Actions chạy `npm ci` rồi `npm run check`. Lệnh kiểm tra gồm bốn bước dưới đây.
 
 | Lệnh | Mục đích |
 |---|---|
-| `npm ci` | Cài các gói theo phiên bản trong `package-lock.json`. |
 | `npm run lint` | Kiểm tra mã bằng ESLint. |
+| `npm run typecheck` | Kiểm tra kiểu TypeScript trong ứng dụng và các bài kiểm thử. |
 | `npm run build:ui` | Kiểm tra kiểu TypeScript và đóng gói giao diện React bằng Vite. |
 | `npm test` | Biên dịch phía máy chủ, chạy Jest cho NestJS, bộ nhập liệu, bộ giải và Deep RL, sau đó chạy Vitest cho giao diện. |
 

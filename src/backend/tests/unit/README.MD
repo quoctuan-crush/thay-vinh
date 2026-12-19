@@ -2,8 +2,6 @@
 
 # src/backend/tests/unit/
 
-## Chức năng
-
 Kiểm tra từng hàm xử lý dữ liệu của máy chủ.
 
 ## Cấu trúc thư mục

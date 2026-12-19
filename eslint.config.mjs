@@ -14,14 +14,19 @@ export default ts.config(
     },
   },
   {
-    files: ["src/frontend/src/{screens,components}/**/*.tsx"],
+    files: ["src/frontend/src/**/*.tsx"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
-              group: ["**/services/**"],
+              group: [
+                "**/services/**",
+                "**/*.api",
+                "**/backend/**",
+                "**/engine/**",
+              ],
               message: "Gọi API qua hook để quản lý trạng thái và lỗi.",
             },
           ],
@@ -30,14 +35,14 @@ export default ts.config(
     },
   },
   {
-    files: ["src/backend/src/controllers/**/*.ts"],
+    files: ["src/backend/src/modules/**/*.controller.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
-              group: ["**/repositories/**", "**/infra/**", "mongoose"],
+              group: ["**/*.repository", "**/infrastructure/**", "mongoose"],
               message: "Controller gọi service để xử lý dữ liệu.",
             },
           ],
@@ -46,7 +51,63 @@ export default ts.config(
     },
   },
   {
+    files: ["src/engine/src/**/*.ts"],
     rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            "**/backend/**",
+            "**/frontend/**",
+            "@nestjs/*",
+            "react",
+            "mongoose",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/frontend/src/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: ["**/backend/**", "**/engine/**"] },
+      ],
+    },
+  },
+  {
+    files: ["src/shared/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            "**/backend/**",
+            "**/frontend/**",
+            "**/engine/**",
+            "@nestjs/*",
+            "react",
+            "mongoose",
+            "node:*",
+            "@tensorflow/*",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/backend/src/modules/**/*.service.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: ["**/frontend/**", "**/engine/src/**"] },
+      ],
+    },
+  },
+  {
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_" },

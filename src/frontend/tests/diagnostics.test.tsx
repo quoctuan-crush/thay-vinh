@@ -2,16 +2,22 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Layout } from "../src/components/Layout";
+import { Layout } from "../src/app/Layout";
 import { api } from "../src/services/api";
-import { current, emptyDraft, go, reset, update } from "../src/entities/store";
+import {
+  current,
+  emptyDraft,
+  go,
+  reset,
+  update,
+} from "../src/store/exam.store";
 import {
   autoFixDraft,
   autoFixStagedFile,
   inspectDraft,
   inspectStagedFiles,
   parseFilePreview,
-} from "../src/entities/diagnostics";
+} from "../src/features/validation/diagnostics";
 
 afterEach(() => {
   cleanup();
@@ -189,4 +195,26 @@ test("Sources and dedicated Audit workspace inspect errors and jump seamlessly",
   fireEvent.click(screen.getByText("Trạm kiểm tra dữ liệu"));
   expect(current().view).toBe("audit");
   expect(screen.getByText(/Phát hiện/)).toBeTruthy();
+});
+
+test("retains accents and recognizes the same lecturer across Unicode forms", () => {
+  const draft = {
+    courses: ["Lan", "Lân"].map((lecturer, i) => ({
+      courseId: "M" + i,
+      lecturer,
+      name: "Môn " + i,
+      studentIds: "",
+      conflictIds: "",
+      enrolled: "1",
+      durationMinutes: "90",
+      requireLab: false,
+      allowedSlotIds: "",
+    })),
+    slots: [],
+    rooms: [],
+    invigilatorsPerRoom: 1,
+  };
+  expect(inspectDraft(draft).stats.conflictEdges).toBe(0);
+  draft.courses[0].lecturer = " LÂN ".normalize("NFD");
+  expect(inspectDraft(draft).stats.conflictEdges).toBe(1);
 });

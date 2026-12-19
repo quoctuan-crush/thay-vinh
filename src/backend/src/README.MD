@@ -2,20 +2,16 @@
 
 # src/backend/src/
 
-## Chức năng
-
-Xử lý yêu cầu HTTP, quản lý phiên, chạy đợt xếp lịch và truy cập dữ liệu.
+Điểm vào của NestJS, mô-đun nghiệp vụ và kết nối với MongoDB, Engine.
 
 ## Cấu trúc thư mục
 
 | Thành phần | Chức năng |
 |---|---|
-| [`controllers/`](controllers/README.MD) | Nhận yêu cầu HTTP, gọi dịch vụ tương ứng và gửi phản hồi hoặc luồng tiến độ. |
-| [`dto/`](dto/README.MD) | Quy định kiểu dữ liệu, trường bắt buộc và giới hạn của từng yêu cầu gửi đến API. |
-| [`infra/`](infra/README.MD) | Đọc cấu hình, quản lý kết nối MongoDB và trao đổi dữ liệu với các tiến trình bên ngoài. |
-| [`middleware/`](middleware/README.MD) | Kiểm tra yêu cầu cục bộ và gắn thông tin theo dõi vào phản hồi HTTP. |
-| [`repositories/`](repositories/README.MD) | Lưu và truy vấn đợt thi, lượt chạy và kết quả trong MongoDB. |
-| [`schemas/`](schemas/README.MD) | Định nghĩa cấu trúc bản ghi và chỉ mục dùng khi lưu lịch sử. |
-| [`services/`](services/README.MD) | Xử lý nghiệp vụ nhập liệu, xếp lịch, xuất CSV, quản lý phiên và lịch sử. |
-| [`history.module.ts`](history.module.ts) | Ghép HistoryController, HistoryService, HistoryRepository và MongoStore. |
-| [`scheduling.module.ts`](scheduling.module.ts) | Ghép SchedulingController, CatalogService và SolverService. Nhập HistoryModule để lưu kết quả. |
+| [common/](common/README.MD) | Kiểm tra nguồn gửi, chuẩn hóa lỗi và phản hồi HTTP cho toàn bộ API. |
+| [config/](config/README.MD) | Nạp cấu hình chạy từ YAML và các biến môi trường. |
+| [desktop/](desktop/README.MD) | Khởi chạy, tìm lại và dừng phiên cục bộ trên Windows. |
+| [infrastructure/](infrastructure/README.MD) | Kết nối API với hai tài nguyên bên ngoài luồng HTTP. |
+| [modules/](modules/README.MD) | Năm nhóm chức năng của API. Mỗi nhóm chứa controller, service và kiểu yêu cầu của mình. |
+| [`app.module.ts`](app.module.ts) | Ghép năm mô-đun nghiệp vụ, bộ kiểm tra DTO, bộ lọc lỗi và interceptor. |
+| [`main.ts`](main.ts) | Tạo NestJS trên Express, cấu hình middleware, JSON, Swagger và tệp tĩnh. Mở cửa sổ sau khi máy chủ lắng nghe nếu chạy ở chế độ ứng dụng. Theo dõi điều kiện dừng phiên. |

@@ -9,16 +9,18 @@
     "build": "npm run build:api && npm run build:ui",
     "build:api": "tsc -p src/backend/tsconfig.json",
     "build:ui": "tsc -p src/frontend/tsconfig.json && vite build --config src/frontend/vite.config.ts",
-    "start": "node dist/backend/app/launcher.js",
-    "convert": "npm run build:api && node dist/intake/convert.js",
-    "check:exports": "npm run build:api && node dist/intake/check-exports.js",
+    "start": "node dist/src/backend/src/desktop/launcher.js",
+    "convert": "npm run build:api && node dist/scripts/tools/convert.js",
+    "check:exports": "npm run build:api && node dist/scripts/tools/check-exports.js",
     "test:api": "npm run build:api && jest --runInBand",
-    "test:ui": "vitest run src/frontend/tests",
-    "rl:train": "npm run build:api && node dist/rl/src/training/train.js",
-    "rl:evaluate": "npm run build:api && node dist/rl/src/training/evaluate.js",
+    "test:ui": "vitest run src/frontend/tests --exclude \"**/.runtime/**\"",
+    "rl:train": "npm run build:api && node dist/src/engine/src/rl/training/train.js",
+    "rl:evaluate": "npm run build:api && node dist/src/engine/src/rl/training/evaluate.js",
     "test": "npm run test:api && npm run test:ui",
-    "lint": "eslint src app.mts --max-warnings 0",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" app.mts eslint.config.mjs"
+    "lint": "eslint src scripts/tools app.mts --max-warnings 0",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/tools/**/*.ts\" app.mts eslint.config.mjs",
+    "typecheck": "tsc -p src/backend/tsconfig.json --noEmit && tsc -p src/backend/tsconfig.test.json && tsc -p src/frontend/tsconfig.json",
+    "check": "npm run lint && npm run typecheck && npm run build:ui && npm test"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
@@ -69,9 +71,7 @@
     },
     "testMatch": [
       "<rootDir>/src/backend/tests/**/*.spec.ts",
-      "<rootDir>/src/rl/tests/**/*.spec.ts",
-      "<rootDir>/src/solver/tests/**/*.spec.ts",
-      "<rootDir>/src/intake/tests/**/*.spec.ts"
+      "<rootDir>/src/engine/tests/**/*.spec.ts"
     ],
     "transform": {
       "^.+\\.ts$": [
@@ -81,7 +81,10 @@
         }
       ]
     },
-    "testTimeout": 60000
+    "testTimeout": 60000,
+    "roots": [
+      "<rootDir>/src"
+    ]
   },
   "optionalDependencies": {
     "koffi": "^3.5.1"

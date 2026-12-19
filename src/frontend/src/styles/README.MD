@@ -2,8 +2,6 @@
 
 # src/frontend/src/styles/
 
-## Chức năng
-
 Quy định bố cục, màu sắc, kiểu chữ và cách hiển thị trên các kích thước màn hình.
 
 ## Cấu trúc thư mục
