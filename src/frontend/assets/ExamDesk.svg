@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 34" width="512" height="512" fill="none">
+  <title>ExamDesk</title>
+  <!-- CalendarCheck2 from Lucide, aligned to the header, mobile and tab pixel grids.
+       See Lucide-LICENSE.txt. -->
+  <defs>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#615fff"/>
+      <stop offset=".5" stop-color="#4f39f6"/>
+      <stop offset="1" stop-color="#7f22fe"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .mobile, .tab { display: none }
+    @media (min-width: 26px) and (max-width: 30px) {
+      .header { display: none }
+      .mobile { display: inline }
+    }
+    @media (max-width: 20px) {
+      .header { display: none }
+      .tab { display: inline }
+    }
+  </style>
+  <rect width="34" height="34" rx="12" fill="url(#brand)"/>
+  <g stroke="white" stroke-linecap="round" stroke-linejoin="round">
+    <path class="header" stroke-width="2"
+          d="M13 8v4M21 8v4M25 18v-6a2 2 0 0 0-2-2H11a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6M9 15h16M20 24l2 2 4-4"/>
+    <svg class="mobile" width="34" height="34" viewBox="0 0 28 28">
+      <path stroke-width="2"
+            d="M11 6v4M17 6v4M21 15v-5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h5M7 12h14M17 20l2 2 3.5-3.5"/>
+    </svg>
+    <svg class="tab" width="34" height="34" viewBox="0 0 16 16">
+      <path stroke-width="1.4"
+            d="M5.5 3v2.5M10.5 3v2.5M12.5 8V5.5a1 1 0 0 0-1-1h-7a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3M3.5 7.5h9M9.5 11.5l1.5 1.5 2.5-2.5"/>
+    </svg>
+  </g>
+</svg>

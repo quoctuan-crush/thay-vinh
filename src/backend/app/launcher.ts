@@ -11,9 +11,11 @@ import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { createServer } from "node:net";
 import { setTimeout as wait } from "node:timers/promises";
+import { openWindow } from "./window";
 import { port, settings, root } from "../src/infra/settings";
 
 const session = join(settings.data, "desktop-app.json");
+const noBrowser = process.argv.includes("--no-browser");
 const url = (p: number) => "http://127.0.0.1:" + p;
 async function ping(p: number, pid: number) {
   try {
@@ -37,48 +39,6 @@ async function reserve(p: number) {
     });
   });
 }
-function show(p: number) {
-  if (process.argv.includes("--no-browser")) {
-    console.log(url(p));
-    return;
-  }
-  const dirs = [
-    process.env["ProgramFiles(x86)"],
-    process.env.ProgramFiles,
-    process.env.LOCALAPPDATA,
-  ].filter((s): s is string => !!s);
-  const browser = dirs
-    .flatMap((d) =>
-      [
-        "Microsoft/Edge/Application/msedge.exe",
-        "Google/Chrome/Application/chrome.exe",
-      ].map((s) => join(d, s)),
-    )
-    .find((s) => existsSync(s));
-  const target =
-    browser ??
-    (process.platform === "win32"
-      ? "explorer.exe"
-      : process.platform === "darwin"
-        ? "open"
-        : "xdg-open");
-  const args = browser
-    ? [
-        "--app=" + url(p),
-        "--user-data-dir=" + join(settings.data, "app-window-profile"),
-        "--window-size=1380,835",
-        "--no-first-run",
-        "--no-default-browser-check",
-        "--disable-extensions",
-        "--disable-sync",
-      ]
-    : [url(p)];
-  spawn(target, args, {
-    stdio: "ignore",
-    detached: true,
-    windowsHide: false,
-  }).unref();
-}
 async function main() {
   const stop = process.argv.includes("--stop");
   if (existsSync(session)) {
@@ -93,7 +53,11 @@ async function main() {
       Number.isInteger(info.port) &&
       (await ping(info.port, info.pid))
     ) {
-      if (!stop) return show(info.port);
+      if (!stop) {
+        if (noBrowser) console.log(url(info.port));
+        else openWindow(url(info.port));
+        return;
+      }
       const res = await fetch(url(info.port) + "/api/shutdown", {
         method: "POST",
         signal: AbortSignal.timeout(3000),
@@ -120,7 +84,7 @@ async function main() {
       windowsHide: true,
       env: {
         ...process.env,
-        EXAMDESK_AUTO_EXIT: process.argv.includes("--no-browser") ? "0" : "1",
+        EXAMDESK_AUTO_EXIT: noBrowser ? "0" : "1",
       },
     },
   );
@@ -130,7 +94,7 @@ async function main() {
   while (child.pid && child.exitCode === null && Date.now() < limit) {
     if (await ping(p, child.pid)) {
       writeFileSync(session, JSON.stringify({ pid: child.pid, port: p }));
-      show(p);
+      if (noBrowser) console.log(url(p));
       return;
     }
     await wait(150);

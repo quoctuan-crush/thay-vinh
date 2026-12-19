@@ -11,5 +11,5 @@
 | Thành phần | Chức năng |
 |---|---|
 | [`useExam.ts`](useExam.ts) | Quản lý khởi tạo, nhịp phiên, kiểm tra bản nháp, chạy hoặc hủy đợt, thử lưu lại và xuất CSV. |
-| [`useHistory.ts`](useHistory.ts) | Tải danh sách lịch sử, mở kết quả cũ, xóa đợt và làm mới dữ liệu đã lưu đệm. |
+| [`useHistory.ts`](useHistory.ts) | Tải danh sách đợt, mở dữ liệu hoặc lịch đã lưu, xóa đợt và làm mới danh sách. |
 | [`useSources.ts`](useSources.ts) | Đọc và phân loại tệp, giữ bản chờ, gọi API nhập dữ liệu rồi đưa kết quả vào bảng. |

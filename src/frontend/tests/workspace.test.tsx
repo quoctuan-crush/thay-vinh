@@ -2,6 +2,8 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DEFAULT_CONFIG } from "../../shared/contracts";
+import { History } from "../src/screens/History";
 import { Layout } from "../src/components/Layout";
 import { api } from "../src/services/api";
 import { current, reset, go, update } from "../src/entities/store";
@@ -95,4 +97,58 @@ test("a staged upload also requires confirmation before reset", () => {
   fireEvent.click(screen.getByText("Kỳ thi mới"));
   expect(screen.getByText("Giữ bản nháp")).toBeTruthy();
   expect(current().uploads[0]?.name).toBe("courses.csv");
+});
+
+test("opens the input for a stopped batch without modifying the current draft", async () => {
+  const draft = current().draft;
+  const id = "exam-history-1";
+  vi.spyOn(api, "history").mockResolvedValue({
+    items: [
+      {
+        id,
+        createdAt: "2026-12-21T07:00:00Z",
+        status: "CANCELLED",
+        runsTotal: 0,
+        succeeded: 0,
+        courseCount: 1,
+        slotCount: 2,
+      },
+    ],
+  });
+  const load = vi.spyOn(api, "load").mockResolvedValue({
+    catalog: {
+      courses: [
+        {
+          courseId: "MATH",
+          name: "Toán",
+          enrolled: 30,
+          requireLab: false,
+          conflictIds: [],
+          allowedSlotIds: ["C1"],
+        },
+      ],
+      enrollments: [],
+      rooms: [],
+      slots: [],
+      invigilatorsPerRoom: 2,
+    },
+    config: DEFAULT_CONFIG,
+    status: "CANCELLED",
+    runs: [],
+  });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <History dbName="exam_timetabling" />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText(/exam_timetabling/)).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: "Dữ liệu" }));
+  expect(await screen.findByText(id)).toBeTruthy();
+  expect(load).toHaveBeenCalledWith(id);
+  expect(screen.getByText(/chưa có kết quả/)).toBeTruthy();
+  fireEvent.click(screen.getByText("Môn thi và sĩ số"));
+  expect(screen.getByText(/MATH · Toán · 30/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+  expect(screen.queryByText(id)).toBeNull();
+  expect(current().draft).toBe(draft);
 });

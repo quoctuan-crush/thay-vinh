@@ -115,7 +115,6 @@ export interface HistoryEntry {
   slotCount?: number;
   runsTotal: number;
   succeeded: number;
-  semesterId?: string;
 }
 export interface Failure {
   type: "error";
@@ -149,6 +148,7 @@ export interface Intake {
 }
 export interface Ready {
   dbReady: boolean;
+  dbName?: string;
   dbError: string | null;
   rlReady: boolean;
   rlVersion?: string;

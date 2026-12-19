@@ -1,17 +1,21 @@
-# ExamDesk · Hệ thống xếp lịch thi và phân phòng tự động
+# <img src="../src/frontend/assets/ExamDesk.svg" width="34" height="34" alt=""> ExamDesk · Xếp lịch thi và phân phòng tự động
+
+Theo dõi một đợt thi từ lúc nhập dữ liệu trên React đến khi NestJS trả lịch và xác nhận lưu vào MongoDB.
+
+**[Bản Word](REPORT.docx) · [Chạy thử](../README.md) · [Lưu đồ tương tác](legacy/luong-xep-lich-thi.html) · [Đọc API](#muc-07) · [Tra cứu MongoDB](#muc-08) · [Tìm hiểu Deep RL](#muc-09) · [Xem kết quả đo](#muc-12)**
 
 **Báo cáo kiến trúc, thuật toán, học tăng cường và kiểm chứng ứng dụng**
 
 | Thông tin | Phạm vi |
 |---|---|
-| Ngày rà soát | 17/12/2026 |
+| Ngày rà soát | 18/12/2026 |
 | Điểm khởi động | [Khoi-dong.cmd](../Khoi-dong.cmd) trên Windows |
 | Phiên bản | React và NestJS viết bằng TypeScript strict, bộ giải TypeScript, lịch sử MongoDB |
 | Tài liệu đồng hành | [Lưu đồ 48 bước](legacy/luong-xep-lich-thi.html) · [Cây thư mục](legacy/luong-xep-lich-thi.html#thu-muc) · [Nghiệm thu](testing/acceptance.md) · [Khôi phục](operations/recovery.md) |
 | Đã kiểm tra | Mã nguồn hiện tại, dữ liệu mẫu, kiểm thử tự động và một phiên chạy trên kho dữ liệu riêng |
 | Giới hạn | Chưa thử trên toàn bộ dữ liệu một kỳ thi thật. Các kế hoạch ở mục 13, 14 và 18 là đề xuất |
 
-**Kết quả chính** — Cả bốn lượt trên bộ mẫu đều tạo được lịch hợp lệ. Với DSATUR và seed 17, lịch dùng 3 ca. Khi bật học tăng cường, điểm phạt giảm từ 81 xuống 5 và số ca vẫn là 3. Trên bộ đánh giá tổng hợp riêng, TABU đạt tổng điểm phạt 12, thấp hơn Double DQN với 19 điểm. Vì vậy báo cáo đánh giá chất lượng lịch và tốc độ bằng hai thước đo riêng.
+**Kết quả chính** — Trên bộ mẫu 6 môn, cả 4 lượt đều có lịch hợp lệ. Với DSATUR và seed 17, Deep RL giảm điểm phạt từ 81 xuống 5 và vẫn dùng 3 ca. Trên bộ đánh giá tổng hợp riêng, TABU đạt 12 điểm phạt, Double DQN đạt 19. Điểm thấp hơn cho biết lịch tốt hơn theo các trọng số đã chọn. Muốn so tốc độ cần đo thời gian chạy.
 
 ## Cách đọc
 
@@ -21,20 +25,21 @@
 - Để giải thích Deep RL, đọc mục 09 và bảng thí nghiệm ở mục 12.
 - Để sửa mã, bắt đầu từ mục 04 và phụ lục tra cứu tệp, sau đó chọn ca kiểm thử phù hợp.
 
-### Đọc nhanh đường đi của một đợt
+### Theo dõi một đợt qua 9 chặng
 
 Bắt đầu ở [01](legacy/luong-xep-lich-thi.html#buoc-01) để đi từ lúc mở ứng dụng, hoặc tới [12](legacy/luong-xep-lich-thi.html#buoc-12) nếu chỉ muốn theo dõi nút chạy. Tại bước 19, bộ giải TypeScript xử lý trong lúc giao diện nhận tiến độ. Mỗi mã trong bảng dẫn thẳng đến ô tương ứng trên lưu đồ.
 
 | Điểm dừng | Câu hỏi cần trả lời | Ví dụ với 6 môn |
 |---|---|---|
-| [01 · Khởi động](legacy/luong-xep-lich-thi.html#buoc-01) | Ai mở màn hình đầu tiên? Bạn chạy Khoi-dong.cmd. Launcher tìm phiên đang hoạt động hoặc mở máy chủ NestJS. Trình duyệt nhận giao diện React và kiểm tra kho lịch sử, mô hình RL. | React đã mở trang Tổng quan. Bấm “Dùng dữ liệu mẫu” để có 6 môn, 4 ca và 3 phòng. |
-| [06 · Nhập liệu](legacy/luong-xep-lich-thi.html#buoc-06) | Vì sao phải bấm hai nút? “Tiếp tục xếp lịch” kiểm tra bản nháp. React chuẩn hóa ca và phòng, gửi bảng môn sang NestJS để kiểm tra đăng ký. Dữ liệu đúng mới được đưa sang màn hình chọn thuật toán. | 164 sinh viên tạo 202 lượt đăng ký. SV028 học cả Toán và Web nên bộ giải phải tách hai môn. |
-| [12 · React gửi](legacy/luong-xep-lich-thi.html#buoc-12) | Khi bấm “Bắt đầu xếp lịch”, ai nhận lệnh? Nút nằm trong Layout. Hook useExam đọc dữ liệu đã kiểm tra, ghép với cấu hình và khóa thao tác gửi trùng. Trình duyệt gửi cả hai trong một yêu cầu HTTP. | DSATUR và WP, mỗi thuật toán thử 2 seed. Một lần bấm tạo 1 đợt gồm 4 lượt chạy. |
-| [15 · NestJS](legacy/luong-xep-lich-thi.html#buoc-15) | Máy chủ kiểm tra gì trước khi giải? Middleware kiểm tra nguồn. ValidationPipe kiểm tra kiểu dữ liệu và cấu hình. Controller mở luồng phản hồi. SolverService tạo bản chụp rồi mở tiến trình Node.js. | Nếu bắt cả Toán và Web thi C1, dữ liệu có thể đúng kiểu nhưng bộ giải sẽ phát hiện xung đột khi xét đăng ký. |
-| [W2 · Bộ giải](legacy/luong-xep-lich-thi.html#buoc-W2) | Làm thế nào để tránh trùng lịch? Mỗi môn là một đỉnh. Hai môn có sinh viên chung được nối bằng một cạnh. Khi thử ca, bộ giải xét cả phòng, số ghế và giám thị. Lịch đạt mọi điều kiện mới được chấm điểm. | Web được xếp C2 nên Toán phải chọn ca khác. Toán có 46 sinh viên, A101 nhận 40 và A102 nhận 6. |
-| [W9 · Deep RL](legacy/luong-xep-lich-thi.html#buoc-W9) | Khi nào chương trình đổi lịch gốc? Nếu bật RL, mô hình đã học chọn cách dời môn, đổi ca hoặc xếp lại phòng. Bộ kiểm định chấm lại lịch. Chỉ đề xuất hợp lệ và giảm điểm mới thay được lịch gốc. | AI301 và DB202 chuyển sang ngày thứ hai. Với DSATUR, seed 17, điểm phạt giảm từ 81 xuống 5 và vẫn dùng 3 ca. |
-| [W15 · Lưu lịch](legacy/luong-xep-lich-thi.html#buoc-W15) | Ai ghi vào MongoDB? Bộ giải trả các lượt đã xếp hạng cho NestJS. HistoryService đối chiếu cấu hình. Repository dùng Mongoose để ghi đợt và các lượt trong một giao dịch. MongoDB xác nhận kết quả ghi. | Đợt mẫu tạo 1 bản ghi đợt và 4 bản ghi lượt. Nếu lưu lỗi, cửa sổ giữ gói chờ lưu để bạn thử lại. |
-| [26 · Trả về](legacy/luong-xep-lich-thi.html#buoc-26) | Vì sao thấy tiến độ trước khi có lịch? Ngay khi bộ giải bắt đầu làm việc, NestJS đọc từng dòng từ stdout và truyền tiến độ cho React. Sau khi thử lưu, NestJS gửi kết quả cuối qua cùng kết nối. React cập nhật Zustand và hiện lịch. | 4/4 nghĩa là đã xử lý đủ lượt. Xem status để biết có lịch hợp lệ và saved để biết đã lưu chưa. |
+| [01 · Khởi động](legacy/luong-xep-lich-thi.html#buoc-01) | **Ai mở màn hình đầu tiên?** Khoi-dong.cmd gọi app.mts. Launcher dùng lại phiên đang mở hoặc khởi động NestJS. Trình duyệt tải React từ máy chủ này, sau đó gọi /api/init để kiểm tra MongoDB và mô hình. | Ở Tổng quan, chọn Dùng dữ liệu mẫu. Bạn có 6 môn, 4 ca và 3 phòng để thử toàn bộ quy trình. |
+| [06 · Nhập liệu](legacy/luong-xep-lich-thi.html#buoc-06) | **Vì sao phải bấm hai nút?** “Tiếp tục xếp lịch” kiểm tra bản nháp. React chuẩn hóa ca và phòng, gửi bảng môn sang NestJS để kiểm tra đăng ký. Dữ liệu đúng mới được đưa sang màn hình chọn thuật toán. | 164 sinh viên tạo 202 lượt đăng ký. SV028 học cả Toán và Web nên bộ giải phải tách hai môn. |
+| [12 · React gửi](legacy/luong-xep-lich-thi.html#buoc-12) | **Ai nhận lệnh “Bắt đầu xếp lịch tự động”?** Layout gọi run() trong useExam. Hook kiểm tra cấu hình và khóa thao tác gửi trùng. api.solve() chuyển catalog và config thành JSON rồi gửi một yêu cầu HTTP. | DSATUR và WP, mỗi thuật toán thử 2 seed. Một lần bấm tạo 1 đợt gồm 4 lượt chạy. |
+| [15 · NestJS](legacy/luong-xep-lich-thi.html#buoc-15) | **Máy chủ kiểm tra gì trước khi giải?** LocalMiddleware kiểm tra nguồn yêu cầu. ValidationPipe kiểm tra SolveDto. Controller giới hạn số lượt và mở luồng phản hồi. SolverService tạo mã đợt rồi gọi tiến trình Node.js. | Nếu bắt cả Toán và Web thi C1, dữ liệu có thể đúng kiểu nhưng bộ giải sẽ phát hiện xung đột khi xét đăng ký. |
+| [W2 · Bộ giải](legacy/luong-xep-lich-thi.html#buoc-W2) | **Làm thế nào để tránh trùng lịch?** Hai môn có sinh viên chung được nối bằng một cạnh. Worker xếp chúng vào các ca khác nhau, ghép phòng và kiểm tra sức chứa, giám thị. Lịch gốc hợp lệ được gửi về solve.ts. | Web được xếp C2 nên Toán phải chọn ca khác. Toán có 46 sinh viên, A101 nhận 40 và A102 nhận 6. |
+| [W9 · Deep RL](legacy/luong-xep-lich-thi.html#buoc-W9) | **Khi nào chương trình đổi lịch gốc?** Mặc định Deep RL tắt. Khi bật, solve.ts dùng mô hình đã huấn luyện để thử dời môn, đổi ca hoặc xếp lại phòng. Chỉ giữ đề xuất hợp lệ có điểm phạt thấp hơn. | AI301 và DB202 chuyển sang ngày thứ hai. Với DSATUR, seed 17, điểm phạt giảm từ 81 xuống 5 và vẫn dùng 3 ca. |
+| [W15 · Lưu lịch](legacy/luong-xep-lich-thi.html#buoc-W15) | **Ai ghi vào MongoDB?** NestJS nhận các lượt đã xếp hạng. HistoryService kiểm tra gói dữ liệu. HistoryRepository dùng Mongoose ghi đợt và các lượt trong một giao dịch, sau đó trả trạng thái lưu cho NestJS. | Một đợt mẫu có 1 bản ghi native_history và 4 bản ghi native_runs. Nếu lưu lỗi, giữ cửa sổ mở để thử lưu lại. |
+| [26 · Trả về](legacy/luong-xep-lich-thi.html#buoc-26) | **Vì sao thấy tiến độ trước khi có lịch?** NestJS chuyển từng dòng progress ngay khi bộ giải gửi tới. Sau khi thử lưu, máy chủ gửi result trên cùng phản hồi HTTP. React đọc loại sự kiện rồi cập nhật Zustand. | 4/4 nghĩa là đã xử lý đủ lượt. Xem status để biết có lịch hợp lệ và saved để biết đã lưu chưa. |
+| [32 · Tra cứu](legacy/luong-xep-lich-thi.html#buoc-32) | **Làm sao mở lại đúng đợt vừa chạy?** Chọn Lịch sử đã lưu rồi bấm Dữ liệu để xem đầu vào và từng lượt. Xem lịch mở phương án hợp lệ. NestJS đọc lại đợt từ MongoDB và kiểm tra số lượt, mã đợt và thứ tự. | Sao chép mã đợt. Trong Compass, tìm native_history theo _id và native_runs theo batchId bằng cùng mã đó. Bốn lượt được đánh số 0 đến 3. |
 
 ## Mục lục
 
@@ -75,7 +80,7 @@ Ví dụ xuyên suốt báo cáo là môn Toán có 46 sinh viên trong khi phò
 | Xếp lịch | Bộ đếm tiến độ và nút dừng | Biết số lượt xong, kể cả lượt thất bại |
 | So sánh | Thuật toán, seed, số ca và điểm phạt | Chọn được một lịch đã qua kiểm định |
 | Bàn giao | CSV theo môn hoặc phòng | Tổng chỗ đã phân khớp sĩ số |
-| Tra cứu | Mở một đợt từ Lịch sử | Xem đúng dữ liệu tại thời điểm chạy |
+| Tra cứu | Mở một đợt từ Lịch sử đã lưu | Xem đúng dữ liệu tại thời điểm chạy |
 
 ## 00.3. Thứ tự ưu tiên
 
@@ -84,7 +89,7 @@ Ví dụ xuyên suốt báo cáo là môn Toán có 46 sinh viên trong khi phò
 3. Khi bằng số ca, ưu tiên điểm phạt thấp hơn, sau đó xét thời gian chạy, tên thuật toán và seed.
 4. Báo riêng tình trạng lưu. Có lịch hợp lệ và lưu thành công là hai kết quả khác nhau.
 
-**Câu trả lời ngắn khi bảo vệ** — Đồ thị cho biết môn nào cần tách ca. Bộ phân phòng kiểm tra ghế, phòng máy và số giám thị. Bộ kiểm định kiểm tra lại toàn lịch. RL chỉ tham gia sau khi có lịch gốc hợp lệ. MongoDB giữ dữ liệu của từng lần chạy để mở lại.
+**Tóm tắt nguyên tắc xếp lịch** — Đồ thị cho biết môn nào cần tách ca. Bộ phân phòng kiểm tra ghế, phòng máy và số giám thị. Bộ kiểm định kiểm tra lại toàn lịch. RL chỉ tham gia sau khi có lịch gốc hợp lệ. MongoDB giữ dữ liệu của từng lần chạy để mở lại.
 
 <a id="muc-01"></a>
 
@@ -98,12 +103,12 @@ Mở `Khoi-dong.cmd`. [app.mts](../app.mts) kiểm tra các gói và biên dịc
 
 | Câu hỏi | Đối chiếu mã | Kết luận |
 |---|---|---|
-| Bấm CMD gọi gì đầu tiên? | `Khoi-dong.cmd` và `launcher.ts → main` | Kiểm tra Node.js, tìm phiên có sẵn hoặc mở phiên mới |
+| Bấm CMD gọi gì đầu tiên? | `Khoi-dong.cmd` và `launcher.ts → main.ts → window.ts` | Kiểm tra Node.js, tìm phiên có sẵn hoặc mở phiên mới |
 | Giao diện gọi bộ giải bằng cách nào? | `useExam → run → api.solve → NestJS` | Gửi HTTP cục bộ đến NestJS |
 | Tạo đợt trong DB khi nào? | `SolverService.solve` | Tạo mã trong bộ nhớ, giải rồi thử lưu |
 | Tiến độ lấy từ đâu? | `emit`, stdout, `TextDecoder` | Truyền sự kiện trên cùng phản hồi HTTP |
 | Mô hình có học khi bấm xếp lịch? | `optimize.ts` và `src/rl/src/training` | Ứng dụng đọc trọng số có sẵn. Huấn luyện chạy riêng |
-| Lịch cũ được mở thế nào? | `storage.history` và `storage.load` | Liệt kê tóm tắt, nạp chi tiết theo mã đợt |
+| Lịch cũ được mở thế nào? | `api.history` và `api.load` | Liệt kê tóm tắt, nạp chi tiết theo mã đợt |
 
 ## 01.2. Những điểm dễ hiểu nhầm
 
@@ -143,7 +148,7 @@ Mỗi dòng giải thích một lựa chọn đang có trong mã và giới hạ
 | ADR-11 | Lưu đầu vào theo đợt | Có thể giải thích lịch cũ dù đã sửa bảng | Cần quản lý dung lượng và quyền đọc |
 | ADR-12 | Tách mỗi lượt thành tài liệu riêng | Giảm kích thước tài liệu tổng | Thao tác ghi và xóa cần giao dịch |
 | ADR-13 | Gói chờ lưu nằm trong cửa sổ | Vẫn có kết quả khi MongoDB lỗi | Phải thử lưu trước khi đóng |
-| ADR-14 | Lịch sử cũ chỉ đọc | Bảo toàn dữ liệu trước đây | Cần duy trì thêm đường đọc tương thích |
+| ADR-14 | Lưu theo mã đợt | Mở lại đúng dữ liệu của từng đợt | Kiểm tra mã, số lượt và thứ tự khi đọc hoặc xóa |
 
 <a id="muc-03"></a>
 
@@ -186,23 +191,23 @@ Hàm [CatalogService.sample()](../src/backend/src/services/catalog.service.ts) l
 | AI301 ↔ NET204 | SV140–SV145 | 6 | Cấm trùng ca, tính điểm khi cùng ngày |
 | WEB201 ↔ AI301 | Cùng giảng viên Lê Thu | 0 | Cấm trùng ca, không cộng điểm sinh viên |
 
-`build_conflicts` gộp sinh viên có cùng danh sách môn. Mỗi nhóm làm tăng trọng số của từng cặp môn trong nhóm theo đúng số người. Tên giảng viên được chuẩn hóa Unicode NFC, thu gọn khoảng trắng và chuyển chữ thường. Cạnh khai báo thủ công hoặc cùng giảng viên dùng `setdefault` để bảo toàn số sinh viên đã đếm.
+Trong [conflicts.ts](../src/solver/src/graph/conflicts.ts), `conflicts` gom các sinh viên có cùng danh sách môn. Hàm `link` cộng số người của mỗi nhóm vào trọng số cạnh theo cả hai chiều. Khi hai môn cùng giảng viên hoặc được khai báo xung đột thủ công, `link` cộng 0. Nhờ vậy hai môn vẫn phải khác ca và số sinh viên chung đã đếm được giữ nguyên. Hàm `lecturerKey` chuẩn hóa Unicode NFC, khoảng trắng và chữ hoa, chữ thường.
 
 ## 03.3. Ràng buộc cứng
 
 | Mã | Quy tắc | Nơi kiểm tra | Trường hợp từ chối |
 |---|---|---|---|
-| H01 | Mã môn, ca và phòng không trùng | `problem.indexed` | Hai phòng cùng mã |
-| H02 | Đăng ký trỏ đến môn có thật và mỗi cặp chỉ xuất hiện một lần | `Problem` | SV028 đăng ký WEB201 hai lần |
-| H03 | Nếu có cả sĩ số và danh sách thì phải khớp | `Problem` | Khai 46 người nhưng chỉ có 45 mã |
+| H01 | Mã môn, ca và phòng không trùng | `index` trong `problem.ts` | Hai phòng cùng mã |
+| H02 | Đăng ký trỏ đến môn có thật và mỗi cặp chỉ xuất hiện một lần | `prepare` | SV028 đăng ký WEB201 hai lần |
+| H03 | Nếu có cả sĩ số và danh sách thì phải khớp | `prepare` | Khai 46 người nhưng chỉ có 45 mã |
 | H04 | Mỗi môn xuất hiện đúng một lần | `verify` | Thiếu một môn hoặc lặp môn |
-| H05 | Môn xung đột không chung ca | `build_conflicts, verify` | Toán và Web cùng C1 |
-| H06 | Ca nằm trong miền cho phép, đủ thời lượng | `Problem.domains` | Môn 90 phút chỉ có 60 phút |
-| H07 | Phòng mở đúng ca và đúng loại | `available_resources, verify` | Môn máy dùng phòng lý thuyết |
+| H05 | Môn xung đột không chung ca | `conflicts`, `verify` | Toán và Web cùng C1 |
+| H06 | Ca nằm trong miền cho phép, đủ thời lượng | `prepare` tạo `domains` | Môn 90 phút chỉ có 60 phút |
+| H07 | Phòng mở đúng ca và đúng loại | `capacity`, `verify` | Môn máy dùng phòng lý thuyết |
 | H08 | Không tái sử dụng phòng trong cùng ca | `pack, verify` | Hai môn cùng A101 ở C2 |
 | H09 | Tổng phân bổ bằng sĩ số, từng phòng không vượt sức chứa | `materialize, verify` | 41 người vào phòng 40 chỗ |
-| H10 | Tổng số phòng trong ca không vượt nguồn lực | `room_limit, verify` | 5 giám thị mở 3 phòng với định mức 2 |
-| H11 | Không trùng giờ mở ca trong cùng ngày | `Problem` và bảng ca | Hai ca cùng bắt đầu lúc 07 giờ 30 |
+| H10 | Tổng số phòng trong ca không vượt nguồn lực | `capacity`, `verify` | 5 giám thị mở 3 phòng với định mức 2 |
+| H11 | Không trùng giờ mở ca trong cùng ngày | `calendar` và bảng ca | Hai ca cùng bắt đầu lúc 07 giờ 30 |
 
 Giao diện yêu cầu 2–6 ca mỗi ngày. Lõi tính khoảng sử dụng của ca từ giờ bắt đầu tới ca kế tiếp trong ngày. Ca cuối có giới hạn tới nửa đêm. Nếu còn thiếu thời lượng môn, hệ thống không thể loại ca dựa trên số phút cần thiết. Quy tắc này cần đối chiếu với giờ đóng cửa thực tế.
 
@@ -212,7 +217,7 @@ Giao diện yêu cầu 2–6 ca mỗi ngày. Lõi tính khoảng sử dụng c�
 
 Bộ mẫu có 3 phòng mở, tối đa 3 phòng, 6 giám thị và định mức 2. Hệ thống được dùng tối đa 3 phòng. Tổng sức chứa lý thuyết là `40 + 35 + 32 = 107`. Riêng môn máy chỉ có LAB01 với 32 chỗ. Khi giảm xuống 5 giám thị, giới hạn còn 2 phòng, sức chứa lớn nhất còn 75 chỗ cho môn thường.
 
-Các kiểm tra trong `Problem` và `precheck` diễn ra trước khi thử nhiều thuật toán.
+Các kiểm tra trong `prepare` và `precheck` diễn ra trước khi thử nhiều thuật toán.
 
 1. Tìm sinh viên phải dự nhiều môn hơn số ca.
 2. Xét các môn chỉ còn một ca. Hai môn kề nhau cùng bị ép vào ca đó làm đợt dừng sớm.
@@ -236,7 +241,7 @@ Trong [penalty.ts](../src/solver/src/scoring/penalty.ts), `breakdown` trả bố
 
 **P = 3A + D + 5R + 2B.** Một sinh viên thi hai ca liền nhau cùng ngày đóng góp 4 điểm. Nếu hai ca cùng ngày cách nhau ít nhất một ca, người đó đóng góp 1 điểm. Một sinh viên thi ba môn có thể đóng góp trên ba cặp môn. Mỗi cạnh trong đồ thị được xét một lần.
 
-**Ví dụ tính tay** — Lịch gốc DSATUR có ba cặp môn chung sinh viên thi trong D1. ENG105 và AI301 có 5 người, AI301 và NET204 có 6 người, WEB201 và DB202 có 8 người. Tổng là 19. Cả ba cặp đều liền ca. MATH101 dùng thêm một phòng cùng tòa.
+**Ví dụ tính tay.** Lịch gốc DSATUR có ba cặp môn chung sinh viên thi trong D1. ENG105 và AI301 có 5 người, AI301 và NET204 có 6 người, WEB201 và DB202 có 8 người. Tổng là 19. Cả ba cặp đều liền ca. MATH101 dùng thêm một phòng cùng tòa.
 
 `P gốc = 3 × 19 + 1 × 19 + 5 × 1 + 2 × 0 = 81`
 
@@ -287,7 +292,7 @@ ExamDesk/
 │   │       ├── types/               kiểu dữ liệu giao diện
 │   │       └── styles/              CSS
 │   ├── backend/                     NestJS và TypeScript
-│   │   ├── app/                     launcher.ts, main.ts và app.module.ts
+│   │   ├── app/                     launcher.ts, main.ts, window.ts và app.module.ts
 │   │   ├── tests/                   Jest, API và MongoDB
 │   │   └── src/
 │   │       ├── scheduling.module.ts  đăng ký tác vụ xếp lịch
@@ -313,7 +318,7 @@ ExamDesk/
 │   │       ├── scoring/             tính điểm phạt
 │   │       ├── validation/          kiểm định lịch
 │   │       ├── rl_env/              mô phỏng các hành động
-│   │       └── rl_policy/           gửi trạng thái và kiểm tra đề xuất
+│   │       └── rl_policy/           chọn hành động và kiểm định lịch tốt nhất
 │   ├── rl/                          TypeScript và TensorFlow.js
 │   │   ├── src/                     mạng và quản lý phiên bản
 │   │   │   └── training/            huấn luyện Double DQN
@@ -350,7 +355,7 @@ NestJS nhận yêu cầu HTTP ở controllers và kiểm tra dữ liệu bằng 
 
 | Muốn thay đổi | Mở tệp đầu tiên | Sau đó đối chiếu |
 |---|---|---|
-| Cách mở cửa sổ | `launcher.ts` | `Khoi-dong.cmd`, `scripts/Dung.cmd` |
+| Cách mở cửa sổ | `window.ts` | `Khoi-dong.cmd`, `scripts/Dung.cmd` |
 | Thêm cột dữ liệu môn | `src/intake/intake.ts` | `screens/Editor.tsx`, `schemas/solver.ts`, `problem.ts`, CSV |
 | Điều kiện tách ca | `graph/conflicts.ts` | `graph/bounds.ts`, `validation/verify.ts` |
 | Chia phòng | `rooms/allocate.ts` | `rooms/capacity.ts` và kiểm định |
@@ -379,7 +384,7 @@ NestJS nhận yêu cầu HTTP ở controllers và kiểm tra dữ liệu bằng 
 
 1. **Dòng nhập** có thể chứa ngày theo cách viết Việt Nam, mã sinh viên ngăn bằng dấu phẩy và số ở dạng chuỗi.
 2. **Catalog** là dữ liệu giao diện đã chuẩn hóa để gửi và lưu. Nó gồm môn, đăng ký, ca, phòng và định mức giám thị.
-3. **Snapshot** là dữ liệu dùng cho bộ giải. Máy chủ bổ sung mã kỹ thuật, phiên bản và trọng số. `Problem` tạo các cấu trúc tra cứu trong bộ nhớ từ bản này.
+3. **Snapshot** là dữ liệu dùng cho bộ giải. Máy chủ bổ sung mã kỹ thuật, phiên bản và trọng số. Hàm `prepare` trong `problem.ts` chuyển bản chụp này thành `Problem` với các bảng tra cứu trong bộ nhớ.
 
 ### Cách tự kiểm tra dữ liệu khi học mã
 
@@ -446,15 +451,15 @@ Thao tác người dùng
 | Màn hình và khóa | Hàm dựng chính | Người dùng làm gì | Dữ liệu chuyển tiếp |
 |---|---|---|---|
 | Tổng quan · `home` | `Home` | Xem số môn, ca, phòng và lượt dự thi. Nhập dữ liệu, tạo ca, tải mẫu CSV hoặc mở lịch gần đây. | Bảng nhập, bộ tạo ca hoặc kết quả đã lưu |
-| Nguồn dữ liệu · `sources` | `Sources` | Chọn tệp, tải mẫu biểu, sửa phần nhập lỗi | Các dòng đã đọc hoặc vị trí lỗi |
+| Nhập từ tệp · `sources` | `Sources` | Chọn tệp, tải mẫu biểu, sửa phần nhập lỗi | Các dòng đã đọc hoặc vị trí lỗi |
 | Môn thi · `courses` | `Editor · courses` | Nhập sĩ số, danh sách, giảng viên, hạn chế ca | `draft.courses` |
 | Ca thi · `slots` | `Editor · slots` | Chọn ngày giờ, giám thị, giới hạn phòng | `draft.slots` |
 | Phòng thi · `rooms` | `Editor · rooms` | Điền sức chứa, tòa, phòng máy, thời gian mở | `draft.rooms` |
 | Kiểm tra dữ liệu · `audit` | `Audit` | Rà lỗi trong bảng hoặc tệp và chuyển tới dòng cần sửa | Danh sách lỗi, bản nháp đã sửa hoặc báo cáo CSV |
-| Rà soát · `review` | `Review` | Xem thống kê, chọn thuật toán, seed, trọng số và RL | `prepared` và `config` |
-| Kết quả · `results` | `Results` | Chọn phương án, lọc lịch, tải CSV | `batch.catalog`, `selected` và bộ lọc |
-| So sánh · `compare` | `Compare` | Đối chiếu số ca, điểm, thời gian và trạng thái | Phương án người dùng muốn xem |
-| Lịch sử · `history` | `History` | Mở lịch đã lưu hoặc xác nhận xóa một đợt | Bản chụp và các lượt đã lưu |
+| Xếp lịch thi · `review` | `Review` | Xem thống kê, chọn thuật toán, seed, trọng số và RL | `prepared` và `config` |
+| Kết quả lịch thi · `results` | `Results` | Chọn phương án, lọc lịch, tải CSV | `batch.catalog`, `selected` và bộ lọc |
+| So sánh phương án · `compare` | `Compare` | Đối chiếu số ca, điểm, thời gian và trạng thái | Phương án người dùng muốn xem |
+| Lịch sử đã lưu · `history` | `History` | Xem dữ liệu, mở lịch hợp lệ hoặc xác nhận xóa một đợt | Bản chụp và các lượt đã lưu |
 | Hướng dẫn nhanh · `help` | `Help` | Đọc hướng dẫn và thử bộ mẫu | `sample` nạp dữ liệu vào bảng |
 
 Ba màn hình môn, ca và phòng dùng chung `Editor`. Khi thuyết trình, có thể mở hàm này trước rồi lần tới từng hàm dựng bảng.
@@ -496,7 +501,7 @@ Lệnh `npm run convert -- --help` mô tả cách chuẩn bị dữ liệu thử
 
 ## 06.5. Tối ưu thao tác và xử lý gián đoạn
 
-Mỗi sự kiện progress cập nhật Zustand. React hiển thị thông điệp và số lượt đã xong. Esc hoặc nút Dừng gửi một yêu cầu hủy riêng. Nếu luồng mất kết nối trước khi có kết quả, kiểm tra Lịch sử trước khi chạy lại.
+Mỗi sự kiện progress cập nhật Zustand. React hiển thị thông điệp và số lượt đã xong. Esc hoặc nút Dừng gửi một yêu cầu hủy riêng. Nếu luồng mất kết nối trước khi có kết quả, kiểm tra Lịch sử đã lưu trước khi chạy lại.
 
 <a id="muc-07"></a>
 
@@ -520,7 +525,7 @@ Lấy ví dụ `POST http://127.0.0.1:13790/api/solve/stream`. Cổng thực t�
 | `Content-Type` của yêu cầu | `application/json`, thân chứa catalog và config |
 | `Content-Type` của phản hồi | `application/x-ndjson`, mỗi dòng là một đối tượng JSON |
 
-Với `GET /api/history/{id}`, phần `{id}` là chỗ thay bằng mã thật của đợt. Với `DELETE` trên cùng đường dẫn, hành động là xóa bản ghi được phép xóa. Phương thức và đường dẫn cùng quyết định chức năng.
+Với `GET /api/history/{id}`, phần `{id}` là chỗ thay bằng mã thật của đợt. Với `DELETE` trên cùng đường dẫn, hành động là xóa đợt cùng các lượt của đợt đó. Phương thức và đường dẫn cùng quyết định chức năng.
 
 Mở `/docs` để xem Swagger UI hoặc `/openapi.json` trên cùng địa chỉ của ứng dụng để xem các tuyến đã đăng ký và cấu trúc yêu cầu. NestJS dùng DTO để kiểm tra JSON trước khi chạy dịch vụ. Ví dụ, hai seed trùng nhau, ba trọng số thay vì bốn hoặc hơn 240 lượt sẽ bị từ chối trước khi mở luồng phản hồi. Xung đột hai môn bị ép vào cùng ca được bộ giải phát hiện sau khi mở luồng và trả thành sự kiện `error`. Nếu thân yêu cầu sai cấu trúc, ứng dụng trả HTTP 400 kèm `type` và `message`.
 
@@ -533,12 +538,12 @@ Mở `/docs` để xem Swagger UI hoặc `/openapi.json` trên cùng địa ch�
 | 3 | `services/api.ts → fetch` | Mã hóa JSON, gửi POST | Byte UTF-8 |
 | 4 | `NestJS và Express` | Nhận kết nối chỉ trên 127.0.0.1 | Phương thức, đường dẫn và tiêu đề |
 | 5 | `LocalMiddleware → ResponsePolicy` | Kiểm tra nguồn, gắn mã yêu cầu | Dữ liệu JSON cho bước kiểm tra DTO |
-| 6 | `SchedulingController.stream` | NestJS chọn controller, ValidationPipe kiểm tra SolveDto | catalog và config đã qua kiểm tra cấu trúc |
+| 6 | `ValidationPipe → SchedulingController.stream` | Kiểm tra SolveDto, giới hạn lượt và mở luồng NDJSON | catalog và config đã qua kiểm tra cấu trúc |
 | 7 | `SolverService.solve` | Kiểm tra tiến trình, tạo mã và dựng snapshot | JSON đầu vào bộ giải |
 | 8 | `child_process.spawn` | Mở `dist/solver/src/solve.js` bằng Node.js | stdin và stdout |
 | 9 | `main → runBatch → parseBatch → prepare → precheck` | Xác thực cấu hình và dựng đồ thị | Problem đã kiểm tra |
 | 10 | `runBatch → Worker → solve` | Phân công cặp thuật toán và seed | Trạng thái từng lượt |
-| 11 | `registry.solve → verify` | Tạo lịch và kiểm định | Lịch gốc, điểm, số ca |
+| 11 | `solve → assess → verify` | Tạo lịch và kiểm định | Lịch gốc, điểm, số ca |
 | 12 | `optimize → assess` | Tùy chọn cải thiện, kiểm định lại | Lịch được giữ lại |
 | 13 | `emit → stdout` | Phát tiến độ, xếp hạng và trả lượt | JSON từng dòng |
 | 14 | `HistoryService.save → HistoryRepository.save` | Ghi giao dịch khi có kết quả | Trạng thái đã lưu hoặc chờ lưu |
@@ -565,15 +570,15 @@ Các bước 9–13 diễn ra khi máy chủ vẫn đọc stdout. Tiến độ c
 
 | Phương thức | Đường dẫn | Đầu vào | Đầu ra | Lỗi hoặc lưu ý |
 |---|---|---|---|---|
-| POST | `/api/init` | Không cần thân | `dbReady, dbError, rlReady, rlVersion` | HTTP 200 vẫn có thể chứa cờ chưa sẵn sàng |
+| POST | `/api/init` | Không cần thân | `dbReady, dbName, dbError, rlReady, rlVersion` | HTTP 200 vẫn có thể chứa cờ chưa sẵn sàng. Trường phiên bản và lỗi chỉ xuất hiện khi có giá trị. |
 | GET | `/api/sample` | Không | Bộ mẫu dạng bảng | Ngày tương đối theo máy |
 | POST | `/api/intake/parse` | `csv, dimacs, slotCsv, roomCsv, slots` tùy nguồn | `rows` và tài nguyên có trong tệp | 400 nếu lỗi cột, mã hoặc tham chiếu |
 | POST | `/api/intake/validate` | `slots, rows` | Các dòng chuẩn hóa | 400 nếu bảng sai |
 | POST | `/api/solve/stream` | `catalog, config` | `progress` rồi `result` hoặc `error` | 400 nếu sai cấu trúc cơ bản, lỗi nghiệp vụ nằm trong luồng |
-| POST | `/api/solve/cancel` | Không | `ok` | Xác nhận nhận lệnh. Đọc trạng thái cuối để biết kết quả |
+| POST | `/api/solve/cancel` | Không | `ok` | Xác nhận đã nhận lệnh. Đọc sự kiện cuối để biết đợt có dừng hay không. |
 | GET | `/api/history` | Không | `items` đã sắp mới trước | 503 khi không đọc được kho lưu |
-| GET | `/api/history/{id}` | Mã đợt | `catalog, config, runs, status` | 404 nếu không tìm thấy, 409 nếu thiếu lượt |
-| DELETE | `/api/history/{id}` | Mã đã xác nhận | `ok` | 403 nếu được bảo vệ, 404 nếu thiếu đợt, 409 nếu thiếu lượt |
+| GET | `/api/history/{id}` | Mã đợt | `catalog, config, runs, status` | 400 nếu mã sai, 404 nếu thiếu đợt, 409 nếu dữ liệu lượt không khớp |
+| DELETE | `/api/history/{id}` | Mã đã xác nhận | `ok` | 400 nếu mã sai, 404 nếu thiếu đợt, 409 nếu dữ liệu lượt không khớp |
 | POST | `/api/storage/retry-save` | Gói chờ với `action = save` | `saved` | 400 nếu sai dạng, 409 nếu mã trùng khác dữ liệu, 503 nếu kho lỗi |
 | POST | `/api/export/csv` | `catalog, run, byRoom, config?` | CSV tải xuống | 400 nếu sai lịch, số ca hoặc điểm theo trọng số đã gửi |
 
@@ -676,27 +681,24 @@ Một sự kiện có thể bị chia làm nhiều phần truyền. Giao diện 
 
 [mongo.ts](../src/backend/src/infra/mongo.ts) ưu tiên `MONGODB_URI` nếu đã đặt. Nếu dùng MongoDB cục bộ, chương trình lấy thư mục từ `EXAM_DATA` hoặc `.runtime`. Cổng đến từ `MONGO_PORT`, tiếp theo là tệp `native-mongo.port`, cuối cùng mới tới mặc định 27183.
 
-Nếu tệp ghim cổng đã tồn tại nhưng trỏ tới thư mục thiếu dữ liệu, khởi tạo dừng. Việc này hạn chế tình huống người dùng tưởng mất lịch sử vì vô tình mở kho mới rỗng.
+Nếu tệp ghim cổng trỏ tới thư mục thiếu dữ liệu, ứng dụng báo MongoDB chưa sẵn sàng. Bạn vẫn có thể xếp lịch và xuất CSV. Ví dụ, khi `native-mongo.port` ghi 27184 và không có biến ghi đè, hãy kết nối Compass tới `mongodb://127.0.0.1:27184/?directConnection=true` rồi mở `exam_timetabling`. Máy khác có thể dùng cổng khác.
 
 ## 08.2. Các bộ sưu tập
 
 | Tên | Khóa hoặc trường liên kết | Nội dung và cách dùng |
 |---|---|---|
 | `native_history` | `_id = mã đợt` | Thời điểm UTC, trạng thái, catalog, config, tổng lượt, số lượt đạt và digest |
-| `native_runs` | `_id = mã đợt + dấu hai chấm + ordinal` | Thuật toán, seed, lịch, điểm, trạng thái, thời gian, lý do và thông tin RL |
-| `native_drafts` | Mã học kỳ | Dữ liệu của ứng dụng trước đây được giữ nguyên. Phiên mới giữ bản nháp trong bộ nhớ React |
-| `batches` | Mã đợt cũ | Đọc tóm tắt, thêm tiền tố `legacy:` khi trả cho cửa sổ |
-| `dataset_snapshots` | `snapshotId` của đợt cũ | Phục hồi đầu vào của lịch cũ |
-| `solver_runs` | `batchId` | Đọc các lượt thuộc đợt cũ |
-| `semesters` | `semesterId` | Đọc tên học kỳ khi mở lại lịch cũ |
+| `native_runs` | `batchId = native_history._id` | Thuật toán, seed, lịch, điểm, trạng thái, thời gian, lý do và thông tin RL |
 
-Đường chạy độc lập ghi hai bộ sưu tập đầu. Mã dùng chỉ mục `_id` để tìm đúng đợt và tập khóa lượt. Danh sách lịch sử hiện đọc các trường tóm tắt rồi sắp xếp tại Node.js. Phân trang và chỉ mục phục vụ truy vấn theo thời gian là hướng cải tiến nếu số đợt tăng lớn.
+Khi kết nối, NestJS tạo hai bộ sưu tập nếu thiếu trong kho đã chọn. Kho cục bộ tên là exam_timetabling. MongoDB sắp danh sách theo thời gian mới nhất trước. Chỉ mục batch_run_order ngăn hai lượt mới cùng batchId có chung ordinal. Bản nháp đang nhập nằm trong bộ nhớ React.
+
+Để đối chiếu trong Compass, mở Lịch sử đã lưu → Dữ liệu và chép mã đợt. Ví dụ với mã abc, lọc native_history theo _id bằng abc để xem catalog và config. Lọc native_runs theo batchId bằng abc và sắp ordinal tăng dần để xem kết quả từ lượt 0. Đợt hủy kịp chỉ có bản ghi đợt, không giữ lượt dở dang.
 
 ## 08.3. Ghi, thử lại và chống ghi trùng
 
 1. Máy chủ tạo gói có `action, id, catalog, config, runs, status`.
 2. `save` tạo chuỗi JSON ổn định theo thứ tự khóa từ dữ liệu, cấu hình, danh sách lượt và trạng thái. SHA-256 của chuỗi này là `digest`.
-3. Nếu mã đã có và digest trùng, thao tác kết thúc thành công mà không nhân đôi dữ liệu. Nếu digest khác, yêu cầu bị từ chối.
+3. Nếu mã đã có và digest trùng, máy chủ kiểm tra số lượt, mã đợt và thứ tự rồi xác nhận mà không ghi trùng. Nếu digest khác, yêu cầu bị từ chối.
 4. Trong cùng giao dịch, lưu đợt và từng lượt. Đọc theo snapshot và xác nhận ghi theo majority.
 5. Thành công trả `saved = true`. Thất bại trả `saved = false` kèm `saveError` và `pendingSave`.
 
@@ -705,21 +707,21 @@ Ví dụ đợt `abc` có 4 lượt sẽ có 1 bản ghi `native_history` và 4 
 ## 08.4. Đọc, xóa và phục hồi
 
 - **Xem danh sách** chỉ cần thông tin tóm tắt. Mã lấy số môn và số ca từ mảng trong bản chụp để tránh chuyển danh sách sinh viên lên màn hình lịch sử.
-- **Mở chi tiết** dùng đúng danh sách khóa của đợt, sắp theo ordinal và kiểm tra số lượt. Thiếu lượt sẽ báo lỗi.
-- **Xóa đợt** kiểm tra mã, từ chối tiền tố lịch sử cũ, xóa đúng tập khóa rồi xóa bản ghi đợt trong cùng giao dịch. Nếu số lượt xóa không khớp, giao dịch bị hủy.
+- **Mở chi tiết** tìm các lượt theo batchId và khóa ghép, sắp theo ordinal rồi kiểm tra mã và số lượt. Nếu dữ liệu không khớp, máy chủ báo lỗi 409.
+- **Xóa đợt** kiểm tra mã đợt, số lượt và thứ tự, sau đó xóa các lượt cùng bản ghi đợt trong một giao dịch. Nếu số lượt xóa không khớp, giao dịch bị hủy.
 - **Thử lưu lại** dùng gói trong bộ nhớ theo thứ tự chờ. Máy chủ đối chiếu lại lịch và điểm với cấu hình rồi mới ghi. React chỉ bỏ gói khỏi hàng chờ khi máy chủ xác nhận lưu.
 - **Khôi phục kho** theo [hướng dẫn vận hành](operations/recovery.md). CSV dùng để bàn giao lịch, thiếu cấu hình và các lượt cần cho việc phục hồi đầy đủ.
 
 ### Đọc chiều ngược từ MongoDB lên màn hình
 
-Khi vừa giải xong, lịch đang có trong bộ nhớ của NestJS. MongoDB xác nhận giao dịch. NestJS bổ sung `saved` vào sự kiện cuối và truyền lịch về React. Máy chủ không cần truy vấn lại lịch vừa ghi để hiển thị lần đầu.
+Khi vừa giải xong, NestJS giữ kết quả trong bộ nhớ và chờ MongoDB xác nhận giao dịch. NestJS bổ sung `saved` vào sự kiện cuối và truyền lịch về React. Máy chủ không cần truy vấn lại lịch vừa ghi để hiển thị lần đầu.
 
-Khi mở lại lịch cũ, dữ liệu xuất phát từ kho lưu. Lấy danh sách và lấy chi tiết là hai lời gọi riêng.
+Trong Lịch sử đã lưu, chọn Dữ liệu để xem mã đợt, môn, ca, phòng, cấu hình và kết quả từng lượt. Đợt đã dừng vẫn có thể xem dữ liệu. Chọn Xem lịch khi có ít nhất một lượt hợp lệ. Cả hai thao tác dùng cùng API chi tiết.
 
 | Thứ tự | Nơi xử lý | Dữ liệu chuyển tiếp |
 |---|---|---|
 | 1 | `Home` hoặc `History` gọi `useHistory` | `GET /api/history` lấy các dòng tóm tắt |
-| 2 | Người dùng chọn một đợt | `open(id) → api.load(id)` gửi `GET /api/history/{id}` |
+| 2 | Người dùng chọn một đợt | `inspect(id) hoặc open(id) → api.load(id)` gửi `GET /api/history/{id}` |
 | 3 | `HistoryController.load → HistoryService.load` | Kiểm tra truy cập kho và chuyển mã cho Repository |
 | 4 | `HistoryRepository.load` qua Mongoose | Đọc dữ liệu đợt, tìm các lượt, xếp đúng thứ tự và kiểm tra đủ số lượng |
 | 5 | Repository → Service → Controller → HTTP | Trả về `catalog`, `config`, `status` và `runs` |
@@ -753,7 +755,7 @@ Trong ví dụ hai môn ở mục 07.5, chỉ có hai ca cùng ngày. Cả hai m
 
 **Khi huấn luyện**, môi trường cho điểm từng hành động và quá trình học dùng các trải nghiệm để cập nhật trọng số mạng. Bước này diễn ra riêng. Mô hình được lưu cùng thông tin phiên bản.
 
-**Khi bấm xếp lịch**, bộ giải nạp một mô hình TensorFlow.js dùng chung cho cả đợt nếu bật RL. Mỗi lượt tạo lịch gốc, đề xuất thay đổi, loại thao tác sai rồi dùng mạng để chọn trong số thao tác còn lại. Kết quả được kiểm định bằng các quy tắc của bài toán. Trọng số mạng giữ nguyên suốt đợt.
+**Khi bấm xếp lịch**, bộ giải nạp một mô hình TensorFlow.js dùng chung cho cả đợt nếu bật RL. Mỗi worker tạo lịch gốc. Khi nhận lịch hợp lệ, `solve.ts` mới gọi `optimize` để thử các thay đổi. Mặt nạ loại thao tác sai trước khi mạng chọn hành động. Kết quả được kiểm định bằng các quy tắc của bài toán. Trọng số mạng giữ nguyên suốt đợt.
 
 **Ba đại lượng có vai trò khác nhau.** Điểm phạt P đánh giá cả lịch, càng nhỏ càng tốt. Phần thưởng cho biết một bước vừa cải thiện lịch đến đâu. Q là giá trị mạng ước lượng cho một hành động trong trạng thái hiện tại. Mạng ưu tiên Q cao, còn chương trình chỉ thay lịch gốc khi P thật sự giảm.
 
@@ -768,7 +770,7 @@ Trong ví dụ hai môn ở mục 07.5, chỉ có hai ca cùng ngày. Cả hai m
 | Còn thời gian trong ngân sách của lượt | `RL_TIMEOUT` |
 | Điểm do bộ kiểm định tính lại đúng với đề xuất và giảm thật | Nếu sai, giữ lịch gốc |
 
-`loadPolicy` đọc phiên bản khi bắt đầu đợt bật RL. Các lượt dùng cùng trọng số đã xác minh. Khi nhánh này gặp lỗi, `optimize.ts` giữ lịch gốc đã kiểm định. Chạy `npm run rl:train` để huấn luyện ngoại tuyến trong `src/rl/src/training`. Mặc định phiên bản thử nằm ở `scripts/ml/artifacts/registry`.
+`rlReady` trong `/api/init` cho biết `loadRegistry` đã kiểm tra được tệp mô hình. Khi đợt bật RL bắt đầu, `loadPolicy` mới nạp TensorFlow.js và tạo mạng. Lỗi khi nạp hoặc suy luận có thể trả `RL_INFERENCE_FAILED`. Các lượt dùng cùng trọng số đã xác minh. Khi nhánh này gặp lỗi, `optimize.ts` giữ lịch gốc đã kiểm định. Chạy `npm run rl:train` để huấn luyện ngoại tuyến trong `src/rl/src/training`. Mặc định phiên bản thử nằm ở `scripts/ml/artifacts/registry`.
 
 ## 09.3. Trạng thái, hành động và mặt nạ
 
@@ -794,9 +796,9 @@ Thang chuẩn là `max(1, P gốc)`. Chương trình đã chấm ứng viên tr�
 
 Nếu điểm ban đầu là 81, một bước đưa điểm từ 81 còn 61 nhận khoảng 0,247. Bước làm tăng điểm nhận phần thưởng âm. Thuật toán theo dõi lịch tốt nhất đã gặp nên trạng thái ở bước cuối chưa chắc là lịch trả về.
 
-`reset(seed)` thiết lập lại lịch và bộ sinh số ngẫu nhiên. `step(action)` trả quan sát, phần thưởng, cờ kết thúc, cờ hết bước và thông tin bổ sung. Chọn dừng hoặc đạt điểm 0 kết thúc tự nhiên. Đạt giới hạn bước thì cắt lượt. Hết thời gian trong suy luận sẽ kích hoạt cơ chế giữ lịch gốc.
+Mỗi lượt bắt đầu bằng `new ScheduleEnv(...)` với lịch gốc, điểm gốc, giới hạn bước và seed. `step(action)` trả về `state`, `reward`, `done` và `penalty`. Cờ `done` bật khi chọn dừng, điểm về 0 hoặc đã dùng hết số bước. Nếu quá thời hạn, `optimize` giữ lịch gốc và ghi `RL_TIMEOUT`.
 
-## 09.5. Mạng MaskableAttentionDQN
+## 09.5. Mạng AttentionDqn và mặt nạ hành động
 
 ```text
 Mỗi hành động có 9 đặc trưng
@@ -809,7 +811,7 @@ Mỗi hành động có 9 đặc trưng
   → che hành động không hợp lệ và chọn Q lớn nhất
 ```
 
-TensorFlow.js trên Node.js dùng chung mạng `AttentionDqn` trong `src/rl/src/network.ts` cho cả huấn luyện và suy luận. Khi xếp lịch, `optimize.ts` chuyển ma trận và mặt nạ trực tiếp cho `AttentionDqn.action`. Môi trường áp dụng hành động hợp lệ có Q cao nhất, kiểm định lại và chỉ nhận lịch có điểm phạt thấp hơn. Khi đối chiếu cùng trọng số tham chiếu trên 52 trạng thái giả lập, cả 52 quyết định trùng khớp, sai số Q tuyệt đối lớn nhất dưới 0,0000002.
+Trong tiến trình giải, `optimize` gọi `AttentionDqn.action` trên CPU bằng TensorFlow.js khi còn lựa chọn ngoài dừng. `ScheduleEnv.step` có thể đi qua một lịch có điểm cao hơn. `optimize` theo dõi lịch tốt nhất đã gặp và chỉ thay lịch gốc nếu `assess` xác nhận điểm giảm thật. Bộ kiểm thử [dqn.spec.ts](../src/rl/tests/dqn.spec.ts) dùng trọng số tham chiếu `dqn-3c820cb57d49` để kiểm tra giá trị Q, mặt nạ và hành động. Phiên bản chạy trong ứng dụng được xác định riêng tại mục 09.6.
 
 ## 09.6. Huấn luyện ngoại tuyến và chống rò rỉ
 
@@ -819,7 +821,7 @@ TensorFlow.js trên Node.js dùng chung mạng `AttentionDqn` trong `src/rl/src/
 | VAL | 41, 43, 47 | Quyết định giữ phiên bản nào |
 | TEST | 53, 59, 61 | Đo sau khi đã chốt phiên bản |
 
-Mỗi nguồn tạo biến thể với seed 17, 31 và 43. Mã nguồn dữ liệu và seed biến thể là hai đại lượng khác nhau. `dataset.read_splits` kiểm tra tách nguồn và dấu vết dữ liệu trước khi học.
+Hàm `splits` trong [dataset.ts](../src/rl/src/training/dataset.ts) từ chối mã nguồn hoặc dữ liệu sinh ra bị trùng. Khi học, `withEnvironment` chọn ngẫu nhiên một nguồn TRAIN và một biến thể từ 0 đến 9.999. Khi đánh giá VAL và TEST, mỗi nguồn dùng ba biến thể cố định 17, 31 và 43. Mỗi tập đánh giá có 3 × 3 = 9 trường hợp.
 
 | Tham số | Giá trị trong training.json | Công dụng |
 |---|---:|---|
@@ -833,7 +835,7 @@ Mỗi nguồn tạo biến thể với seed 17, 31 và 43. Mã nguồn dữ li�
 | steps | 4 | Giới hạn bước trong cấu hình thí nghiệm |
 | valEvery | 24 | Khoảng cách giữa hai lần đánh giá VAL |
 
-Mạng trực tuyến chọn hành động tiếp theo. Mạng đích ước lượng giá trị cho hành động đã chọn. Nếu trạng thái đã kết thúc, mục tiêu chỉ còn phần thưởng nhận được. Mã dùng Smooth L1 loss và giới hạn chuẩn gradient ở 2.
+Mạng trực tuyến chọn hành động tiếp theo. Mạng đích ước lượng giá trị cho hành động đã chọn. Nếu trạng thái đã kết thúc, mục tiêu chỉ còn phần thưởng nhận được. Mã dùng hàm mất mát Huber và giới hạn chuẩn gradient ở 2. Cứ 24 tập, chương trình đánh giá trên VAL. Khi tổng điểm giảm so với lịch gốc và tốt hơn các lần trước, chương trình giữ bộ trọng số mới.
 
 ```text
 a* = argmax Q_trực_tuyến(trạng thái sau, hành động hợp lệ)
@@ -866,8 +868,9 @@ Không dùng kết quả TEST để chọn lại mô hình trong cùng phép đ�
 ```mermaid
 flowchart LR
     A[Khoi-dong.cmd] --> B[app.mts và launcher.ts]
-    B --> C[Cửa sổ ExamDesk]
-    B --> D[NestJS]
+    B -->|Phiên mới| D[NestJS]
+    D -->|window.ts| C[Cửa sổ ExamDesk]
+    B -->|Dùng lại phiên| C
     C -->|HTTP JSON| D
     D -->|Kiểm tra dữ liệu| E[intake.ts]
     E --> D
@@ -883,7 +886,7 @@ flowchart LR
     D -->|NDJSON hoặc CSV| C
 ```
 
-Cửa sổ và máy chủ cùng chạy trên máy người dùng. Máy chủ mở tiến trình con cho một đợt. Mũi tên trở lại bộ kiểm định biểu diễn việc chấm lại đề xuất. Trong mã, mỗi lượt có một lần gọi nhánh tinh chỉnh và số bước hữu hạn.
+Khi mở phiên mới, `launcher.ts` khởi động NestJS. Sau khi máy chủ lắng nghe, `main.ts` gọi `window.ts` mở cửa sổ. Nếu phiên còn hoạt động, launcher dùng lại cổng đã xác minh. Chế độ `--no-browser` chỉ in địa chỉ truy cập. Mỗi đợt xếp lịch chạy trong một tiến trình con. Mũi tên trở lại bộ kiểm định biểu diễn việc chấm lại đề xuất. Trong mã, mỗi lượt có một lần gọi nhánh tinh chỉnh và số bước hữu hạn.
 
 ## 10.2. Trình tự khi có lịch hợp lệ
 
@@ -900,8 +903,12 @@ sequenceDiagram
     U->>UI: Bắt đầu xếp lịch tự động
     UI->>S: POST /api/solve/stream
     S->>W: snapshot và config qua stdin
-    W->>W: Dựng đồ thị và tiền kiểm
-    loop Từng lượt hoàn tất
+    W->>W: Dựng đồ thị và kiểm tra điều kiện
+    loop Mỗi lượt thuật toán và seed
+        W->>W: Worker tạo lịch, phân phòng và kiểm định
+        opt Bật RL và đủ điều kiện
+            W->>W: Thử thay đổi và giữ lịch hợp lệ tốt hơn
+        end
         W-->>S: progress
         S-->>UI: Số lượt đã xong
     end
@@ -918,7 +925,7 @@ sequenceDiagram
 
 ### Theo dấu một lần bấm “Bắt đầu xếp lịch tự động”
 
-Hãy mở **Tổng quan → Dùng dữ liệu mẫu**. Dữ liệu gồm 6 môn, 164 sinh viên, 202 lượt đăng ký, 4 ca và 3 phòng. Chọn **Tiếp tục xếp lịch**, giữ DSATUR và WP với seed 17 và 31. Trong phần nâng cao, bật RL để tái hiện ví dụ ở mục 10.3. Mặc định ứng dụng tắt RL.
+Hãy mở **Tổng quan → Dùng dữ liệu mẫu**. Dữ liệu gồm 6 môn, 164 sinh viên, 202 lượt đăng ký, 4 ca và 3 phòng. Chọn **Tiếp tục xếp lịch**, giữ DSATUR và WP với seed 17 và 31. Trong Nâng cao, chọn Tối ưu bằng Deep RL để tái hiện ví dụ ở mục 10.3. Mặc định ứng dụng tắt RL.
 
 **Đọc sơ đồ theo người đang giữ dữ liệu.** Trước bước 19, mỗi tầng chuẩn bị đầu vào cho tầng tiếp theo. Tại [bước 19](legacy/luong-xep-lich-thi.html#buoc-19), NestJS đã gửi dữ liệu cho bộ giải và bắt đầu đọc các sự kiện. Từ đây hai công việc diễn ra đồng thời.
 
@@ -984,9 +991,9 @@ Hai môn chung sinh viên thi cùng ca sẽ làm lịch sai. Nếu hai môn ấy
 ## 10.4. Đọc lại và xuất lịch
 
 1. `useHistory → api.history` gọi `GET /api/history` để lấy danh sách nhẹ.
-2. Người dùng chọn một đợt. `open(id) → api.load(id)` mã hóa id và gọi `GET /api/history/{id}`.
+2. Người dùng chọn một đợt. `inspect(id) hoặc open(id) → api.load(id)` mã hóa id và gọi `GET /api/history/{id}`.
 3. Máy chủ đọc catalog của đợt và các lượt theo đúng ordinal. Không mở tiến trình xếp lịch.
-4. Giao diện gán `batch.catalog` và `runs` rồi mở kết quả. Bảng đang soạn được giữ riêng.
+4. Dữ liệu mở bảng chi tiết của đợt. Xem lịch mở màn hình kết quả để chọn lịch xuất CSV. Bản nháp đang soạn được giữ riêng.
 5. `exportCsv(byRoom) → api.export` gửi lịch đã chọn cùng catalog tới `POST /api/export/csv`.
 6. `CatalogService.csv` sắp theo ngày, giờ và mã môn. Cờ `byRoom` quyết định mỗi dòng là một môn hay một lượt phân phòng.
 
@@ -1004,7 +1011,7 @@ CSV có BOM UTF-8 để đọc tiếng Việt. Cột `tong_cho` là tổng sức
 | Lỗi cột CSV | `intake` | Trả 400 kèm vị trí | Sửa dòng, đọc lại |
 | Hai môn bị ép trùng | `precheck` | Trả sự kiện error | Mở thêm miền ca |
 | Dừng khi đang giải | Tiến trình con | Dừng tiến trình, trạng thái CANCELLED, bỏ kết quả dở | Chỉnh cấu hình và chạy lại |
-| Lỗi ghi sau khi có lịch | `storage.save` | Trả lịch và gói chờ | Xuất CSV, khôi phục kết nối, bấm lưu lại |
+| Lỗi ghi sau khi có lịch | `HistoryService.save` | Trả lịch và gói chờ | Xuất CSV, khôi phục kết nối, bấm lưu lại |
 
 ## 10.6. Luồng huấn luyện và đưa mô hình vào sử dụng
 
@@ -1015,7 +1022,7 @@ split-manifest.json → dataset.ts → lịch gốc và môi trường
     → chọn thư mục mô hình → ứng dụng xác minh → suy luận tùy chọn
 ```
 
-Để thử một mô hình mới, huấn luyện trong bản làm việc tách biệt, lưu kết quả đánh giá, giữ lại cặp manifest và trọng số cũ. Cấu hình `RL_MODEL_DIR` trỏ tới thư mục được chọn trước khi mở ứng dụng. Có thể trở lại thư mục trước nếu kết quả không đạt.
+`npm run rl:train` lưu mô hình thử ở `scripts/ml/artifacts/registry`. Khi muốn đánh giá chính mô hình đó trong PowerShell, đặt `$env:RL_MODEL_DIR = 'scripts/ml/artifacts/registry'` rồi chạy `npm run rl:evaluate` trong cùng cửa sổ. Nếu không đặt biến này, bộ đánh giá đọc `config/registry` theo mặc định. Hãy ghi lại giá trị `version` để biết mình vừa đo mô hình nào.
 
 <a id="muc-11"></a>
 
@@ -1024,9 +1031,9 @@ split-manifest.json → dataset.ts → lịch gốc và môi trường
 | Thành phần | Công nghệ | Vai trò | Căn cứ trong dự án |
 |---|---|---|---|
 | Khởi động | Windows CMD | Chọn trình thông dịch, kiểm tra thư viện | `Khoi-dong.cmd` |
-| Cửa sổ | Edge hoặc Chrome | Hiển thị dạng ứng dụng, tải CSV | `launcher.ts → show` |
+| Cửa sổ | Edge hoặc Chrome | Hiển thị dạng ứng dụng, tải CSV | `window.ts → openWindow` |
 | Giao diện | React, TypeScript và Vite | Bản nháp Zustand và truy vấn TanStack Query | `src/frontend/src` |
-| HTTP | NestJS và Express | Nhận yêu cầu, trả tệp và luồng NDJSON | `app/main.ts`, `api/` |
+| HTTP | NestJS và Express | Nhận yêu cầu, trả tệp và luồng NDJSON | `src/backend/app/main.ts`, `src/backend/src/controllers/` |
 | Tiến trình | `node:child_process` | Chạy và hủy một đợt độc lập | `SolverService.solve` |
 | Điều phối | `node:worker_threads` | Mặc định 2 luồng cho mỗi đợt | `runBatch` |
 | Kiểu dữ liệu | parseBatch và các hàm kiểm tra kiểu | Kiểm tra kiểu và miền giá trị | `schemas/solver.ts` |
@@ -1046,11 +1053,15 @@ Trên Windows, Node.js từ 22.12 chạy trình mở ứng dụng, máy chủ Ne
 | Nhóm | Đã qua | Nội dung |
 |---|---:|---|
 | Nhập liệu · Jest | 21 | Kiểm tra biểu mẫu, CSV, DIMACS, STU/CRS và hai công cụ dòng lệnh |
-| NestJS, bộ giải và Deep RL · Jest | 96 | NestJS, MongoDB, 9 thuật toán, đối chiếu 378 lượt và mô hình TensorFlow.js |
-| React · Vitest | 23 | Đọc NDJSON, chỉnh bảng, phím tắt, giữ bản nháp, kiểm tra dữ liệu và biểu đồ |
-| **Tổng** | **140** | Đã chạy trên máy phát triển với MongoDB tạm |
+| NestJS, bộ giải và Deep RL · Jest | 100 | NestJS, MongoDB, 9 thuật toán, đối chiếu 378 lượt và mô hình TensorFlow.js |
+| React · Vitest | 24 | Đọc NDJSON, chỉnh bảng, phím tắt, giữ bản nháp, kiểm tra dữ liệu và biểu đồ |
+| **Tổng** | **145** | Đã chạy trên máy phát triển với MongoDB tạm |
 
-Khi chạy từ Khoi-dong.cmd với MongoDB tạm, cả 18 lượt (9 thuật toán × 2 seed) đều có lịch hợp lệ. Kết quả đọc lại từ lịch sử trùng với dữ liệu trả về. Cả hai dạng CSV đều xuất thành công.
+Với NestJS và MongoDB tạm, cả 18 lượt (9 thuật toán × 2 seed) đều có lịch hợp lệ. Đọc lại đợt qua API lịch sử cho đúng các lượt đã trả về. Với DSATUR và seed 17, tệp CSV theo môn có 6 dòng dữ liệu, tệp theo phòng có 7 dòng vì môn Toán cần 2 phòng.
+
+Trong lần kiểm tra qua API, bộ mẫu 6 môn được chạy với cả 9 thuật toán khi tắt RL. Để so sánh, lấy 4 lượt DSATUR và WP với seed 17, 31 rồi chạy lại đúng 4 lượt này khi bật RL. Khi tắt Deep RL, cả 4 lượt đều dùng 3 ca và có 81 điểm phạt. Khi bật Deep RL, cả 4 lượt vẫn dùng 3 ca và còn 5 điểm. Đây là phép đo trên dữ liệu mẫu, chưa đủ để kết luận về tốc độ hoặc hiệu quả trên một kỳ thi thực tế.
+
+Đã đối chiếu đủ 14 thao tác trong đặc tả OpenAPI với mục 07.3 và 07.4. Khi mở lại đợt từ Lịch sử đã lưu, mục Dữ liệu hiển thị mã đợt, 6 môn, 4 ca, 3 phòng và 202 lượt đăng ký.
 
 ```powershell
 npm run lint
@@ -1074,33 +1085,33 @@ Mỗi thuật toán chạy cùng đầu vào 6 môn, cùng seed 17, giới hạn
 | GA | 4 | 5 | Hợp lệ |
 | ACO | 4 | 5 | Hợp lệ |
 
-Vì xếp hạng xét số ca trước, phương án 3 ca và 81 điểm đứng trước phương án 4 ca và 5 điểm. Trên cùng bộ mẫu, bật RL cho DSATUR hoặc WP với seed 17 thu được 3 ca và 5 điểm. Đây là trường hợp hai tiêu chí cùng có lợi. Ở dữ liệu khác, quy tắc nhận đề xuất RL chỉ yêu cầu điểm giảm và lịch hợp lệ. Nó chưa ràng buộc số ca phải giữ nguyên.
+Vì xếp hạng xét số ca trước, phương án 3 ca và 81 điểm đứng trước phương án 4 ca và 5 điểm. Trên cùng bộ mẫu, bật RL cho DSATUR hoặc WP với seed 17 thu được 3 ca và 5 điểm. Trong ví dụ này, điểm giảm và số ca giữ nguyên. Ở dữ liệu khác, quy tắc nhận đề xuất RL chỉ yêu cầu điểm giảm và lịch hợp lệ. Nó chưa ràng buộc số ca phải giữ nguyên.
 
 ## 12.3. Đánh giá TEST trên dữ liệu tổng hợp
 
-Đã chạy hàm `evaluate` của [evaluate.ts](../src/rl/src/training/evaluate.ts) với mô hình đi kèm. Ba nguồn 53, 59, 61 nhân ba seed 17, 31, 43 thành 9 trường hợp. Mỗi phương pháp có ngân sách 1.000 ms. Nhóm tinh chỉnh tối đa 4 bước, khác mức mặc định 40 bước trên cửa sổ.
+Chạy [evaluate.ts](../src/rl/src/training/evaluate.ts) với mô hình `dqn-2a2d3b3c4805` trên CPU. Ba nguồn 53, 59, 61 kết hợp với ba seed 17, 31, 43 tạo thành 9 trường hợp. Mỗi phương pháp có tối đa 1.000 ms cho từng trường hợp. Random, Greedy và Double DQN được thử tối đa 4 bước. Giao diện mặc định cho phép 40 bước khi bật RL.
 
-| Phương pháp | Lịch hợp lệ | Vi phạm | Tổng điểm | Thời gian TB mỗi ca thử (ms) | Giữ nguyên S₀ |
+| Phương pháp | Lịch hợp lệ | Vi phạm | Tổng điểm | Thời gian TB mỗi trường hợp (ms) | Giữ nguyên S₀ |
 |---|---:|---:|---:|---:|---:|
-| S₀ · Lịch ban đầu | 9/9 | 0 | 236 | 0,002 | 9 |
-| Random · Chọn ngẫu nhiên | 9/9 | 0 | 199 | 22,766 | 6 |
-| Greedy · Tham lam | 9/9 | 0 | 23 | 22,755 | 0 |
-| Double DQN | 9/9 | 0 | 19 | 39,630 | 0 |
-| SA | 9/9 | 0 | 44 | 2,270 | 0 |
-| GA | 9/9 | 0 | 20 | 9,560 | 0 |
-| TABU | 9/9 | 0 | 12 | 5,353 | 0 |
+| S₀ · Lịch ban đầu | 9/9 | 0 | 236 | 0,006 | 9 |
+| Random · Chọn ngẫu nhiên | 9/9 | 0 | 199 | 6,624 | 6 |
+| Greedy · Tham lam | 9/9 | 0 | 23 | 2,518 | 0 |
+| Double DQN | 9/9 | 0 | 19 | 11,662 | 0 |
+| SA | 9/9 | 0 | 44 | 2,816 | 0 |
+| GA | 9/9 | 0 | 20 | 7,456 | 0 |
+| TABU | 9/9 | 0 | 12 | 2,226 | 0 |
 
 **Cách đọc bảng**
 
-- S₀ là lịch đã có. Thời gian dòng này chỉ đo phần lấy lại lịch gốc. Thời gian Double DQN gồm trao đổi với tiến trình TensorFlow.js và kiểm tra ứng viên, chưa tính khởi động và nạp mô hình dùng chung.
+- Thời gian S₀ chỉ đo việc lấy lại lịch có sẵn. Thời gian Double DQN gồm tạo ứng viên, tính Q và kiểm định trong `optimize`. Bộ đếm dừng trước lần `verify` và `assess` cuối của hàm `trial`. Phép đo không gồm nạp mô hình, giao diện hay MongoDB.
 - Random, Greedy và Double DQN cùng bắt đầu từ S₀. SA, GA, TABU tự tạo lịch trên cùng đầu vào. Mỗi phương pháp có đường xử lý khác nhau.
 - Tổng điểm Double DQN giảm từ 236 còn 19, khoảng 91,9% trên chín trường hợp này. Greedy cũng giảm còn 23. Chênh lệch giữa hai cách chọn ứng viên chỉ là 4 điểm tổng.
 - TABU có tổng điểm 12. Bảng này chưa đo việc ưu tiên số ca trong từng đợt của giao diện. Không thể dùng riêng tổng điểm để chọn phương pháp mặc định cho trường.
-- Bộ mẫu tổng hợp nhỏ và chưa đại diện cho mật độ đăng ký thật. Cần thí nghiệm mục 09.7 trước khi khẳng định lợi ích triển khai rộng.
+- Chạy `npm run rl:evaluate` tại thư mục gốc để đối chiếu. Tệp `scripts/ml/artifacts/test-report.json` ghi `version`, `cases` và `methods`. Thời gian trong bảng là trung bình của 9 trường hợp trong một lần chạy, có thể thay đổi theo máy và tải CPU. Tập tổng hợp này còn nhỏ, cần thêm dữ liệu kỳ thi thực.
 
 ## 12.4. Đo tối ưu xử lý đồ thị
 
-Tạo 240 môn, mỗi môn 20 người, 40 ca trong 10 ngày và 12 phòng 40 chỗ. Mỗi môn khai báo 13 mã xung đột theo độ lệch vòng `1, 2, 3, 4, 5, 7, 9, 13, 15, 19, 23, 29, 41`. Các cạnh được đối xứng khi dựng đồ thị. Dữ liệu dùng sĩ số và khai báo xung đột, không dùng danh sách sinh viên.
+Đây là số đo lưu từ lần tối ưu trước. Lần rà soát này chưa chạy lại hai phiên bản mã để xác nhận mức tăng tốc. Bộ thử gồm 240 môn, mỗi môn 20 người, 40 ca trong 10 ngày và 12 phòng 40 chỗ. Mỗi môn khai báo 13 mã xung đột theo độ lệch vòng `1, 2, 3, 4, 5, 7, 9, 13, 15, 19, 23, 29, 41`. Các cạnh được đối xứng khi dựng đồ thị. Dữ liệu dùng sĩ số và khai báo xung đột, không dùng danh sách sinh viên.
 
 Mỗi phiên bản chạy 6 lần cho từng thuật toán, bỏ lần làm nóng và lấy trung vị 5 lần sau. Đo từ trước khi gọi `solve` tới khi hàm trả về. Dùng seed 17, hạn 20 giây, chấm lại lịch bằng `assess` và so sánh SHA-256 của lịch được tuần tự hóa.
 
@@ -1219,7 +1230,7 @@ Mở bản bàn giao trong môi trường thử riêng. Đối chiếu phiên b�
 
 | Yêu cầu | Vị trí thực hiện | Bước lưu đồ | Bằng chứng |
 |---|---|---|---|
-| Mở ứng dụng bằng CMD | `Khoi-dong.cmd, app.mts, launcher.ts` | 01–03 | Chạy CMD với máy chủ thử và dùng lại phiên |
+| Mở ứng dụng bằng CMD | `Khoi-dong.cmd, app.mts, launcher.ts, main.ts, window.ts` | 01–03 | Chạy CMD với máy chủ thử và dùng lại phiên |
 | Nhập dữ liệu và chỉ vị trí lỗi | `intake.ts, screens/Sources.tsx` | 04–10 | [intake.spec.ts](../src/intake/tests/intake.spec.ts) |
 | Tách ca môn chung sinh viên | `conflicts.ts, problem.ts` | W2–W3 | Ví dụ SV02 ở mục 07.5 |
 | Phân đúng phòng máy | `capacity.ts, allocate.ts` | W6–W8 | `schedule.spec.ts` |
@@ -1265,12 +1276,12 @@ npm run build
 |---|---|---|
 | `EXAM_DATA` | launcher và infra/mongo.ts | Chọn thư mục dữ liệu. Mặc định là `.runtime` |
 | `EXAMDESK_PORT` | launcher | Chỉ định cổng HTTP. Nếu không đặt, thử 13790 rồi tìm cổng trống |
-| `EXAMDESK_AUTO_EXIT` | `session.service.ts` | Launcher đặt theo chế độ mở cửa sổ |
-| `EXAMDESK_SOLVER_THREADS` | `src/backend/src/infra/settings.ts` | NestJS truyền `solver_threads` từ config.yaml. Bộ giải độc lập dùng mặc định 2, cho phép 1–8 luồng. |
+| `EXAMDESK_AUTO_EXIT` | `main.ts`, `session.service.ts` | Launcher đặt 1 khi mở cửa sổ và 0 với `--no-browser`. Giá trị này cũng điều khiển tự thoát. |
+| `EXAMDESK_SOLVER_THREADS` | `infra/worker.ts` → `solve.ts` | `worker.ts` đặt biến này từ `solver_threads` trong `config.yaml`. `runBatch` đọc giá trị 1–8. Mặc định là 2. |
 | `MONGOD_PATH` | infra/mongo.ts | Chỉ vị trí chương trình mongod nếu máy cài ở chỗ khác |
 | `MONGO_PORT` | infra/mongo.ts | Chọn cổng MongoDB cục bộ. Tác động tới thư mục dữ liệu được mở |
 | `MONGODB_URI` | infra/mongo.ts | Dùng kho ngoài khi được cấu hình. Giữ kín thông tin kết nối |
-| `RL_MODEL_DIR` | rl_policy | Chọn thư mục có manifest và trọng số đi kèm |
+| `RL_MODEL_DIR` | `src/rl/src/registry.ts` | `loadRegistry` đọc manifest và trọng số tại đây. Mặc định dùng `config/registry`. |
 
 ## 15.3. Chu trình dừng và mở lại
 
@@ -1280,7 +1291,7 @@ Trước khi dừng, hãy chờ các lượt cần giữ hoàn tất, kiểm tra
 
 ## 15.4. CI và kiểm tra trước phát hành
 
-[ci.yml](../.github/workflows/ci.yml) cài phụ thuộc, chạy ESLint, biên dịch TypeScript, rồi chạy Jest và Vitest trên Windows. Thử nghiệm Chrome và kiểm tra bản HTML chạy riêng. Nhóm tích hợp MongoDB cần mongod. Kiểm thử mô hình dùng TensorFlow.js trong gói npm.
+[ci.yml](../.github/workflows/ci.yml) cài phụ thuộc, chạy ESLint, biên dịch TypeScript, rồi chạy Jest và Vitest trên Windows. Nhóm tích hợp MongoDB cần mongod. Kiểm thử mô hình dùng TensorFlow.js trong gói npm.
 
 Các trường hợp phụ thuộc mongod cần được xem riêng trong nhật ký. Một lần chạy có ca bỏ qua không chứng minh các chức năng đó đã được thử. Kịch bản điều khiển Chrome và kiểm tra HTML là các phép kiểm tra bổ sung ngoài workflow.
 
@@ -1344,7 +1355,7 @@ Các trường hợp phụ thuộc mongod cần được xem riêng trong nhật
 | 120–165 giây | Tiếp tục, xem tùy chọn, chạy mặc định | Hai thuật toán nhân hai seed tạo bốn lượt |
 | 165–210 giây | Đối chiếu điểm và thử bật RL | Tính P theo bốn thành phần, chỉ nhận lịch hợp lệ giảm điểm |
 | 210–255 giây | Xem kết quả và tải hai CSV | Một dòng môn có thể tương ứng nhiều dòng phòng |
-| 255–300 giây | Mở lại Lịch sử và lưu đồ | NestJS đọc bản lưu qua Mongoose mà không giải lại. Chỉ vị trí HTTP, tiến trình và DB |
+| 255–300 giây | Mở lại Lịch sử đã lưu và lưu đồ | NestJS đọc bản lưu qua Mongoose mà không giải lại. Chỉ vị trí HTTP, tiến trình và DB |
 
 Nếu điều kiện demo hạn chế, có thể dùng sẵn lịch trong kho thử và bảng ở mục 10.3. Nêu rõ khi nào đang xem bản lưu, khi nào vừa tạo đợt mới.
 
@@ -1358,7 +1369,7 @@ Các lựa chọn dưới đây chỉ áp dụng khi nghiệp vụ thay đổi. 
 |---|---|---|---|
 | Không có GPU | Suy luận TensorFlow.js | Dùng trọng số có sẵn | Thử bật RL trên CPU |
 | Không thể dùng RL | Cả chín bộ giải | Tắt tùy chọn RL | Vẫn phải tạo và xuất được lịch |
-| Kho lưu tạm thời mất kết nối | Xếp lịch, xem, xuất CSV | Khôi phục kết nối và thử lưu | Một mã đợt chỉ sinh một bản ghi |
+| Kho lưu tạm thời mất kết nối | Xếp lịch, xem, xuất CSV | Khôi phục kết nối và thử lưu | Một mã đợt chỉ có một bản ghi `native_history` và đủ số lượt trong `native_runs` |
 | Trường ưu tiên lịch giãn ngày hơn ít ca | Đồ thị và kiểm định | Rà lại `rank`, cách chấm và hiển thị | Hai lịch mẫu cho thứ tự đúng yêu cầu mới |
 | Cần xếp giám thị theo tên | Môn, ca, phòng và lịch đề xuất | Thêm dữ liệu người, thời gian rảnh, định mức và bộ kiểm định riêng | Không trùng giờ, đúng số ca mỗi người |
 | Cần xếp chỗ từng sinh viên | Quan hệ đăng ký và số ghế phân bổ | Thêm bước lập danh sách phòng, chỗ và quy tắc phân chia | Mỗi sinh viên có đúng một chỗ cho mỗi môn |
@@ -1401,9 +1412,9 @@ Xác định màn hình, thao tác, trạng thái đầu vào và tệp đầu t
 | Các lớp và dữ liệu đi qua | Mã TypeScript và lưu đồ | Có thể lần từ nút chạy đến kết quả |
 | Điều kiện lịch hợp lệ | Bộ kiểm định và ca thử | Áp dụng trong phạm vi dữ liệu và luật đã khai báo |
 | Lịch sáu môn | Chạy thử CMD, Chrome và MongoDB tách biệt | Luồng chính hoạt động trên bộ mẫu |
-| Mô hình được chọn ở tập 24 | Manifest kèm dự án | Thông tin của phiên bản đã lưu, chưa huấn luyện lại trong lần rà soát |
+| Mô hình được duyệt tại tập huấn luyện 72 | Manifest kèm dự án | Xác nhận phiên bản được duyệt trên VAL. Chu kỳ đánh giá là 24 tập. Lần rà soát này dùng trọng số đã lưu. |
 | So sánh 7 phương pháp | Chạy lại TEST với 9 trường hợp | Kết quả giới hạn trong thiết kế phép thử |
-| Tốc độ DSATUR và WP | Đo trung vị trên 240 môn tổng hợp | Cải thiện trong phép đo lõi nêu ở mục 12.4 |
+| Tốc độ DSATUR và WP | Đo trung vị trên 240 môn tổng hợp | Số liệu lịch sử của mục 12.4, chưa được đo lại giữa hai phiên bản |
 | Kết quả 198 môn, 3.565 sinh viên trong báo cáo cũ | Số liệu của phiên bản trước | Chưa dùng làm bằng chứng cho ứng dụng hiện tại |
 | Sẵn sàng cho kỳ thi thật | Cần đối chiếu dữ liệu và quy định | Chưa thể kết luận |
 
@@ -1452,10 +1463,10 @@ Bấm mã ở cột đầu để đọc ví dụ, cách xử lý lỗi và các 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
 | [01](legacy/luong-xep-lich-thi.html#buoc-01) | **Mở ExamDesk** · Người dùng nhấp đúp tập lệnh tại thư mục gốc. | CMD kiểm tra phiên bản Node.js. app.mts cài đúng phụ thuộc npm, biên dịch khi cần và gọi launcher.ts đã biên dịch. | Ứng dụng tìm phiên cục bộ còn hoạt động hoặc mở máy chủ mới. | [Khoi-dong.cmd](../Khoi-dong.cmd) |
-| [02](legacy/luong-xep-lich-thi.html#buoc-02) | **Dựng giao diện** · Địa chỉ 127.0.0.1 và cổng mà launcher chọn. | Launcher kiểm tra PID qua heartbeat. NestJS phục vụ dist/frontend. React dựng Layout và kết nối Zustand với TanStack Query. | Cửa sổ ExamDesk mở ở trang Tổng quan. | [app.tsx](../src/frontend/src/app.tsx) |
-| [03](legacy/luong-xep-lich-thi.html#buoc-03) | **Kiểm tra kết nối** · Giao diện gọi POST /api/init. | NestJS kiểm tra kho lưu và mô hình. Khi kho sẵn sàng, Tổng quan tải lịch gần đây. Cửa sổ gửi heartbeat mỗi 5 giây để báo còn hoạt động. | dbReady, dbError, rlReady và rlVersion. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| [02](legacy/luong-xep-lich-thi.html#buoc-02) | **Dựng giao diện** · Địa chỉ 127.0.0.1 và cổng mà launcher chọn. | Sau khi NestJS lắng nghe, main.ts gọi window.ts mở cửa sổ. NestJS phục vụ dist/frontend. React dựng Layout và kết nối Zustand với TanStack Query. | Cửa sổ ExamDesk mở ở trang Tổng quan. | [app.tsx](../src/frontend/src/app.tsx) |
+| [03](legacy/luong-xep-lich-thi.html#buoc-03) | **Kiểm tra kết nối** · Giao diện gọi POST /api/init. | NestJS kiểm tra mô hình, kết nối MongoDB và tạo native_history, native_runs nếu thiếu. React nhận tên kho, tải lịch gần đây và gửi heartbeat mỗi 5 giây. | dbReady, dbName, dbError, rlReady và rlVersion. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
 | [04](legacy/luong-xep-lich-thi.html#buoc-04) | **Chọn dữ liệu** · Môn thi, ca, phòng và danh sách đăng ký. | Nhập trực tiếp, đọc các tệp CSV và DIMACS hoặc dùng GET /api/sample. Bộ mẫu có 6 môn, 4 ca và 3 phòng. | Các bảng có thể sửa trong cửa sổ hiện tại. | [Home.tsx](../src/frontend/src/screens/Home.tsx) |
-| [05](legacy/luong-xep-lich-thi.html#buoc-05) | **Đọc tệp nếu có** · Nội dung tệp đã chọn. Bước này dành cho người dùng nhập tệp. | useSources chuẩn bị tệp, gọi POST /api/intake/parse. Bộ nhập liệu TypeScript nhận diện cột, ánh xạ đỉnh đồ thị và kiểm tra tham chiếu. | Các dòng môn, ca và phòng được đưa về biểu mẫu. | [useSources.ts](../src/frontend/src/hooks/useSources.ts) |
+| [05](legacy/luong-xep-lich-thi.html#buoc-05) | **Đọc tệp nếu có** · Nội dung tệp đã chọn. Bước này dành cho người dùng nhập tệp. | Nếu chọn tệp, useSources gọi POST /api/intake/parse. Bộ nhập liệu nhận diện cột và kiểm tra mã tham chiếu. Nhập tay hoặc dùng mẫu thì đi thẳng đến 06. | Các dòng môn, ca và phòng được đưa về biểu mẫu. | [useSources.ts](../src/frontend/src/hooks/useSources.ts) |
 | [06](legacy/luong-xep-lich-thi.html#buoc-06) | **Kiểm tra bản nháp** · Người dùng chọn Tiếp tục xếp lịch. | review gọi prepare để kiểm tra môn, ca, phòng. Khi thiếu dữ liệu, giao diện chuyển đến bảng cần sửa. | Bộ dữ liệu tạm sẵn sàng để chuẩn hóa. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
 
 ## 07–13 · Giao diện gửi
@@ -1467,27 +1478,27 @@ Bấm mã ở cột đầu để đọc ví dụ, cách xử lý lỗi và các 
 | [09](legacy/luong-xep-lich-thi.html#buoc-09) | **Đối chiếu đăng ký** · Bảng môn và các ca đã chuẩn hóa. | POST /api/intake/validate gọi readGrid trong tiến trình Node.js để kiểm tra mã, sĩ số, đăng ký và các cặp cần tách ca. | rows chứa dữ liệu đúng kiểu và danh sách studentIds. | [catalog.ts](../src/frontend/src/services/catalog.ts) |
 | [10](legacy/luong-xep-lich-thi.html#buoc-10) | **Ghép dữ liệu thi** · Các dòng đã kiểm tra, phòng, ca và định mức giám thị. | Tách mỗi studentId thành một đăng ký gắn với courseId. Sĩ số độc lập vẫn được giữ nếu thiếu danh sách. | state.prepared có courses, enrollments, slots, rooms và invigilatorsPerRoom. | [catalog.ts](../src/frontend/src/services/catalog.ts) |
 | [11](legacy/luong-xep-lich-thi.html#buoc-11) | **Chọn cách giải** · Màn hình rà soát và mục tùy chọn thuật toán. | Mặc định thử DSATUR và WP với seed 17 và 31, giới hạn 20 giây mỗi lượt. RL là tùy chọn. | Cấu hình đi cùng bản dữ liệu vừa kiểm tra. | [Review.tsx](../src/frontend/src/screens/Review.tsx) |
-| [12](legacy/luong-xep-lich-thi.html#buoc-12) | **Bắt đầu xếp lịch** · Người dùng chọn “Bắt đầu xếp lịch tự động” trên màn hình kiểm tra. | Hàm run trong useExam kiểm tra seed, số lượt và thời gian. Cờ busy chặn gửi lặp khi đợt đang chạy. | Thanh tiến độ bắt đầu từ 0 trên tổng số lượt. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| [12](legacy/luong-xep-lich-thi.html#buoc-12) | **Bắt đầu xếp lịch tự động** · Người dùng chọn “Bắt đầu xếp lịch tự động” trên màn hình kiểm tra. | Nút trong Layout gọi run() của useExam. Hook kiểm tra seed, giới hạn 240 lượt, thời gian và trọng số. Cờ busy chặn bấm lặp. | Thanh tiến độ bắt đầu từ 0 trên tổng số lượt. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
 | [13](legacy/luong-xep-lich-thi.html#buoc-13) | **Gửi đến NestJS** · Đối tượng catalog và config. | hooks/useExam.ts gọi api.solve. services/api.ts mã hóa catalog và config thành JSON, đặt Content-Type và gửi POST cùng nguồn. | NestJS nhận yêu cầu và sẽ truyền nhiều sự kiện trong cùng phản hồi. | [api.ts](../src/frontend/src/services/api.ts) |
 
 ## 14–19 · NestJS tiếp nhận
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| [14](legacy/luong-xep-lich-thi.html#buoc-14) | **Nhận yêu cầu HTTP** · POST /api/solve/stream. | Express nhận kết nối cục bộ. LocalMiddleware kiểm tra Host và Origin. Bộ đọc JSON chuyển nội dung thành đối tượng. ResponsePolicy gắn mã yêu cầu. | Yêu cầu hợp lệ được chuyển đến API xếp lịch. | [main.ts](../src/backend/app/main.ts) |
-| [15](legacy/luong-xep-lich-thi.html#buoc-15) | **Kiểm tra cấu trúc** · Đường dẫn xếp lịch và hai đối tượng dữ liệu. | ValidationPipe kiểm tra cấu trúc của SolveDto. Controller kiểm tra giới hạn 240 lượt, mở phản hồi NDJSON rồi gọi dịch vụ xếp lịch. | SolverService.solve bắt đầu xử lý đợt. | [scheduling.controller.ts](../src/backend/src/controllers/scheduling.controller.ts) |
+| [14](legacy/luong-xep-lich-thi.html#buoc-14) | **Nhận yêu cầu HTTP** · POST /api/solve/stream. | NestJS chạy LocalMiddleware để kiểm tra Host và Origin. Express đọc JSON, sau đó ResponsePolicy gắn mã yêu cầu. Mã đợt được tạo riêng ở 17. | Yêu cầu hợp lệ được chuyển đến API xếp lịch. | [main.ts](../src/backend/app/main.ts) |
+| [15](legacy/luong-xep-lich-thi.html#buoc-15) | **Kiểm tra cấu trúc** · Đường dẫn xếp lịch và hai đối tượng dữ liệu. | ValidationPipe kiểm tra SolveDto. SchedulingController.stream kiểm tra giới hạn số lượt trước khi mở phản hồi HTTP 200 dạng NDJSON. | SolverService.solve bắt đầu xử lý đợt. | [scheduling.controller.ts](../src/backend/src/controllers/scheduling.controller.ts) |
 | [16](legacy/luong-xep-lich-thi.html#buoc-16) | **Kiểm tra đợt đang chạy** · Trạng thái hiện tại của SolverService. | SolverService kiểm tra tiến trình đang chạy trước khi tạo mã mới. Một yêu cầu thứ hai nhận sự kiện error. | Đợt được chạy nếu chưa có bộ giải đang hoạt động. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
-| [17](legacy/luong-xep-lich-thi.html#buoc-17) | **Tạo mã và bản chụp** · Danh mục đã chuẩn hóa và cấu hình. | Tạo UUID và bản chụp dữ liệu cho một lần chạy. Bổ sung các giá trị mặc định còn thiếu từ DEFAULT_CONFIG. | Dữ liệu cho bộ giải gồm snapshot và config. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
+| [17](legacy/luong-xep-lich-thi.html#buoc-17) | **Tạo mã và bản chụp** · Danh mục đã chuẩn hóa và cấu hình. | Tạo mã đợt từ UUID bỏ dấu gạch ngang. Gộp cấu hình với DEFAULT_CONFIG và tạo snapshot chứa semesterId bằng mã đợt, catalogVersion bằng 1 và bộ trọng số. | Dữ liệu cho bộ giải gồm snapshot và config. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
 | [18](legacy/luong-xep-lich-thi.html#buoc-18) | **Mở bộ giải Node.js** · Đường dẫn Node.js và bản đã biên dịch dist/solver/src/solve.js. | infra/worker.ts gọi spawn với process.execPath. NestJS truyền số luồng từ config.yaml và giữ tiến trình để xử lý lệnh dừng. | Máy chủ giữ tham chiếu để có thể dừng bộ giải. | [worker.ts](../src/backend/src/infra/worker.ts) |
-| [19](legacy/luong-xep-lich-thi.html#buoc-19) | **Tách hai nhánh** · Chuỗi JSON UTF-8 của một đợt. | NestJS gửi một bản JSON vào stdin rồi đóng đầu ghi. Bộ giải TypeScript bắt đầu giải ở W1. NestJS đọc các dòng đầu ra từ bước 20 ngay khi có dữ liệu. | Tiến độ đi qua 20–28. Khi W16 gửi kết quả cuối, React có thể hiển thị lịch ở 29. | [worker.ts](../src/backend/src/infra/worker.ts) |
+| [19](legacy/luong-xep-lich-thi.html#buoc-19) | **Giải và nhận tiến độ** · Chuỗi JSON UTF-8 của một đợt. | NestJS ghi snapshot và config vào stdin của tiến trình con rồi đóng đầu ghi. solve.ts xử lý ở nhánh A. Nhánh B đọc stdout ngay khi có dòng mới. | Tiến độ được chuyển ngay về React. Khi có kết quả, NestJS thử lưu ở W14–W16 rồi mới gửi sự kiện cuối. | [worker.ts](../src/backend/src/infra/worker.ts) |
 
 ## 20–23 · Truyền sự kiện
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| [20](legacy/luong-xep-lich-thi.html#buoc-20) | **Đọc từng sự kiện** · stdout của solve.ts trong khi các lượt chạy. | SolverService phát ngay các sự kiện progress, giữ kết quả để lưu và phân biệt lỗi với lệnh dừng. | Sự kiện tiến độ chuyển tới 21. Các lượt đã xếp hạng đi tới W14 trước khi trả kết quả cuối. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
-| [21](legacy/luong-xep-lich-thi.html#buoc-21) | **Gửi sự kiện về React** · Tiến độ (progress) từ bước 20 hoặc kết quả cuối (result) từ W16. | Controller duyệt từng sự kiện. Express ghi một dòng NDJSON và chờ drain nếu vùng đệm gửi đã đầy. | Bước 23 truyền từng dòng qua cùng kết nối HTTP. React có thể cập nhật tiến độ khi bộ giải TypeScript còn đang tính. | [scheduling.controller.ts](../src/backend/src/controllers/scheduling.controller.ts) |
-| [22](legacy/luong-xep-lich-thi.html#buoc-22) | **Dừng nếu cần** · Người dùng có thể bấm Dừng xếp lịch hoặc Esc. | POST /api/solve/cancel đặt cờ và dừng tiến trình con nếu còn chạy. Nếu không hủy, hệ thống tiếp tục đọc. | Đợt đã dừng có trạng thái CANCELLED và danh sách lượt trống. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
+| [20](legacy/luong-xep-lich-thi.html#buoc-20) | **Đọc từng sự kiện** · stdout của solve.ts trong khi các lượt chạy. | SolverService đọc từng dòng stdout. progress đi thẳng tới 21. Với result, NestJS chờ tiến trình kết thúc và chuyển các lượt sang W14. Lỗi giải được báo riêng. | Các dòng tiến độ đến React trong khi bộ giải còn chạy. Kết quả cuối được gửi sau khi thử lưu. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
+| [21](legacy/luong-xep-lich-thi.html#buoc-21) | **Gửi sự kiện về React** · Sự kiện progress, error hoặc result đã kèm trạng thái lưu. | SchedulingController.stream ghi từng sự kiện thành một dòng JSON, chờ drain nếu bộ đệm đầy. Bước 22 chỉ xảy ra nếu người dùng gửi lệnh dừng. | Bước 23 truyền từng dòng qua cùng kết nối HTTP. React có thể cập nhật tiến độ khi bộ giải TypeScript còn đang tính. | [scheduling.controller.ts](../src/backend/src/controllers/scheduling.controller.ts) |
+| [22](legacy/luong-xep-lich-thi.html#buoc-22) | **Dừng nếu cần** · Người dùng có thể bấm Dừng xếp lịch hoặc Esc. | Đây là yêu cầu POST /api/solve/cancel riêng. SolverService đặt cờ và dừng tiến trình con nếu nó còn chạy. Cửa sổ tiếp tục nhận kết quả qua luồng ở 13. | Khi hủy kịp, NestJS thử lưu trạng thái CANCELLED với danh sách lượt rỗng. Nếu đã xong, giữ kết quả thực tế. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
 | [23](legacy/luong-xep-lich-thi.html#buoc-23) | **Gửi qua HTTP** · Thông báo tiến độ, lỗi hoặc kết quả sau bước W16. | Express trả HTTP/1.1 dạng chunked trên cùng kết nối. Một bản ghi NDJSON có thể bị chia giữa nhiều phần. | Trình duyệt nhận dần các byte UTF-8. | [scheduling.controller.ts](../src/backend/src/controllers/scheduling.controller.ts) |
 
 ## 24–28 · Theo dõi tiến độ
@@ -1496,9 +1507,9 @@ Bấm mã ở cột đầu để đọc ví dụ, cách xử lý lỗi và các 
 |---|---|---|---|---|
 | [24](legacy/luong-xep-lich-thi.html#buoc-24) | **Nhận phản hồi** · Đối tượng Response từ yêu cầu ở bước 13. | api.ts kiểm tra mã HTTP. useExam chuyển response.body cho readEvents để đọc từng phần. | ReadableStream cung cấp từng phần dữ liệu. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
 | [25](legacy/luong-xep-lich-thi.html#buoc-25) | **Ghép và đọc dòng** · Các byte nhận qua reader.read(). | readEvents ghép các đoạn byte bằng TextDecoder, tách từng dòng hoàn chỉnh rồi gọi JSON.parse. | Mỗi dòng trở thành một sự kiện có trường type. | [api.ts](../src/frontend/src/services/api.ts) |
-| [26](legacy/luong-xep-lich-thi.html#buoc-26) | **Hiện tiến độ** · progress gồm finished, total và message. | useExam cập nhật progress trong Zustand. React dựng thanh tiến độ và số lượt đã hoàn tất. | Ví dụ 3 trong 4 lượt tương ứng 75%. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
-| [27](legacy/luong-xep-lich-thi.html#buoc-27) | **Phân loại sự kiện** · Các giá trị type từ luồng. | progress tiếp tục chờ. error hiển thị thông báo. result chuyển dữ liệu sang bước xử lý kết quả. | Cửa sổ giữ được dữ liệu nhập và trạng thái chạy. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
-| [28](legacy/luong-xep-lich-thi.html#buoc-28) | **Đợi xác nhận cuối** · Máy chủ hoàn thành hoặc đã thử lưu lịch sử. | Cửa sổ nhận sự kiện cuối qua chính kết nối ở bước 13. Không cần gọi lặp API để hỏi trạng thái. | Mã đợt, danh sách lượt, trạng thái lưu và gói chờ lưu nếu có. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| [26](legacy/luong-xep-lich-thi.html#buoc-26) | **Phân loại sự kiện** · Một dòng JSON hoàn chỉnh đã được đọc. | useExam.run xét event.type. progress cập nhật tiến độ ở 27, result chuyển tới 28, còn error được chuyển thành ApiError để hiển thị nguyên nhân. | React chọn cách xử lý theo loại sự kiện. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| [27](legacy/luong-xep-lich-thi.html#buoc-27) | **Hiện tiến độ** · progress gồm finished, total và message. | useExam cập nhật progress trong Zustand. Review hiển thị bộ đếm rồi tiếp tục chờ sự kiện mới. Khi đủ lượt vẫn phải đợi result. | 3/4 nghĩa là đã xử lý 75% số lượt. Bộ đếm bao gồm cả lượt thất bại hoặc hết giờ. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| [28](legacy/luong-xep-lich-thi.html#buoc-28) | **Đọc kết quả cuối** · Máy chủ hoàn thành hoặc đã thử lưu lịch sử. | React nhận result qua kết nối ở 13. status mô tả đợt, saved cho biết đã lưu hay chưa. Nếu có pendingSave, giữ gói đó trong bộ nhớ để thử lại. | Dữ liệu đợt và kết quả từng lượt đã sẵn sàng để hiển thị. Khi saved bằng true, React làm mới lịch sử. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
 
 ## W1–W4 · Chuẩn bị đợt
 
@@ -1507,7 +1518,7 @@ Bấm mã ở cột đầu để đọc ví dụ, cách xử lý lỗi và các 
 | [W1](legacy/luong-xep-lich-thi.html#buoc-W1) | **Đọc bản chụp** · JSON từ stdin của tiến trình con. | parseBatch kiểm tra kiểu và giới hạn của cấu hình, môn, ca, phòng và đăng ký trước khi dựng bài toán. | Đối tượng Batch gồm snapshot và config. | [solve.ts](../src/solver/src/solve.ts) |
 | [W2](legacy/luong-xep-lich-thi.html#buoc-W2) | **Dựng đồ thị** · Môn, sinh viên, giảng viên và cặp xung đột khai báo. | Mỗi môn là một đỉnh. Hai môn chung sinh viên, cùng giảng viên hoặc bị cấm trùng tạo một cạnh. Trọng số bằng số sinh viên chung. | Danh sách kề dùng chung trong đợt. | [problem.ts](../src/solver/src/problem.ts) |
 | [W3](legacy/luong-xep-lich-thi.html#buoc-W3) | **Lọc ca khả thi** · Ca cho phép, thời lượng, phòng mở, ghế và giám thị. | Tính miền ca từng môn. Kiểm tra ca bắt buộc, tổng sức chứa và các nhóm môn đôi một xung đột. | Một Problem đã kiểm tra. Qua bước này vẫn cần tìm lịch cụ thể. | [problem.ts](../src/solver/src/problem.ts) |
-| [W4](legacy/luong-xep-lich-thi.html#buoc-W4) | **Chia lượt thử** · Danh sách thuật toán, seed và cờ bật RL. | Nạp chính sách một lần khi cần. Ghép thuật toán với seed và chạy song song theo solver_threads, mặc định hai lượt. | Mỗi lượt có đồng hồ riêng, dùng chung dữ liệu đồ thị chỉ đọc. | [solve.ts](../src/solver/src/solve.ts) |
+| [W4](legacy/luong-xep-lich-thi.html#buoc-W4) | **Chia lượt thử** · Danh sách thuật toán, seed và cờ bật RL. | runBatch ghép thuật toán với seed. Nếu bật RL, nạp mô hình một lần cho cả đợt. Mỗi Worker nhận một lượt, mặc định tối đa hai lượt chạy đồng thời. | Mỗi lượt có đồng hồ riêng, dùng chung dữ liệu đồ thị chỉ đọc. | [solve.ts](../src/solver/src/solve.ts) |
 
 ## W5–W8 · Tạo lịch gốc
 
@@ -1516,40 +1527,40 @@ Bấm mã ở cột đầu để đọc ví dụ, cách xử lý lỗi và các 
 | [W5](legacy/luong-xep-lich-thi.html#buoc-W5) | **Chọn môn tiếp theo** · Đồ thị, miền ca và thuật toán đã chọn. | DSATUR ưu tiên nhiều ca lân cận khác nhau. WP ưu tiên bậc cao. Bộ điều phối hỗ trợ tổng cộng 9 thuật toán. | Môn cần xếp tiếp hoặc một phương án thử mới. | [registry.ts](../src/solver/src/algorithms/registry.ts) |
 | [W6](legacy/luong-xep-lich-thi.html#buoc-W6) | **Thử ca thi** · Một môn và các ca có thể dùng. | Bỏ ca đã có môn kề hoặc hết hạn mức phòng. Xét ca còn lại theo thứ tự của thuật toán. | Ứng viên gán môn vào một ca. | [greedy.ts](../src/solver/src/algorithms/greedy.ts) |
 | [W7](legacy/luong-xep-lich-thi.html#buoc-W7) | **Xếp phòng cho ca** · Các môn cùng ca và danh sách phòng mở. | pack ưu tiên môn cần phòng máy rồi môn đông. Thử ghép lại cả ca nếu cách chia trước làm thiếu phòng. | Mỗi môn có một hoặc nhiều phòng cùng số chỗ đã phân. | [allocate.ts](../src/solver/src/rooms/allocate.ts) |
-| [W8](legacy/luong-xep-lich-thi.html#buoc-W8) | **Kiểm định lịch gốc** · Danh sách môn, ca và phòng đã chọn. | verify kiểm tra toàn lịch. weighted cộng điểm liền ca, cùng ngày, phòng thêm và tòa thêm với mặc định 3, 1, 5, 2. | Lịch gốc hợp lệ và baselinePenalty. | [verify.ts](../src/solver/src/validation/verify.ts) |
+| [W8](legacy/luong-xep-lich-thi.html#buoc-W8) | **Kiểm định lịch gốc** · Danh sách môn, ca và phòng đã chọn. | verify kiểm tra ràng buộc. Hàm weighted dùng bộ trọng số của đợt, mặc định là 3, 1, 5, 2. Worker gửi lịch gốc và thời điểm bắt đầu về solve.ts. | Lịch gốc hợp lệ và baselinePenalty. | [verify.ts](../src/solver/src/validation/verify.ts) |
 
 ## W9–W12 · Tinh chỉnh tùy chọn
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| [W9](legacy/luong-xep-lich-thi.html#buoc-W9) | **Có bật Deep RL?** · Lịch gốc, điểm, phiên bản mô hình và thời gian còn lại. | Chỉ thử khi người dùng bật RL, điểm dương, đủ ca, mô hình đã xác minh và còn giờ. | Bắt đầu tinh chỉnh hoặc giữ nguyên lịch gốc. | [optimize.ts](../src/solver/src/rl_policy/optimize.ts) |
+| [W9](legacy/luong-xep-lich-thi.html#buoc-W9) | **Có bật Deep RL?** · Lịch gốc, điểm, phiên bản mô hình và thời gian còn lại. | solve.ts gọi optimize sau khi worker gửi lịch gốc. Nếu RL tắt, mô hình chưa sẵn sàng, hết giờ hoặc không thể giảm điểm, giữ kết quả gốc và đi tới W13. | Đủ điều kiện thì tạo ScheduleEnv ở W10. Khi xếp lịch chỉ dùng trọng số đã học. | [optimize.ts](../src/solver/src/rl_policy/optimize.ts) |
 | [W10](legacy/luong-xep-lich-thi.html#buoc-W10) | **Lọc hành động** · Trạng thái lịch hiện tại. | Tạo tối đa 24 ứng viên và một hành động dừng. Đánh giá tính hợp lệ, che hành động sai và vị trí trống. | Ma trận 25 × 9 cùng mặt nạ các hành động hợp lệ. | [environment.ts](../src/solver/src/rl_env/environment.ts) |
-| [W11](legacy/luong-xep-lich-thi.html#buoc-W11) | **Chọn bằng DQN** · Các đặc trưng, mặt nạ và trọng số đã nạp. | Mạng chú ý TensorFlow.js tính Q cho các ứng viên. Chọn hành động hợp lệ có Q cao nhất, theo dõi lịch tốt nhất trong giới hạn bước. | Phương án đề xuất cùng điểm và số bước RL. | [optimize.ts](../src/solver/src/rl_policy/optimize.ts) |
-| [W12](legacy/luong-xep-lich-thi.html#buoc-W12) | **Chấm lại đề xuất** · Đề xuất tốt nhất và lịch gốc. | Kiểm định lại phương án tốt nhất bằng dữ liệu gốc và tính lại điểm. Chỉ thay lịch khi hợp lệ, còn thời gian và điểm giảm. | RL_APPLIED hoặc BASELINE_KEPT cùng lý do. | [optimize.ts](../src/solver/src/rl_policy/optimize.ts) |
+| [W11](legacy/luong-xep-lich-thi.html#buoc-W11) | **Chọn bằng DQN** · Các đặc trưng, mặt nạ và trọng số đã nạp. | Mạng AttentionDqn nhận 25 hàng, mỗi hàng 9 đặc trưng, cùng mặt nạ. Mô hình chọn hành động hợp lệ có Q cao nhất. Nếu chỉ còn hành động dừng, kết thúc ngay. | Phương án đề xuất cùng điểm và số bước RL. | [optimize.ts](../src/solver/src/rl_policy/optimize.ts) |
+| [W12](legacy/luong-xep-lich-thi.html#buoc-W12) | **Chấm lại đề xuất** · Đề xuất tốt nhất và lịch gốc. | assess kiểm định lịch tốt nhất trên dữ liệu gốc. Chỉ nhận đề xuất khi hợp lệ, còn thời gian và điểm phạt thấp hơn. Nếu không, giữ lịch gốc. | RL_APPLIED hoặc BASELINE_KEPT cùng lý do. | [optimize.ts](../src/solver/src/rl_policy/optimize.ts) |
 
 ## W13–W16 · Lưu và phản hồi
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| [W13](legacy/luong-xep-lich-thi.html#buoc-W13) | **Xếp hạng kết quả** · Các lượt kết thúc theo thứ tự thực tế. | Phát progress sau mỗi lượt. Khi đủ lượt, ưu tiên thành công, ít ca, điểm thấp, thời gian ngắn, rồi tên thuật toán và seed. | Tiến trình con ghi result ra stdout. | [solve.ts](../src/solver/src/solve.ts) |
-| [W14](legacy/luong-xep-lich-thi.html#buoc-W14) | **Kiểm tra gói lưu** · Máy chủ nhận kết quả từ tiến trình con. | HistoryService đối chiếu trạng thái, số lượt và từng cặp thuật toán với seed. Repository tính SHA-256 để chống lưu trùng. | Gói lưu cho MongoDB. | [history.service.ts](../src/backend/src/services/history.service.ts) |
-| [W15](legacy/luong-xep-lich-thi.html#buoc-W15) | **Ghi vào MongoDB** · Gói dữ liệu cùng danh sách lượt đã sắp. | HistoryRepository dùng giao dịch Mongoose để ghi native_history và từng native_runs. Khi một thao tác lỗi, giao dịch hoàn tác. | Xác nhận giao dịch hoặc thông báo chưa lưu. | [history.repository.ts](../src/backend/src/repositories/history.repository.ts) |
-| [W16](legacy/luong-xep-lich-thi.html#buoc-W16) | **Trả kết quả cuối** · Kết quả xếp lịch và kết quả ghi dữ liệu. | NestJS trả result kèm saved, saveError và pendingSave. Nếu người dùng thử lưu lại, HistoryService kiểm tra từng lịch, số ca và điểm trước khi ghi MongoDB. | Sự kiện result đến bước 21. React đọc kết quả ở bước 28 rồi hiển thị lịch ở bước 29. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
+| [W13](legacy/luong-xep-lich-thi.html#buoc-W13) | **Xếp hạng kết quả** · Các lượt kết thúc theo thứ tự thực tế. | Bộ giải báo tiến độ sau từng lượt. Khi đủ lượt, rank ưu tiên lịch hợp lệ, ít ca, điểm thấp, thời gian ngắn, sau đó đến mã thuật toán và seed. | solve.ts ghi result ra stdout. Bước 20 đọc các lượt đã xếp hạng để NestJS lập gói lưu ở W14. | [solve.ts](../src/solver/src/solve.ts) |
+| [W14](legacy/luong-xep-lich-thi.html#buoc-W14) | **Kiểm tra gói lưu** · Máy chủ nhận kết quả từ tiến trình con. | SolverService chờ tiến trình con kết thúc, đặt trạng thái đợt và lập gói lưu. HistoryService đối chiếu số lượt, thuật toán và seed. Repository tính SHA-256 để chống lưu trùng. | Gói lưu cho MongoDB. | [history.service.ts](../src/backend/src/services/history.service.ts) |
+| [W15](legacy/luong-xep-lich-thi.html#buoc-W15) | **Ghi vào MongoDB** · Gói dữ liệu cùng danh sách lượt đã sắp. | HistoryRepository ghi đợt vào native_history và các lượt vào native_runs trong cùng giao dịch. Mỗi lượt có batchId bằng mã đợt và ordinal bắt đầu từ 0. | Xác nhận giao dịch hoặc thông báo chưa lưu. | [history.repository.ts](../src/backend/src/repositories/history.repository.ts) |
+| [W16](legacy/luong-xep-lich-thi.html#buoc-W16) | **Trả kết quả cuối** · Kết quả xếp lịch và kết quả ghi dữ liệu. | NestJS phát result kèm saved. Nếu lưu lỗi, React giữ pendingSave để gửi lại qua POST /api/storage/retry-save. Lần thử lại kiểm tra lịch, số ca và điểm. | Bước 21 gửi kết quả cuối trên cùng phản hồi HTTP. React kiểm tra trạng thái lưu ở 28 và chọn màn hình ở 29. | [solver.service.ts](../src/backend/src/services/solver.service.ts) |
 
 ## 29–32 · Xem và xuất lịch
 
 | Bước | Thao tác và dữ liệu vào | Xử lý | Kết quả | Tệp chính |
 |---|---|---|---|---|
-| [29](legacy/luong-xep-lich-thi.html#buoc-29) | **Hiển thị lịch hợp lệ** · result chứa runs, status, saved và pendingSave. | Hook giữ gói chờ lưu nếu có, cập nhật batch và chọn lượt hợp lệ đầu tiên. React dựng lại giao diện theo trạng thái mới. | Trang kết quả hoặc thông báo chưa tìm được lịch. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
+| [29](legacy/luong-xep-lich-thi.html#buoc-29) | **Hiển thị lịch hợp lệ** · result chứa runs, status, saved và pendingSave. | useExam ghép dữ liệu đã gửi với runs và status. Có lượt hợp lệ thì mở Results và chọn lịch đầu tiên. Đợt đã dừng hoặc không có lịch thì trở lại Review. | Trang kết quả hoặc thông báo chưa tìm được lịch. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
 | [30](legacy/luong-xep-lich-thi.html#buoc-30) | **So sánh phương án** · Các lượt đã được sắp thứ tự ở bước W13. | Giao diện cho đổi phương án, lọc theo môn, ca hoặc phòng và so sánh điểm phạt. | Lịch đang chọn và bản dữ liệu đi cùng để xuất tệp. | [Results.tsx](../src/frontend/src/screens/Results.tsx) |
 | [31](legacy/luong-xep-lich-thi.html#buoc-31) | **Xuất tệp nếu cần** · Lịch được chọn, catalog, trọng số, phòng đã chọn và cờ byRoom. | useExam gọi POST /api/export/csv. NestJS kiểm tra môn, ca, phòng, sĩ số và điểm phạt. Nếu hợp lệ, StreamableFile trả CSV UTF-8 có BOM theo môn hoặc phòng. | Với bộ mẫu có 6 dòng môn và 7 dòng phân phòng. | [useExam.ts](../src/frontend/src/hooks/useExam.ts) |
-| [32](legacy/luong-xep-lich-thi.html#buoc-32) | **Mở lại lịch đã lưu** · Người dùng mở Lịch sử hoặc chọn một lịch gần đây ở Tổng quan. | useHistory gọi GET /api/history/{id} để đọc dữ liệu, cấu hình và các lượt đã lưu. React mở lịch và giữ bản nháp riêng. | Lịch cũ mở được mà không phải chạy lại bộ giải. | [useHistory.ts](../src/frontend/src/hooks/useHistory.ts) |
+| [32](legacy/luong-xep-lich-thi.html#buoc-32) | **Tra cứu từng đợt** · Người dùng mở Lịch sử đã lưu hoặc chọn một lịch gần đây ở Tổng quan. | GET /api/history liệt kê các đợt. Khi chọn Dữ liệu hoặc Xem lịch, useHistory gọi GET /api/history/{id}. NestJS đọc đợt và xác minh các lượt theo batchId và ordinal. | Dữ liệu mở cả đợt đã dừng. Xem lịch cần ít nhất một lượt hợp lệ. Bản nháp đang soạn vẫn được giữ. | [useHistory.ts](../src/frontend/src/hooks/useHistory.ts) |
 
 <a id="muc-b"></a>
 
 # Phụ lục B. Danh mục tệp và trách nhiệm
 
-Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử và tài liệu. Ghép tiêu đề nhóm với đường dẫn trong bảng để tìm tệp từ thư mục gốc. Cột cuối cho biết các bước sử dụng tệp trên [lưu đồ](legacy/luong-xep-lich-thi.html#thu-muc).
+Danh mục gồm 191 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử và tài liệu. Ghép tiêu đề nhóm với đường dẫn trong bảng để tìm tệp từ thư mục gốc. Cột cuối cho biết các bước sử dụng tệp trên [lưu đồ](legacy/luong-xep-lich-thi.html#thu-muc).
 
 ## Gốc
 
@@ -1567,7 +1578,8 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | [`package.json`](../package.json) | Khai báo gói npm và lệnh dựng, kiểm thử, huấn luyện, đánh giá. | 01 |
 | [`src/README.MD`](../src/README.MD) | Chức năng và cấu trúc của src. | — |
 | [`src/backend/README.MD`](../src/backend/README.MD) | Chức năng và cấu trúc của src/backend. | — |
-| [`src/backend/tsconfig.json`](../src/backend/tsconfig.json) | Cấu hình TypeScript cho ứng dụng, phần dùng chung và Deep RL. Kết quả biên dịch nằm dưới dist/ ở gốc dự án. | — |
+| [`src/backend/tsconfig.json`](../src/backend/tsconfig.json) | Dùng NodeNext để biên dịch NestJS, bộ giải, nhập liệu, phần dùng chung và Deep RL vào dist/. TypeScript tự chọn cách tìm mô-đun theo NodeNext. | — |
+| [`src/backend/tsconfig.test.json`](../src/backend/tsconfig.test.json) | Kế thừa kiểm tra kiểu nghiêm ngặt của backend. Jest dùng CommonJS để chạy các bài thử TypeScript. Lệnh tsc kiểm tra cấu hình này không ghi tệp vào dist/. | — |
 | [`src/solver/README.MD`](../src/solver/README.MD) | Chức năng và cấu trúc của src/solver. | — |
 
 ## src/shared
@@ -1575,7 +1587,7 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
 | [`README.MD`](../src/shared/README.MD) | Chức năng và cấu trúc của src/shared. | — |
-| [`contracts.ts`](../src/shared/contracts.ts) | Khai báo dữ liệu nhập, cấu hình, sự kiện, lịch sử, danh sách thuật toán và các giá trị mặc định. | 10, 11, 13, 15 |
+| [`contracts.ts`](../src/shared/contracts.ts) | Khai báo dữ liệu nhập, cấu hình, sự kiện, lịch sử, danh sách thuật toán và các giá trị mặc định. | 03, 10, 11, 13, 15, 32 |
 
 ## .github
 
@@ -1603,6 +1615,7 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
 | [`README.MD`](../docs/README.MD) | Chức năng và cấu trúc của docs. | — |
+| [`REPORT.docx`](../docs/REPORT.docx) | Báo cáo Word khổ A4, chữ đen trên nền trắng, có mục lục và phụ lục tra cứu. | — |
 | [`REPORT.html`](../docs/REPORT.html) | Trình bày báo cáo kỹ thuật dưới dạng trang HTML. | — |
 | [`REPORT.md`](../docs/REPORT.md) | Chứa nội dung báo cáo kỹ thuật dạng Markdown. | — |
 | [`legacy/README.MD`](../docs/legacy/README.MD) | Chức năng và cấu trúc của docs/legacy. | — |
@@ -1626,8 +1639,9 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 |---|---|---|
 | [`README.MD`](../src/backend/app/README.MD) | Chức năng và cấu trúc của src/backend/app. | — |
 | [`app.module.ts`](../src/backend/app/app.module.ts) | Ghép hai module nghiệp vụ và đăng ký controller phiên, bộ lọc lỗi, interceptor và ValidationPipe. | 14 |
-| [`launcher.ts`](../src/backend/app/launcher.ts) | Kiểm tra phiên hiện tại bằng PID và heartbeat. Tìm cổng, chạy tiến trình máy chủ và mở cửa sổ hoặc in URL. | 01 |
-| [`main.ts`](../src/backend/app/main.ts) | Tạo NestJS trên Express, cấu hình middleware, JSON, Swagger và tệp tĩnh. Theo dõi điều kiện dừng phiên. | 02, 14 |
+| [`launcher.ts`](../src/backend/app/launcher.ts) | Kiểm tra phiên bằng PID và heartbeat. Mở lại cửa sổ của phiên cũ hoặc chọn cổng và khởi động máy chủ. In URL khi chạy với --no-browser. | 01 |
+| [`main.ts`](../src/backend/app/main.ts) | Tạo NestJS trên Express, cấu hình middleware, JSON, Swagger và tệp tĩnh. Mở cửa sổ sau khi máy chủ lắng nghe nếu chạy ở chế độ ứng dụng. Theo dõi điều kiện dừng phiên. | 02, 14 |
+| [`window.ts`](../src/backend/app/window.ts) | Mở cửa sổ ExamDesk. Trên Windows, Koffi chọn biểu tượng theo DPI cho đúng tiến trình Edge hoặc Chrome. Nếu thiếu Koffi, trình duyệt dùng logo SVG. | 02 |
 
 ## src/backend/tests
 
@@ -1637,7 +1651,7 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | [`e2e/README.MD`](../src/backend/tests/e2e/README.MD) | Chức năng và cấu trúc của src/backend/tests/e2e. | — |
 | [`e2e/api.spec.ts`](../src/backend/tests/e2e/api.spec.ts) | Kiểm tra tài liệu API, giới hạn đầu vào, truyền tiến độ, hủy đợt, phiên bản TensorFlow.js, lưu lại và xuất CSV. | — |
 | [`integration/README.MD`](../src/backend/tests/integration/README.MD) | Chức năng và cấu trúc của src/backend/tests/integration. | — |
-| [`integration/mongo.spec.ts`](../src/backend/tests/integration/mongo.spec.ts) | Thử lưu trùng, từ chối gói khác cùng mã, giữ nguyên bản ghi khi thiếu lượt và đọc lịch cũ. | — |
+| [`integration/mongo.spec.ts`](../src/backend/tests/integration/mongo.spec.ts) | Kiểm tra khởi tạo hai bộ sưu tập, lưu lại, đọc đúng đợt và hủy giao dịch khi thiếu lượt hoặc sai liên kết. | — |
 | [`unit/README.MD`](../src/backend/tests/unit/README.MD) | Chức năng và cấu trúc của src/backend/tests/unit. | — |
 | [`unit/backend.spec.ts`](../src/backend/tests/unit/backend.spec.ts) | Thử cổng không hợp lệ, đường dẫn dữ liệu đã ghim, mã băm gói lưu, số liệu mẫu và cách xử lý ô CSV. | — |
 
@@ -1705,11 +1719,11 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | [`schemas/solver.ts`](../src/solver/src/schemas/solver.ts) | Định nghĩa kiểu đầu vào và kiểm tra giới hạn cấu hình, mã, thời lượng, ca, phòng và đăng ký. | 17, W1 |
 | [`scoring/README.MD`](../src/solver/src/scoring/README.MD) | Chức năng và cấu trúc của src/solver/src/scoring. | — |
 | [`scoring/penalty.ts`](../src/solver/src/scoring/penalty.ts) | Tính phạt cho cặp môn thi liên tiếp, thi cùng ngày, số phòng và số tòa nhà dùng thêm. | W8, W12 |
-| [`solve.ts`](../src/solver/src/solve.ts) | Nhận một đợt thi, phân lượt theo thuật toán và seed, phát tiến độ rồi xếp hạng các lịch. | 18, 19, W1, W2, W4, W13, 20 |
+| [`solve.ts`](../src/solver/src/solve.ts) | Nhận một đợt thi, phân lượt theo thuật toán và seed, phát tiến độ rồi xếp hạng các lịch. | 18, 19, W1, W2, W4, W9, W12, W13, 20 |
 | [`validation/README.MD`](../src/solver/src/validation/README.MD) | Chức năng và cấu trúc của src/solver/src/validation. | — |
 | [`validation/check-runs.ts`](../src/solver/src/validation/check-runs.ts) | Dựng lại dữ liệu xếp lịch một lần, kiểm tra từng lịch và tính lại điểm khi có trọng số trước khi lưu lại hoặc xuất CSV. | W16, 31 |
 | [`validation/verify.ts`](../src/solver/src/validation/verify.ts) | Kiểm tra đủ môn, đúng ca, không trùng phòng, đủ giám thị, đúng sĩ số và loại phòng. | W8, W10, W12, W16, 31 |
-| [`worker.ts`](../src/solver/src/worker.ts) | Chạy từng lượt trên luồng Node.js riêng và trả lịch gốc về tiến trình điều phối. | W4, W9, W12 |
+| [`worker.ts`](../src/solver/src/worker.ts) | Chạy từng lượt trên luồng Node.js riêng và trả lịch gốc về tiến trình điều phối. | W4, W5, W8 |
 
 ## src/solver/tests
 
@@ -1736,21 +1750,21 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | [`dto/requests.ts`](../src/backend/src/dto/requests.ts) | Định nghĩa các DTO nhập tệp, kiểm tra bảng, xếp lịch, lưu lại và xuất CSV. Các lớp bên trong mô tả danh mục và cấu hình. | 05, 09, 15, W14, 31 |
 | [`history.module.ts`](../src/backend/src/history.module.ts) | Ghép HistoryController, HistoryService, HistoryRepository và MongoStore. | 14, W14, 32 |
 | [`infra/README.MD`](../src/backend/src/infra/README.MD) | Chức năng và cấu trúc của src/backend/src/infra. | — |
-| [`infra/mongo.ts`](../src/backend/src/infra/mongo.ts) | Chọn kết nối ngoài hoặc khởi động MongoDB cục bộ, kiểm tra thư mục dữ liệu và replica set, đóng tiến trình do ứng dụng quản lý. | 03, W15 |
+| [`infra/mongo.ts`](../src/backend/src/infra/mongo.ts) | Chọn kho ngoài hoặc MongoDB cục bộ, kiểm tra replica set, khởi tạo hai bộ sưu tập và đóng tiến trình do ứng dụng quản lý. | 03, W15 |
 | [`infra/settings.ts`](../src/backend/src/infra/settings.ts) | Đọc config.yaml, biến môi trường, đường dẫn bản build và thư mục dữ liệu. | 01, 18, W4 |
 | [`infra/worker.ts`](../src/backend/src/infra/worker.ts) | Mở tiến trình Node.js để nhập dữ liệu, giải hoặc kiểm tra lại lịch. Truyền JSON và chuyển kết quả về NestJS. | 05, 09, 18, 19, W16, 20, 31 |
 | [`middleware/README.MD`](../src/backend/src/middleware/README.MD) | Chức năng và cấu trúc của src/backend/src/middleware. | — |
-| [`middleware/local.ts`](../src/backend/src/middleware/local.ts) | Chứa LocalMiddleware, HistoryGuard và bộ lọc lỗi ApiErrors. | 14 |
-| [`middleware/response.interceptor.ts`](../src/backend/src/middleware/response.interceptor.ts) | ResponsePolicy gắn mã yêu cầu và tiêu đề X-Content-Type-Options cho phản hồi. | 15 |
+| [`middleware/local.ts`](../src/backend/src/middleware/local.ts) | LocalMiddleware kiểm tra yêu cầu cục bộ. ApiErrors chuẩn hóa phản hồi lỗi. | 14 |
+| [`middleware/response.interceptor.ts`](../src/backend/src/middleware/response.interceptor.ts) | ResponsePolicy gắn mã yêu cầu và tiêu đề X-Content-Type-Options cho phản hồi. | 14, 15 |
 | [`repositories/README.MD`](../src/backend/src/repositories/README.MD) | Chức năng và cấu trúc của src/backend/src/repositories. | — |
-| [`repositories/history.repository.ts`](../src/backend/src/repositories/history.repository.ts) | list() liệt kê, save() ghi, load() đọc, remove() xóa. digest() tính mã băm để kiểm tra lần lưu lại. | W14, W15, 32 |
+| [`repositories/history.repository.ts`](../src/backend/src/repositories/history.repository.ts) | Lưu mỗi đợt cùng các lượt trong một giao dịch. Sắp lịch sử mới nhất trước, kiểm tra số lượt, mã đợt và thứ tự khi mở, lưu lại hoặc xóa. | W14, W15, 32 |
 | [`scheduling.module.ts`](../src/backend/src/scheduling.module.ts) | Ghép SchedulingController, CatalogService và SolverService. Nhập HistoryModule để lưu kết quả. | 14, 15 |
 | [`schemas/README.MD`](../src/backend/src/schemas/README.MD) | Chức năng và cấu trúc của src/backend/src/schemas. | — |
-| [`schemas/history.ts`](../src/backend/src/schemas/history.ts) | Khai báo RecordDoc, RunDoc, hai schema và hàm models(db) để lấy model Mongoose theo kết nối. | W15 |
+| [`schemas/history.ts`](../src/backend/src/schemas/history.ts) | Khai báo hai schema, tạo native_history và native_runs nếu thiếu. Chỉ mục duy nhất theo batchId và ordinal ngăn trùng thứ tự trong một đợt. | 03, W15, 32 |
 | [`services/README.MD`](../src/backend/src/services/README.MD) | Chức năng và cấu trúc của src/backend/src/services. | — |
 | [`services/catalog.service.ts`](../src/backend/src/services/catalog.service.ts) | Tạo dữ liệu mẫu, đối chiếu lịch rồi xuất CSV theo môn hoặc phòng. | 04, 31 |
 | [`services/history.service.ts`](../src/backend/src/services/history.service.ts) | Đối chiếu cấu hình, lượt và trạng thái. Khi nhận gói lưu lại từ React, kiểm tra lịch và điểm trước khi ghi. | W14, W16, 32 |
-| [`services/session.service.ts`](../src/backend/src/services/session.service.ts) | Theo dõi heartbeat, đóng cửa sổ, yêu cầu dừng và trạng thái sẵn sàng của MongoDB và RL. | 03 |
+| [`services/session.service.ts`](../src/backend/src/services/session.service.ts) | Trả tên kho, trạng thái MongoDB và RL. Theo dõi heartbeat, đóng cửa sổ và xử lý yêu cầu dừng. | 03 |
 | [`services/solver.service.ts`](../src/backend/src/services/solver.service.ts) | Điều phối nhập liệu và xếp lịch, chuyển tiến độ, hủy đợt và lưu kết quả qua dịch vụ lịch sử. | 03, 05, 09, 15, 16, 17, 18, 19, W13, W14, W16, 20, 21, 22, 28 |
 
 ## src/frontend/src
@@ -1777,15 +1791,15 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | [`entities/store.ts`](../src/frontend/src/entities/store.ts) | useDesk giữ bản nháp, cấu hình, tệp chờ, tiến độ, kết quả và các đợt chưa lưu được. | 06, 12, 26, 27, 29 |
 | [`hooks/README.MD`](../src/frontend/src/hooks/README.MD) | Chức năng và cấu trúc của src/frontend/src/hooks. | — |
 | [`hooks/useExam.ts`](../src/frontend/src/hooks/useExam.ts) | Quản lý khởi tạo, nhịp phiên, kiểm tra bản nháp, chạy hoặc hủy đợt, thử lưu lại và xuất CSV. | 03, 04, 06, 12, 13, W16, 22, 24, 26, 27, 28, 29, 31 |
-| [`hooks/useHistory.ts`](../src/frontend/src/hooks/useHistory.ts) | Tải danh sách lịch sử, mở kết quả cũ, xóa đợt và làm mới dữ liệu đã lưu đệm. | 32 |
+| [`hooks/useHistory.ts`](../src/frontend/src/hooks/useHistory.ts) | Tải danh sách đợt, mở dữ liệu hoặc lịch đã lưu, xóa đợt và làm mới danh sách. | 32 |
 | [`hooks/useSources.ts`](../src/frontend/src/hooks/useSources.ts) | Đọc và phân loại tệp, giữ bản chờ, gọi API nhập dữ liệu rồi đưa kết quả vào bảng. | 04, 05 |
 | [`screens/Audit.tsx`](../src/frontend/src/screens/Audit.tsx) | Hiển thị lỗi, cảnh báo và vị trí dữ liệu cần sửa. | 05, 06 |
 | [`screens/Editor.tsx`](../src/frontend/src/screens/Editor.tsx) | Chỉnh bảng môn, ca hoặc phòng theo chế độ đang chọn. | 06, 08 |
-| [`screens/History.tsx`](../src/frontend/src/screens/History.tsx) | Tra cứu, mở hoặc yêu cầu xóa đợt đã lưu. | 32 |
+| [`screens/History.tsx`](../src/frontend/src/screens/History.tsx) | Hiển thị tên kho, dữ liệu đầu vào, cấu hình và kết quả theo mã đợt. Cho phép xem lịch hợp lệ hoặc xác nhận xóa đợt. | 32 |
 | [`screens/Home.tsx`](../src/frontend/src/screens/Home.tsx) | Tổng quan, chạy mẫu, hướng dẫn và danh sách đăng ký. | 04 |
 | [`screens/README.MD`](../src/frontend/src/screens/README.MD) | Chức năng và cấu trúc của src/frontend/src/screens. | — |
 | [`screens/Results.tsx`](../src/frontend/src/screens/Results.tsx) | Xem lịch, phân phòng và biểu đồ. Thành phần Compare so sánh các lượt. | 29, 30 |
-| [`screens/Review.tsx`](../src/frontend/src/screens/Review.tsx) | Chọn thuật toán, seed, giới hạn thời gian và Deep RL. Hiển thị tiến độ trong khi chạy. | 11, 26 |
+| [`screens/Review.tsx`](../src/frontend/src/screens/Review.tsx) | Chọn thuật toán, seed, giới hạn thời gian và Deep RL. Hiển thị tiến độ trong khi chạy. | 11, 27 |
 | [`screens/Sources.tsx`](../src/frontend/src/screens/Sources.tsx) | Chọn tệp nguồn và xem mẫu để nhập môn, ca, phòng, xung đột. | 04, 05 |
 | [`services/README.MD`](../src/frontend/src/services/README.MD) | Chức năng và cấu trúc của src/frontend/src/services. | — |
 | [`services/api.ts`](../src/frontend/src/services/api.ts) | Dùng fetch gọi các đường dẫn dưới /api/, xử lý lỗi, đọc tiến độ và tải CSV. | 03, 04, 05, 09, 13, 22, 23, 24, 25, 31, 32 |
@@ -1800,7 +1814,8 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | Tệp | Tác dụng | Bước liên quan |
 |---|---|---|
 | [`README.MD`](../src/frontend/README.MD) | Chức năng và cấu trúc của src/frontend. | — |
-| [`assets/ExamDesk.ico`](../src/frontend/assets/ExamDesk.ico) | Biểu tượng cửa sổ khai báo trong index.html. | — |
+| [`assets/ExamDesk.ico`](../src/frontend/assets/ExamDesk.ico) | Biểu tượng thanh tiêu đề và thanh tác vụ Windows, gồm 16 kích thước từ 16 đến 256 px. | 02 |
+| [`assets/ExamDesk.svg`](../src/frontend/assets/ExamDesk.svg) | Logo dùng chung cho thanh bên React, tab trình duyệt, README, báo cáo và lưu đồ. | 02 |
 | [`assets/Lucide-LICENSE.txt`](../src/frontend/assets/Lucide-LICENSE.txt) | Thông tin giấy phép của bộ biểu tượng Lucide. | — |
 | [`assets/README.MD`](../src/frontend/assets/README.MD) | Chức năng và cấu trúc của src/frontend/assets. | — |
 | [`assets/calendar.svg`](../src/frontend/assets/calendar.svg) | Hình lịch được màn hình tổng quan nhập trực tiếp. | — |
@@ -1809,9 +1824,11 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | [`tests/charts.test.tsx`](../src/frontend/tests/charts.test.tsx) | Đối chiếu thống kê theo ca, bốn thành phần điểm phạt và biểu đồ kết quả. | — |
 | [`tests/core.test.ts`](../src/frontend/tests/core.test.ts) | Kiểm tra ngày, seed, nhận dạng tệp, đọc NDJSON tiếng Việt và gửi yêu cầu xóa đúng mã. | — |
 | [`tests/diagnostics.test.tsx`](../src/frontend/tests/diagnostics.test.tsx) | Kiểm tra tệp nhiều dòng, lỗi giữa các tệp, cảnh báo thiếu tài nguyên và chuyển tới vị trí lỗi. | — |
-| [`tests/workspace.test.tsx`](../src/frontend/tests/workspace.test.tsx) | Thử điều hướng, nhập bảng, phím tắt, chặn thao tác lặp và giữ bản nháp khi người dùng chưa xác nhận. | — |
+| [`tests/workspace.test.tsx`](../src/frontend/tests/workspace.test.tsx) | Thử điều hướng, nhập bảng, phím tắt, giữ bản nháp và mở dữ liệu của đợt đã dừng. | — |
 | [`tsconfig.json`](../src/frontend/tsconfig.json) | Kiểm tra TypeScript, JSX và mã thử với strict cùng noImplicitAny. | — |
 | [`vite.config.ts`](../src/frontend/vite.config.ts) | Chọn thư mục gốc, tích hợp React và Tailwind CSS, xuất bản build vào dist/frontend. | 02 |
+
+<a id="muc-c"></a>
 
 # Phụ lục C. Từ điển thuật ngữ dùng trong dự án
 
@@ -1831,7 +1848,7 @@ Danh mục gồm 187 tệp mã nguồn, cấu hình, tài nguyên, kiểm thử 
 | **Controller** | Điểm nhận một tuyến API. SchedulingController.stream lấy nội dung JSON và ghi từng sự kiện vào phản hồi. |
 | **Service** | Lớp xử lý nghiệp vụ. SolverService điều phối bộ giải. HistoryService kiểm tra một gói trước khi lưu. |
 | **Repository** | Lớp thực hiện việc đọc, ghi và xóa dữ liệu. HistoryRepository thao tác với MongoDB qua Mongoose. |
-| **Worker** | Tiến trình Node.js chạy mã TypeScript đã biên dịch. Bộ giải nhận dữ liệu trên stdin và trả sự kiện trên stdout. |
+| **Worker** | Trong solve.ts, mỗi Worker là một luồng Node.js chạy từng lượt và trả lịch gốc qua postMessage. Tiến trình solve.ts trao đổi với NestJS qua stdin và stdout. |
 | **parseBatch** | Hàm TypeScript kiểm tra cấu hình và bản chụp JSON khi bộ giải nhận yêu cầu. |
 | **Mongoose** | Thư viện giúp mã TypeScript làm việc với các tập tài liệu trong MongoDB. |
 | **Polling / streaming** | Polling là hỏi máy chủ nhiều lần. Streaming cho phép đọc dần một phản hồi. Tiến độ giải dùng streaming, còn heartbeat 5 giây báo cửa sổ vẫn mở. |

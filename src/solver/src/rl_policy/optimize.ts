@@ -22,7 +22,7 @@ export async function loadPolicy(): Promise<Policy> {
     tf.enableProdMode();
     await tf.setBackend("cpu");
     await tf.ready();
-    const { AttentionDqn } = await import("../../../rl/src/network");
+    const { AttentionDqn } = await import("../../../rl/src/network.js");
     const model = new AttentionDqn(registry.weights);
     return {
       ready: true,

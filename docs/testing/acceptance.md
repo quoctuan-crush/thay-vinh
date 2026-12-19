@@ -13,7 +13,7 @@ npm run build:ui
 npm test
 ```
 
-Mốc đối chiếu gồm 117 bài Jest (gồm 21 bài nhập liệu) và 23 bài Vitest. Cần Node.js từ 22.12 và mongod cho nhóm giao dịch. Lệnh `npm test` tự biên dịch lại mã phía máy chủ, bộ nhập liệu, bộ giải và Deep RL trước khi chạy Jest. Dùng `npm run build:ui` để kiểm tra thêm bản đóng gói React. Bộ thử MongoDB tạo thư mục và cổng riêng.
+Mốc đối chiếu gồm 121 bài Jest (gồm 21 bài nhập liệu) và 24 bài Vitest. Cần Node.js từ 22.12 và mongod cho nhóm giao dịch. Lệnh `npm test` tự biên dịch lại mã phía máy chủ, bộ nhập liệu, bộ giải và Deep RL trước khi chạy Jest. Dùng `npm run build:ui` để kiểm tra thêm bản đóng gói React. Bộ thử MongoDB tạo thư mục và cổng riêng.
 
 Để đánh giá lại chính sách đi kèm, chạy `npm run rl:evaluate`. Kết quả ghi vào `scripts/ml/artifacts/test-report.json`. Khi chỉ đo mô hình hiện hành, giữ nguyên manifest và trọng số.
 
@@ -49,15 +49,19 @@ Muốn kiểm tra HTTP bằng công cụ tự động, thay lệnh cuối bằng
 | A02 | Tiếp tục với cấu hình mặc định | DSATUR, WP, seed 17 và 31, tổng cộng 4 lượt |
 | A03 | Bấm chạy, quan sát bộ đếm | Không tạo hai đợt do bấm đúp, bộ đếm đạt 4/4 |
 | A04 | Kiểm tra lịch | Toán và Web khác ca, hai môn máy dùng phòng máy đúng thời điểm |
-| A05 | Bật RL và chạy lại | Chỉ nhận đề xuất khi hợp lệ và giảm điểm. Kiểm tra giao diện hiển thị TensorFlow.js, lịch sử có phiên bản mô hình và 5 điểm ở bộ mẫu với DSATUR seed 17 |
+| A05 | Chọn Nâng cao → Tối ưu bằng Deep RL rồi chạy lại | Chỉ nhận đề xuất khi hợp lệ và giảm điểm. Kiểm tra giao diện hiển thị TensorFlow.js, lịch sử có phiên bản mô hình và 5 điểm ở bộ mẫu với DSATUR seed 17 |
 | A06 | Xuất hai CSV | 6 dòng môn, 7 dòng phân phòng, tổng 202 người được phân theo lượt đăng ký |
-| A07 | Mở lại cửa sổ hoặc tải lại rồi vào Lịch sử | Mở được đợt đã lưu và xuất lại lịch |
+| A07 | Mở lại cửa sổ hoặc tải lại rồi vào Lịch sử đã lưu | Mở được đợt đã lưu và xuất lại lịch |
 | A08 | Dùng hai môn và dữ liệu mục 07.5, ép cả hai vào C1 | Báo SHARED_FIXED_SLOT |
 | A09 | Dừng một đợt đủ lâu để có thể bấm dừng | CANCELLED nếu yêu cầu tới khi đang giải, không giữ lịch dở |
 | A10 | Mở phiên thử với thư mục mô hình trống | Có thể chạy bộ giải gốc, lựa chọn RL không sẵn sàng |
 | A11 | Mô phỏng lỗi lưu trên kho thử | Còn kết quả để xuất, có nút lưu lại và không nhân đôi cùng mã |
-| A12 | Xóa riêng đợt thử đã chọn | Các đợt khác vẫn mở được, lịch cũ được bảo vệ |
+| A12 | Xóa riêng đợt thử đã chọn | Các đợt khác vẫn mở được. Thiếu lượt hoặc sai mã liên kết sẽ hủy giao dịch |
 | A13 | Mở lưu đồ, kéo, thu phóng, tìm `solve.ts` ở trang cấu trúc | Có thể đi từ bước W1 tới tệp và quay lại |
+| A14 | Mở kho thử mới rồi lưu đợt A02 | Ban đầu chỉ có `native_history` và `native_runs` rỗng. Sau khi lưu có 1 đợt và 4 lượt cùng `batchId`, thứ tự 0 đến 3 |
+| A15 | Chọn **Lịch sử đã lưu → Dữ liệu** ở đợt A09 | Xem được mã, đầu vào và cấu hình kể cả khi chưa có lịch. Bản nháp đang nhập vẫn còn |
+| A16 | Mở đầu báo cáo HTML và lần lượt chọn 9 chặng | Liên kết ở mỗi chặng mở đúng ô trong lưu đồ và đúng mục báo cáo |
+| A17 | Tại W9, thử hai lựa chọn | Khi bỏ qua RL, đi tới W13. Khi đủ điều kiện, đi qua W10–W12 trước khi xếp hạng |
 
 Chỉ thực hiện các thử nghiệm xóa, cố tình làm gián đoạn và thay cấu hình trên dữ liệu thử.
 

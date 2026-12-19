@@ -8,21 +8,12 @@ import { createHash } from "node:crypto";
 import type { Connection, ClientSession } from "mongoose";
 import { MongoStore } from "../infra/mongo";
 import { models } from "../schemas/history";
-import type {
-  Run,
-  Save,
-  Catalog,
-  HistoryEntry,
-  Batch,
-  Config,
-  Status,
-} from "../../../shared/contracts";
+import type { Save, HistoryEntry, Batch } from "../../../shared/contracts";
 
 import { MAX_RUNS } from "../../../shared/contracts";
 
-const legacyPrefix = "legacy:";
 function id(value: string) {
-  if (!value?.trim() || value.length > 160)
+  if (!value?.trim() || value.length > 160 || value.includes(":"))
     throw new BadRequestException("Mã dữ liệu không hợp lệ.");
   return value;
 }
@@ -45,21 +36,6 @@ export function digest(payload: Save) {
   );
   return createHash("sha256").update(json).digest("hex");
 }
-function ordered(a: Run, b: Run) {
-  return (
-    Number(a.status !== "SUCCEEDED") - Number(b.status !== "SUCCEEDED") ||
-    (a.slotsUsed ?? Infinity) - (b.slotsUsed ?? Infinity) ||
-    (a.finalPenalty ?? Infinity) - (b.finalPenalty ?? Infinity) ||
-    (a.elapsedMs ?? Infinity) - (b.elapsedMs ?? Infinity)
-  );
-}
-const summary = {
-  createdAt: 1,
-  status: 1,
-  semesterId: 1,
-  runsTotal: 1,
-  succeeded: 1,
-};
 @Injectable()
 export class HistoryRepository {
   constructor(private readonly mongo: MongoStore) {}
@@ -78,10 +54,14 @@ export class HistoryRepository {
     const count = (key: string) => ({
       $cond: [{ $isArray: key }, { $size: key }, null],
     });
-    const rows = await models(db).history.aggregate<HistoryEntry>([
+    const items = await models(db).history.aggregate<HistoryEntry>([
+      { $sort: { createdAt: -1, _id: -1 } },
       {
         $project: {
-          ...summary,
+          createdAt: 1,
+          status: 1,
+          runsTotal: 1,
+          succeeded: 1,
           id: "$_id",
           _id: 0,
           courseCount: count("$catalog.courses"),
@@ -89,32 +69,12 @@ export class HistoryRepository {
         },
       },
     ]);
-    const legacy = await db
-      .collection("batches")
-      .aggregate<HistoryEntry>([
-        {
-          $project: {
-            ...summary,
-            id: { $concat: [legacyPrefix, { $toString: "$_id" }] },
-            _id: 0,
-          },
-        },
-      ])
-      .toArray();
-    const items = rows
-      .concat(legacy)
-      .sort(
-        (a, b) =>
-          +new Date(b.createdAt) - +new Date(a.createdAt) ||
-          b.id.localeCompare(a.id),
-      );
     return { items };
   }
   async save(payload: Save) {
     const rid = id(payload.id);
     const { catalog, config, runs, status } = payload;
     if (
-      rid.startsWith(legacyPrefix) ||
       ![
         catalog.courses,
         catalog.slots,
@@ -132,11 +92,12 @@ export class HistoryRepository {
     await this.transaction(async (db, session) => {
       const repo = models(db);
       const old = await repo.history
-        .findById(rid, "digest", { session })
+        .findById(rid, "digest runsTotal", { session })
         .lean();
       if (old) {
         if (old.digest !== hash)
           throw new ConflictException("Mã đợt đã dùng cho dữ liệu khác.");
+        await this.checkedRuns(db, session, rid, old.runsTotal);
         return;
       }
       await repo.history.create(
@@ -159,30 +120,61 @@ export class HistoryRepository {
           runs.map((run, ordinal) => ({
             ...run,
             _id: rid + ":" + ordinal,
+            batchId: rid,
             ordinal,
           })),
           { session },
         );
     });
   }
+  // Some early runs only have a composite _id. Never accept a mismatched owner or ordinal.
+  private async checkedRuns(
+    db: Connection,
+    session: ClientSession,
+    rid: string,
+    count: number,
+    details = false,
+  ) {
+    const ids = keys(rid, count);
+    const rows = await models(db)
+      .runs.find(
+        { $or: [{ batchId: rid }, { _id: { $in: ids } }] },
+        details ? null : { _id: 1, batchId: 1, ordinal: 1 },
+        { session },
+      )
+      .sort({ ordinal: 1 })
+      .lean();
+    if (
+      rows.length !== count ||
+      rows.some(
+        (row, i) =>
+          row._id !== ids[i] ||
+          row.ordinal !== i ||
+          (row.batchId !== undefined && row.batchId !== rid),
+      )
+    )
+      throw new ConflictException(
+        "Lịch sử thiếu lượt chạy hoặc sai mã đợt, thứ tự lượt.",
+      );
+    return rows;
+  }
   load(recordId: string): Promise<Batch> {
     const rid = id(recordId);
     return this.transaction(async (db, session) => {
-      if (rid.startsWith(legacyPrefix))
-        return this.legacy(db, session, rid.slice(legacyPrefix.length));
-      const repo = models(db);
-      const batch = await repo.history.findById(rid, null, { session }).lean();
-      if (!batch) throw new NotFoundException("Không tìm thấy lịch.");
-      const runs = await repo.runs
-        .find(
-          { _id: { $in: keys(rid, batch.runsTotal) } },
-          { _id: 0, ordinal: 0 },
-          { session },
-        )
-        .sort({ ordinal: 1 })
+      const batch = await models(db)
+        .history.findById(rid, null, { session })
         .lean();
-      if (runs.length !== batch.runsTotal)
-        throw new ConflictException("Lịch sử thiếu lượt chạy.");
+      if (!batch) throw new NotFoundException("Không tìm thấy lịch.");
+      const rows = await this.checkedRuns(
+        db,
+        session,
+        rid,
+        batch.runsTotal,
+        true,
+      );
+      const runs = rows.map(
+        ({ _id, batchId: _batchId, ordinal: _ordinal, ...run }) => run,
+      );
       return {
         catalog: batch.catalog,
         config: batch.config,
@@ -191,73 +183,15 @@ export class HistoryRepository {
       };
     });
   }
-  private async legacy(
-    db: Connection,
-    session: ClientSession,
-    rid: string,
-  ): Promise<Batch> {
-    const batch = await db
-      .db!.collection<{
-        _id: string;
-        snapshotId: string;
-        semesterId: string;
-        runsTotal: number;
-        config: Config;
-        status: Status;
-      }>("batches")
-      .findOne({ _id: rid }, { session });
-    if (!batch) throw new NotFoundException("Không tìm thấy đợt thi cũ.");
-    const doc = await db
-      .db!.collection<{
-        _id: string;
-        snapshot: Catalog & { weights?: number[]; name?: string };
-      }>("dataset_snapshots")
-      .findOne({ _id: batch.snapshotId }, { session });
-    if (!doc) throw new NotFoundException("Thiếu bản chụp dữ liệu.");
-    delete doc.snapshot.weights;
-    const semester = await db
-      .collection("semesters")
-      .findOne({ semesterId: batch.semesterId }, { session });
-    doc.snapshot.name = semester?.name ?? batch.semesterId;
-    const projection = {
-      _id: 0,
-      algorithm: 1,
-      seed: 1,
-      status: 1,
-      reason: 1,
-      elapsedMs: 1,
-      optimization: 1,
-      baselinePenalty: 1,
-      finalPenalty: 1,
-      schedule: 1,
-      slotsUsed: 1,
-      modelVersion: 1,
-      rlSteps: 1,
-    };
-    const runs = await db
-      .collection("solver_runs")
-      .find<Run>({ batchId: rid }, { session, projection })
-      .sort({ _id: 1 })
-      .toArray();
-    if (runs.length !== batch.runsTotal)
-      throw new ConflictException("Lịch cũ thiếu lượt chạy.");
-    return {
-      catalog: doc.snapshot,
-      config: batch.config,
-      runs: runs.sort(ordered),
-      status: batch.status,
-    };
-  }
   remove(recordId: string) {
     const rid = id(recordId);
-    if (rid.startsWith(legacyPrefix))
-      throw new BadRequestException("Lịch sử cũ chỉ cho phép xem.");
     return this.transaction(async (db, session) => {
       const repo = models(db);
       const row = await repo.history
         .findById(rid, "runsTotal", { session })
         .lean();
       if (!row) throw new NotFoundException("Không tìm thấy đợt thi.");
+      await this.checkedRuns(db, session, rid, row.runsTotal);
       const removed = await repo.runs.deleteMany(
         { _id: { $in: keys(rid, row.runsTotal) } },
         { session },

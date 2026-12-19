@@ -28,16 +28,19 @@ export class SessionService {
   }
   async init() {
     this.heartbeat();
-    const [model, dbError] = await Promise.all([
+    const [model, dbName] = await Promise.all([
       this.solver.model(),
       this.mongo
         .connect()
-        .then(() => null)
-        .catch(() => "MongoDB chưa sẵn sàng. Vẫn có thể xếp lịch và xuất CSV."),
+        .then((db) => db.name)
+        .catch(() => undefined),
     ]);
     return {
-      dbReady: !dbError,
-      dbError,
+      dbReady: !!dbName,
+      dbName,
+      dbError: dbName
+        ? null
+        : "MongoDB chưa sẵn sàng. Vẫn có thể xếp lịch và xuất CSV.",
       rlReady: model.ready,
       rlVersion: model.version,
     };

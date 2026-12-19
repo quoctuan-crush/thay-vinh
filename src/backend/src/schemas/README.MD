@@ -10,4 +10,4 @@
 
 | Thành phần | Chức năng |
 |---|---|
-| [`history.ts`](history.ts) | Khai báo `RecordDoc`, `RunDoc`, hai schema và hàm `models(db)` để lấy model Mongoose theo kết nối. |
+| [`history.ts`](history.ts) | Khai báo hai schema, tạo `native_history` và `native_runs` nếu thiếu. Chỉ mục duy nhất theo `batchId` và `ordinal` ngăn trùng thứ tự trong một đợt. |

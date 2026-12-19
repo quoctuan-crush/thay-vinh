@@ -1,3 +1,4 @@
+import type { Batch } from "../../../shared/contracts";
 import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { api } from "../services/api";
@@ -6,6 +7,7 @@ import { update, valid, useDesk } from "../entities/store";
 export function useHistory(enabled = true) {
   const client = useQueryClient();
   const busy = useDesk((s) => s.busy);
+  const [details, setDetails] = useState<{ id: string; batch: Batch }>();
   const [armed, arm] = useState("");
   const { data, isPending, isFetching, isError, refetch } = useQuery({
     queryKey: ["history"],
@@ -23,6 +25,12 @@ export function useHistory(enabled = true) {
     },
     onError: report,
   });
+  const inspect = (id: string) =>
+    action(async () => {
+      const batch = await api.load(id);
+      arm("");
+      setDetails({ id, batch });
+    });
   const open = (id: string) =>
     action(async () => {
       const batch = await api.load(id);
@@ -43,6 +51,9 @@ export function useHistory(enabled = true) {
     refetch,
     remove,
     open,
+    inspect,
+    details,
+    closeDetails: () => setDetails(undefined),
     armed,
     arm,
     busy: busy || remove.isPending,

@@ -15,12 +15,25 @@ import {
   CardHeader,
   CardTitle,
   EmptyState,
+  ModalDialog,
   IconTile,
 } from "../components/ui";
 
-export function History() {
-  const { data, isFetching, isError, refetch, remove, open, armed, arm, busy } =
-    useHistory();
+export function History({ dbName }: { dbName?: string }) {
+  const {
+    data,
+    isFetching,
+    isError,
+    refetch,
+    remove,
+    open,
+    inspect,
+    details,
+    closeDetails,
+    armed,
+    arm,
+    busy,
+  } = useHistory();
 
   return (
     <Card className="overflow-hidden">
@@ -31,8 +44,11 @@ export function History() {
             Các đợt xếp lịch
           </CardTitle>
           <CardDescription>
-            Chọn một đợt để xem lại lịch thi hoặc tải CSV. Các đợt từ phiên bản
-            cũ chỉ cho phép xem.
+            Chọn một đợt để xem dữ liệu đầu vào, kết quả từng lượt hoặc xuất
+            lịch CSV.
+            {dbName && (
+              <span className="ml-2 font-mono text-xs">MongoDB · {dbName}</span>
+            )}
           </CardDescription>
         </div>
         <Button
@@ -106,8 +122,7 @@ export function History() {
                       {new Date(r.createdAt).toLocaleDateString("vi-VN")}
                     </b>
                     <small className="block text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                      {new Date(r.createdAt).toLocaleTimeString("vi-VN")}{" "}
-                      {r.semesterId}
+                      {new Date(r.createdAt).toLocaleTimeString("vi-VN")}
                     </small>
                   </td>
                   <td className="px-4 py-3 font-mono text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-300">
@@ -140,6 +155,14 @@ export function History() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Button
                         size="xs"
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => void inspect(r.id)}
+                      >
+                        Dữ liệu
+                      </Button>
+                      <Button
+                        size="xs"
                         variant="secondary"
                         data-hist-open={r.id}
                         disabled={!r.succeeded || busy}
@@ -147,39 +170,38 @@ export function History() {
                       >
                         Xem lịch
                       </Button>
-                      {!r.id.startsWith("legacy:") &&
-                        (armed === r.id ? (
-                          <>
-                            <Button
-                              size="xs"
-                              variant="ghost"
-                              onClick={() => arm("")}
-                            >
-                              Hủy
-                            </Button>
-                            <Button
-                              size="xs"
-                              variant="danger"
-                              disabled={busy}
-                              data-hist-del-yes={r.id}
-                              onClick={() => remove.mutate(r.id)}
-                            >
-                              Xác nhận xóa
-                            </Button>
-                          </>
-                        ) : (
+                      {armed === r.id ? (
+                        <>
                           <Button
-                            size="iconSm"
+                            size="xs"
                             variant="ghost"
-                            data-hist-del-arm={r.id}
-                            disabled={busy}
-                            aria-label="Xóa đợt"
-                            className="text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
-                            onClick={() => arm(r.id)}
+                            onClick={() => arm("")}
                           >
-                            <Trash2 />
+                            Hủy
                           </Button>
-                        ))}
+                          <Button
+                            size="xs"
+                            variant="danger"
+                            disabled={busy}
+                            data-hist-del-yes={r.id}
+                            onClick={() => remove.mutate(r.id)}
+                          >
+                            Xác nhận xóa
+                          </Button>
+                        </>
+                      ) : (
+                        <Button
+                          size="iconSm"
+                          variant="ghost"
+                          data-hist-del-arm={r.id}
+                          disabled={busy}
+                          aria-label="Xóa đợt"
+                          className="text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
+                          onClick={() => arm(r.id)}
+                        >
+                          <Trash2 />
+                        </Button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -187,6 +209,102 @@ export function History() {
             </tbody>
           </table>
         </div>
+      )}
+      {details && (
+        <ModalDialog title="Dữ liệu đợt thi" close={closeDetails}>
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-wide">
+              Mã đợt
+            </p>
+            <code className="block select-all break-all text-slate-900 dark:text-white">
+              {details.id}
+            </code>
+          </div>
+          <div className="space-y-1 rounded-xl bg-slate-50 p-3 dark:bg-slate-900">
+            <p>
+              {details.batch.catalog.courses.length} môn ·{" "}
+              {details.batch.catalog.slots.length} ca ·{" "}
+              {details.batch.catalog.rooms.length} phòng ·{" "}
+              {details.batch.catalog.enrollments.length} lượt đăng ký
+            </p>
+            <p>
+              Deep RL {details.batch.config.enableRl ? "đã bật" : "đã tắt"} ·
+              Trọng số {details.batch.config.weights.join(", ")}
+            </p>
+          </div>
+          <details>
+            <summary className="cursor-pointer font-semibold">
+              Môn thi và sĩ số
+            </summary>
+            <ul className="mt-2 space-y-1">
+              {details.batch.catalog.courses.map((c) => (
+                <li key={c.courseId}>
+                  {c.courseId} · {c.name} · {c.enrolled ?? "—"} sinh viên
+                </li>
+              ))}
+            </ul>
+          </details>
+          <details>
+            <summary className="cursor-pointer font-semibold">
+              Ca thi và phòng
+            </summary>
+            <ul className="mt-2 space-y-1">
+              {details.batch.catalog.slots.map((slot) => (
+                <li key={slot.slotId}>
+                  {slot.slotId} · {slot.date.split("-").reverse().join("/")} ·{" "}
+                  {slot.time}
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-2 space-y-1">
+              {details.batch.catalog.rooms.map((room) => (
+                <li key={room.roomId}>
+                  {room.roomId} · {room.building} · {room.capacity} chỗ
+                </li>
+              ))}
+            </ul>
+          </details>
+          <div>
+            <h3 className="mb-2 font-semibold">Kết quả từng lượt</h3>
+            {details.batch.runs.length ? (
+              <table className="w-full text-left text-xs tabular-nums">
+                <thead>
+                  <tr>
+                    <th className="pb-2">Thuật toán</th>
+                    <th>Seed</th>
+                    <th>Số ca</th>
+                    <th>Điểm gốc → cuối</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {details.batch.runs.map((r) => (
+                    <tr
+                      key={r.algorithm + ":" + r.seed}
+                      className="border-t border-slate-200 dark:border-slate-700"
+                    >
+                      <td className="py-2 font-medium">{r.algorithm}</td>
+                      <td>{r.seed}</td>
+                      <td>{r.slotsUsed ?? "—"}</td>
+                      <td>
+                        {r.status === "SUCCEEDED"
+                          ? (r.baselinePenalty ?? "—") +
+                            " → " +
+                            (r.finalPenalty ?? "—")
+                          : r.status === "TIMEOUT"
+                            ? "Hết giờ"
+                            : r.status === "SKIPPED"
+                              ? "Bỏ qua"
+                              : "Thất bại"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p>Đợt đã dừng, chưa có kết quả.</p>
+            )}
+          </div>
+        </ModalDialog>
       )}
     </Card>
   );

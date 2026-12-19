@@ -10,6 +10,7 @@ import net from "node:net";
 import { setTimeout as wait } from "node:timers/promises";
 import mongoose, { Connection } from "mongoose";
 import { settings, port } from "./settings";
+import { initializeHistory } from "../schemas/history";
 
 export function localPort(data: string, override = process.env.MONGO_PORT) {
   if (override) return port(override);
@@ -187,6 +188,7 @@ export class MongoStore implements OnApplicationShutdown {
         throw new ServiceUnavailableException(
           "MongoDB cần replica set để lưu lịch an toàn.",
         );
+      await initializeHistory(db);
       return db;
     } catch (e) {
       await db.close();

@@ -1,9 +1,6 @@
 import {
   Injectable,
   NestMiddleware,
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
   ExceptionFilter,
   Catch,
   ArgumentsHost,
@@ -26,15 +23,6 @@ export class LocalMiddleware implements NestMiddleware {
       return;
     }
     next();
-  }
-}
-@Injectable()
-export class HistoryGuard implements CanActivate {
-  canActivate(ctx: ExecutionContext) {
-    const req = ctx.switchToHttp().getRequest<Request>();
-    if (String(req.params.id).startsWith("legacy:"))
-      throw new ForbiddenException("Lịch sử cũ chỉ cho phép xem.");
-    return true;
   }
 }
 @Catch()

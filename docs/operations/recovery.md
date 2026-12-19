@@ -2,9 +2,22 @@
 
 [Hướng dẫn mở ứng dụng](../../README.md) · [Vòng đời lịch sử](../REPORT.md#muc-08) · [Nghiệm thu](../testing/acceptance.md)
 
+<a id="compass"></a>
+
+## Xem từng đợt bằng MongoDB Compass
+
+1. Mở `Khoi-dong.cmd` và giữ ExamDesk đang chạy. Vào **Lịch sử** để xem tên cơ sở dữ liệu. Chọn **Dữ liệu** ở đợt cần tìm và sao chép mã đợt. Nút này dùng được cả khi đợt đã dừng. **Xem lịch** chỉ mở khi có lịch hợp lệ.
+2. Trong Compass, kết nối đúng cổng rồi bấm **Refresh**. Ví dụ, nếu `.runtime/native-mongo.port` ghi `27184` và không đặt biến ghi đè, dùng `mongodb://127.0.0.1:27184/exam_timetabling?replicaSet=examrs&directConnection=true`.
+3. Mở **exam_timetabling → native_history → Documents**. Trong ô **Filter**, nhập `{ "_id": "abc" }`, thay `abc` bằng mã đã chép rồi bấm **Find**. Xem môn, ca, phòng và đăng ký trong `catalog`. Cấu hình nằm trong `config`.
+4. Mở **native_runs**. Lọc bằng `{ "batchId": "abc" }` với cùng mã đợt. Trong **Options → Sort**, nhập `{ "ordinal": 1 }` để đọc lần lượt từ 0. So sánh số kết quả với `runsTotal` của đợt.
+
+Kết nối lần đầu sẽ tạo hai bộ sưu tập nếu thiếu. Cả hai trống cho đến khi có đợt được lưu. Một đợt chạy đủ hai thuật toán với hai seed sẽ thêm một bản ghi đợt và bốn bản ghi lượt. Ứng dụng giữ bản nháp trong bộ nhớ React và không tự xóa bộ sưu tập khác khi khởi động.
+
+Nếu dùng `MONGODB_URI`, hãy chỉ rõ tên cơ sở dữ liệu và cấp quyền đọc, ghi, tạo bộ sưu tập và chỉ mục trên kho đó.
+
 ## Nếu còn kết quả chưa lưu
 
-**Giữ cửa sổ mở và xuất cả hai CSV.** Khi máy chủ trả về một đợt chưa ghi được, cửa sổ giữ gói dữ liệu trong bộ nhớ. Khôi phục kết nối rồi bấm **Lưu lại vào Lịch sử**. Mở đợt vừa ghi trong Lịch sử để kiểm tra số lượt và lịch đã chọn.
+**Giữ cửa sổ mở và xuất cả hai CSV.** Khi máy chủ trả về một đợt chưa ghi được, cửa sổ giữ gói dữ liệu trong bộ nhớ. Khôi phục kết nối rồi bấm **Lưu lại vào Lịch sử**. Mở đợt vừa ghi trong Lịch sử đã lưu để kiểm tra số lượt và lịch đã chọn.
 
 Gói thử lại giữ nguyên mã. Nếu giao dịch đã thành công nhưng mất phản hồi, gửi lại đúng gói không nhân đôi đợt. Đóng cửa sổ hoặc tải lại trang có thể làm mất gói chưa lưu. CSV giữ lịch đã chọn nhưng thiếu dữ liệu cần để khôi phục toàn bộ đợt.
 
@@ -46,7 +59,7 @@ Kết quả `False` trên máy mới có thể là chưa tạo kho. Nếu từng
 | Không ghi được | Xem nhật ký MongoDB, trạng thái replica set và quyền ghi. Nếu một tài liệu quá lớn, lưu CSV và xem lại quy mô dữ liệu |
 | Thiếu lượt khi mở một đợt | Giữ bản ghi để kiểm tra. Đối chiếu số lượt trong đợt với danh sách khóa, ưu tiên phục hồi từ bản sao |
 | Mô hình không sẵn sàng | Có thể dùng lịch gốc. Kiểm tra `RL_MODEL_DIR`, `model-manifest.json` và JSON trọng số cùng phiên bản |
-| Mất luồng giữa chừng | Kiểm tra Lịch sử trước khi chạy lại. Một yêu cầu xếp lịch mới sẽ tạo mã mới |
+| Mất luồng giữa chừng | Kiểm tra Lịch sử đã lưu trước khi chạy lại. Một yêu cầu xếp lịch mới sẽ tạo mã mới |
 
 ## Sao lưu và thử phục hồi kho cục bộ
 

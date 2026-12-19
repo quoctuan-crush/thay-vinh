@@ -1,10 +1,60 @@
-# ExamDesk · Xếp lịch thi và phân phòng
+# <img src="src/frontend/assets/ExamDesk.svg" width="34" height="34" alt=""> ExamDesk · Xếp lịch thi và phân phòng
+
+ExamDesk giúp cán bộ khảo thí xếp ca cho các môn có sinh viên chung, phân phòng đủ chỗ và so sánh các phương án. Ứng dụng chạy cục bộ trên Windows. Giao diện, máy chủ, bộ giải và Deep RL đều dùng TypeScript.
+
+**[Báo cáo kỹ thuật](docs/REPORT.md) · [Báo cáo HTML](docs/REPORT.html) · [Bản Word](docs/REPORT.docx) · [Lưu đồ 48 bước](docs/legacy/luong-xep-lich-thi.html) · [Kiểm thử](docs/testing/acceptance.md)**
+
+> Để kéo, phóng to hoặc chọn từng bước trên lưu đồ, mở `docs/REPORT.html` trong trình duyệt từ thư mục dự án. Giữ nguyên cấu trúc thư mục để các liên kết tới mã nguồn hoạt động.
 
 ## Chức năng
 
-ExamDesk xếp ca và phân phòng thi, so sánh phương án, lưu lịch sử và xuất lịch theo môn hoặc theo phòng.
+### Chạy thử trên Windows
+
+1. Cài **Node.js từ 22.12**, npm và **MongoDB Server** có `mongod.exe`. MongoDB Compass dùng để xem dữ liệu, có thể cài thêm nếu cần.
+2. Mở [Khoi-dong.cmd](Khoi-dong.cmd) tại thư mục gốc. Lần đầu cần mạng để tải các gói npm. Chương trình tự biên dịch, mở NestJS và hiển thị giao diện React. Có thể giữ nguyên cấu hình mặc định.
+3. Ở **Tổng quan**, chọn **Dùng dữ liệu mẫu**. Bạn sẽ thấy 6 môn, 4 ca và 3 phòng. Bấm **Tiếp tục xếp lịch** để kiểm tra dữ liệu.
+4. Giữ DSATUR và WP với hai seed 17 và 31 rồi bấm **Bắt đầu xếp lịch tự động**. Đây là một đợt gồm bốn lượt. Deep RL mặc định tắt. Muốn thử tinh chỉnh, bật Deep RL trong cấu hình trước khi chạy.
+5. Xem kết quả, so sánh số ca và điểm phạt, rồi xuất CSV theo môn hoặc phòng. Chọn **Lịch sử đã lưu → Dữ liệu** để xem lại đầu vào và từng lượt của một đợt đã lưu.
+
+### Từ một cú bấm đến lịch thi
+
+| Chặng | Dữ liệu đi đâu? | Điểm vào trong mã |
+|---|---|---|
+| Nhập và kiểm tra | React chuẩn hóa ca, phòng. NestJS chuyển bảng môn cho bộ nhập liệu kiểm tra đăng ký. | [useExam.ts](src/frontend/src/hooks/useExam.ts) · [intake](src/intake/README.MD) |
+| Gửi yêu cầu | React gửi đầu vào `catalog` và cấu hình `config` qua `POST /api/solve/stream`. | [api.ts](src/frontend/src/services/api.ts) · [SchedulingController](src/backend/src/controllers/scheduling.controller.ts) |
+| Tạo đợt | NestJS kiểm tra đầu vào, tạo mã đợt và gửi bản chụp cho tiến trình Node.js qua `stdin`. | [SolverService](src/backend/src/services/solver.service.ts) |
+| Xếp lịch | Bộ giải dựng đồ thị xung đột, chia lượt cho các luồng, xếp ca, phân phòng và kiểm định. Nếu bật RL, mô hình TensorFlow.js đề xuất thay đổi. Chỉ nhận lịch hợp lệ có điểm phạt thấp hơn. | [solve.ts](src/solver/src/solve.ts) · [optimize.ts](src/solver/src/rl_policy/optimize.ts) |
+| Báo tiến độ | Bộ giải ghi sự kiện ra `stdout`. NestJS gửi từng dòng JSON qua cùng phản hồi HTTP. React cập nhật tiến độ ngay khi nhận được. | [worker.ts](src/backend/src/infra/worker.ts) · [useExam.ts](src/frontend/src/hooks/useExam.ts) |
+| Lưu và trả kết quả | NestJS thử ghi đợt và các lượt trong cùng giao dịch MongoDB. React nhận lịch cùng trạng thái lưu. Nếu lưu lỗi, giữ cửa sổ mở, xuất CSV và thử lưu lại. | [HistoryRepository](src/backend/src/repositories/history.repository.ts) · [History.tsx](src/frontend/src/screens/History.tsx) |
+
+**Đọc đúng kết quả.** `4/4` nghĩa là cả bốn lượt đã xử lý xong. `status` cho biết đợt có lịch hợp lệ hay đã dừng hoặc thất bại. `saved` cho biết MongoDB đã xác nhận lưu hay chưa.
+
+### Tìm dữ liệu của một đợt
+
+Kho cục bộ `exam_timetabling` có hai bộ sưu tập. Sao chép mã đợt ở **Lịch sử đã lưu → Dữ liệu** rồi tra theo bảng dưới đây.
+
+| Bộ sưu tập | Tìm theo | Nội dung |
+|---|---|---|
+| `native_history` | `_id` | Mỗi đợt một bản ghi gồm môn, ca, phòng, đăng ký, cấu hình và trạng thái |
+| `native_runs` | `batchId` | Mỗi lượt một bản ghi gồm thuật toán, seed, lịch, điểm và thông tin RL. Sắp theo `ordinal` tăng dần |
+
+Xem [hướng dẫn kết nối Compass](docs/operations/recovery.md#compass) để xác định đúng cổng. Cổng HTTP ưu tiên là `13790`. Khi ứng dụng đang chạy, mở `/docs` trên cùng địa chỉ để tra API.
+
+### Kiểm tra mã và mô hình
+
+Chạy từ thư mục gốc sau khi cài các gói npm. Nếu mới tải mã về và muốn kiểm thử ngay, chạy `npm ci` trước.
+
+| Lệnh | Mục đích |
+|---|---|
+| `npm run lint` | Kiểm tra mã bằng ESLint |
+| `npm run build` | Biên dịch TypeScript và đóng gói React bằng Vite |
+| `npm test` | Chạy Jest và Vitest. Nhóm tích hợp dùng MongoDB tạm |
+| `npm run rl:evaluate` | Đánh giá mô hình có sẵn trên bộ thử tổng hợp |
+| `scripts\Dung.cmd` | Dừng phiên cục bộ sau khi đã lưu kết quả |
 
 ## Cấu trúc thư mục
+
+Đọc [src/README.MD](src/README.MD) để lần theo từng phần của ứng dụng. Mỗi thư mục mã nguồn có README mô tả nhiệm vụ và liên kết tới các tệp bên trong.
 
 | Thành phần | Chức năng |
 |---|---|

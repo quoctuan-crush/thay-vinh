@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Lưu đồ xếp lịch thi và gán phòng · ExamDesk</title>
+  <link rel="icon" sizes="any" type="image/svg+xml" href="../../src/frontend/assets/ExamDesk.svg">
+  <title>Lưu đồ xếp lịch thi và phân phòng · ExamDesk</title>
   <script>
     try {
       const saved = localStorage.getItem("examdesk.theme");
@@ -207,6 +208,8 @@ h1, h2, h3, p, dl, dd { margin: 0 }
 .top, .brand, .top-actions, .top nav, .top button, .report-link, .dock, .controls, .dragtip, .controls button, #zoom, .hint, .step, .cap, .band, .tree-title, .search, .item, .item-label, #breadcrumb, .path-list button, .detail-title, .file-meta, .dialog-head, .file-link, .step-actions, .dialog-nav button, .find-head, .readmore { display: flex; align-items: center }
 .top { justify-content: space-between; background: var(--header-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--edge); gap: 14px; padding: 0 clamp(16px, 2.35vw, 44px); min-height: 64px; z-index: 10 }
 .brand { gap: 10px }
+.brand img{border-radius:12px;box-shadow:0 1px 3px rgba(61,45,172,.16)}
+@media(max-width:480px){.brand img{width:28px;height:28px;border-radius:10px}}
 .key, .icon-button { display: grid; place-items: center; flex: none }
 h1 { font-size: 19px; letter-spacing: -.03em; font-weight: 760; color: var(--ink) }
 .brand-text { font-size: 13.5px; color: var(--sub); padding-left: 12px; margin-left: 2px; border-left: 1px solid var(--edge) }
@@ -350,7 +353,7 @@ body.in-report{--foot:44px}
 @media(max-width:430px){.in-report .hint::after{display:none}.in-report .dock{padding:0 6px}}
 @media(max-width:650px) and (orientation:portrait){
   body:not(.in-report) #flow:not(.enlarged) #viewport::before{content:"Luồng xếp lịch thi";font-size:21px;letter-spacing:-.55px;color:var(--ink);font-weight:720;text-align:center;position:absolute;left:0;right:0;bottom:calc(50% + 25vw + 21px)}
-  body:not(.in-report) #flow:not(.enlarged) #viewport::after{content:"Dùng hai ngón tay để phóng to.\A Chạm vào từng ô để xem chi tiết.";font-size:14px;text-align:center;white-space:pre;color:var(--sub);position:absolute;left:0;right:0;top:calc(50% + 25vw + 24px)}
+  body:not(.in-report) #flow:not(.enlarged) #viewport::after{content:"Chụm hoặc tách hai ngón để thu phóng.\A Chạm vào ô để đọc từng bước.";font-size:14px;text-align:center;white-space:pre;color:var(--sub);position:absolute;left:0;right:0;top:calc(50% + 25vw + 24px)}
 }
 @media(max-height:450px){
  .in-report #details{height:100dvh;max-height:100dvh;width:100%;max-width:100%;border-radius:0}
@@ -477,7 +480,20 @@ body.immersive .top { display: none }
 }
 @media(max-width:380px){.dialog-nav button{font-size:12px}}
 
-  </style>
+  .step strong{font-size:17.5px}.step small{font-size:15px}.mini .step strong{font-size:17px}
+.edge[data-from="W9"][data-to="W13"] .travel{stroke-width:2.6}
+.step[data-step="05"],.step[data-step="22"]{border-style:dashed}
+.bridge[title="Có bật Deep RL?"]{font-family:inherit;font-size:13px;font-weight:680;padding:1px 3px}
+.step .key{font-variant-numeric:tabular-nums}
+@media(max-width:380px){.top h1{font-size:16px}.top-actions{gap:4px}.top .brand{gap:5px}.top .report-link{padding-inline:7px}}
+.quick-jumps{display:none}
+ @media screen and (max-width:650px) and (min-height:730px) and (orientation:portrait){
+ body:not(.in-report) #flow:not(.enlarged) .quick-jumps{display:grid;grid-template-columns:repeat(2,1fr);position:absolute;top:calc((100% - var(--foot))/2 + 25vw + 94px);left:50%;transform:translateX(-50%);width:min(92%,386px);gap:8px}
+ .quick-jumps button{background:var(--surface);color:var(--ink);border:1px solid var(--edge-strong);line-height:1.4;font-family:inherit;font-weight:600;font-size:13px;padding:11px 7px;border-radius:10px;cursor:pointer;white-space:nowrap}
+ .quick-jumps b{margin-right:6px;color:var(--blue);font-variant-numeric:tabular-nums}
+ }
+ @media screen and (min-width:510px) and (max-height:820px){#flow .quick-jumps{visibility:hidden}}
+</style>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -492,7 +508,7 @@ body.immersive .top { display: none }
     </defs>
   </svg>
   <header class="top">
-    <div class="brand"><h1>ExamDesk</h1><span class="brand-text">Xếp lịch thi</span></div>
+    <div class="brand"><img src="../../src/frontend/assets/ExamDesk.svg" alt="" width="34" height="34"><h1>ExamDesk</h1><span class="brand-text">Xếp lịch thi</span></div>
     <nav role="tablist" aria-label="Trang tài liệu">
       <button id="tab-flow" role="tab" aria-controls="flow" aria-selected="true">Lưu đồ</button>
       <button id="tab-files" role="tab" aria-controls="files" aria-selected="false" tabindex="-1">Thư mục và tệp</button>
@@ -508,12 +524,18 @@ body.immersive .top { display: none }
       <div id="viewport" tabindex="0" aria-label="Lưu đồ gồm 48 bước trên một mặt phẳng. Kéo để di chuyển, cuộn để thu phóng." aria-describedby="help">
         <div id="map">
           <svg class="routes" aria-hidden="true" viewBox="0 0 1818 854"></svg>
-          <div class="band compute"><b>A</b><strong>Tính lịch và lưu kết quả</strong><i></i><span>Node.js → NestJS → MongoDB</span></div>
-          <div class="band stream"><b>B</b><strong>Trả dữ liệu</strong><i></i><span>Tiến độ và kết quả đi chung một phản hồi HTTP</span></div>
+          <div class="band compute"><b>A</b><strong>Giải và lưu từng đợt</strong><i></i><span>Node.js · W1–W13 → NestJS và MongoDB · W14–W16</span></div>
+          <div class="band stream"><b>B</b><strong>Gửi về React</strong><i></i><span>Tiến độ và kết quả đi chung một phản hồi HTTP</span></div>
         </div>
       </div>
+      <div class="quick-jumps" role="group" aria-label="Đọc nhanh các bước chính">
+        <button data-jump="01"><b>01</b>Mở ứng dụng</button>
+        <button data-jump="12"><b>12</b>Bắt đầu xếp lịch</button>
+        <button data-jump="W9"><b>W9</b>Deep RL</button>
+        <button data-jump="W15"><b>W15</b>Lưu kết quả</button>
+      </div>
       <footer class="dock">
-        <div class="hint" id="help"><b>48 bước</b><span>Đọc từ trên xuống theo từng cột. Từ bước 19, hai nhánh A và B chạy đồng thời.</span></div>
+        <div class="hint" id="help"><b>48 bước</b><span>Đọc từng cột từ trên xuống. Sau 19, nhánh A và B chạy đồng thời.</span></div>
         <div class="controls">
           <span class="dragtip">Kéo để di chuyển</span>
           <span class="dragtip">Cuộn để phóng to</span>
@@ -530,10 +552,10 @@ body.immersive .top { display: none }
     <section id="files" role="tabpanel" aria-labelledby="tab-files" hidden>
       <div class="explorer">
         <aside class="sidebar">
-          <div class="tree-title"><h2>Thư mục và file</h2>
+          <div class="tree-title"><h2>Thư mục và tệp</h2>
             <button id="collapse" class="icon-button" title="Thu gọn tất cả" aria-label="Thu gọn tất cả"><svg><use href="#collapseIcon"/></svg></button>
           </div>
-          <label class="search"><input id="search" type="search" placeholder="Tìm thư mục hoặc file…" aria-label="Tìm thư mục hoặc file" autocomplete="off"></label>
+          <label class="search"><input id="search" type="search" placeholder="Tìm thư mục hoặc tệp…" aria-label="Tìm thư mục hoặc tệp" autocomplete="off"></label>
           <div id="tree" aria-label="Cây mã nguồn"></div>
         </aside>
         <article id="file-info" aria-label="Thông tin mục đang chọn">
@@ -545,14 +567,14 @@ body.immersive .top { display: none }
 
   </main>
   <dialog id="details" aria-labelledby="step-title">
-    <header class="dialog-head"><div id="step-heading" tabindex="-1" autofocus></div>
+    <header class="dialog-head"><div id="step-heading" tabindex="-1"></div>
       <button class="icon-button" id="close" aria-label="Đóng chi tiết">Đóng</button>
     </header>
     <div id="step-content" tabindex="0"></div>
     <div class="dialog-nav" id="step-nav"></div>
   </dialog>
   <dialog id="lookup" aria-label="Tìm bước trong lưu đồ">
-    <div class="find-head"><input id="question" type="search" placeholder="Tìm mã bước, thuật toán, tên file…" autocomplete="off" aria-label="Tìm bước trong lưu đồ"><button id="dismiss" aria-label="Đóng tìm kiếm">Đóng</button></div>
+    <div class="find-head"><input id="question" type="search" placeholder="Tìm mã bước, thuật toán, tên tệp…" autocomplete="off" aria-label="Tìm bước trong lưu đồ"><button id="dismiss" aria-label="Đóng tìm kiếm">Đóng</button></div>
     <div id="matches"></div>
   </dialog>
 
@@ -585,9 +607,9 @@ body.immersive .top { display: none }
     "title": "Dựng giao diện",
     "subtitle": "React mở trang Tổng quan",
     "input": "Địa chỉ 127.0.0.1 và cổng mà launcher chọn.",
-    "process": "Launcher kiểm tra PID qua heartbeat. NestJS phục vụ dist/frontend. React dựng Layout và kết nối Zustand với TanStack Query.",
+    "process": "Sau khi NestJS lắng nghe, main.ts gọi window.ts mở cửa sổ. NestJS phục vụ dist/frontend. React dựng Layout và kết nối Zustand với TanStack Query.",
     "output": "Cửa sổ ExamDesk mở ở trang Tổng quan.",
-    "error": "Nếu không tìm thấy trình duyệt hỗ trợ chế độ ứng dụng, launcher dùng trình duyệt mặc định.",
+    "error": "Nếu không tìm thấy Edge hoặc Chrome, window.ts mở trình duyệt mặc định.",
     "files": [
       "src/frontend/src/app.tsx",
       "src/frontend/index.html",
@@ -600,9 +622,12 @@ body.immersive .top { display: none }
       "src/frontend/src/components/ui/card.tsx",
       "src/frontend/src/components/ui/cn.ts",
       "src/frontend/src/components/ui/dialog.tsx",
-      "src/frontend/src/components/ui/index.ts"
+      "src/frontend/src/components/ui/index.ts",
+      "src/backend/app/window.ts",
+      "src/frontend/assets/ExamDesk.ico",
+      "src/frontend/assets/ExamDesk.svg"
     ],
-    "call": "main.ts → index.html → app.tsx → Layout → Home",
+    "call": "main.ts → window.ts → index.html → app.tsx → Layout → Home",
     "example": "Cửa sổ là trình duyệt chạy mã React. NestJS trên cùng máy cung cấp cả tệp giao diện lẫn các đường dẫn /api.",
     "chapter": "06-1"
   },
@@ -611,20 +636,22 @@ body.immersive .top { display: none }
     "title": "Kiểm tra kết nối",
     "subtitle": "Kho lịch sử và mô hình",
     "input": "Giao diện gọi POST /api/init.",
-    "process": "NestJS kiểm tra kho lưu và mô hình. Khi kho sẵn sàng, Tổng quan tải lịch gần đây. Cửa sổ gửi heartbeat mỗi 5 giây để báo còn hoạt động.",
-    "output": "dbReady, dbError, rlReady và rlVersion.",
+    "process": "NestJS kiểm tra mô hình, kết nối MongoDB và tạo native_history, native_runs nếu thiếu. React nhận tên kho, tải lịch gần đây và gửi heartbeat mỗi 5 giây.",
+    "output": "dbReady, dbName, dbError, rlReady và rlVersion.",
     "error": "Thiếu mô hình thì tắt lựa chọn RL. Mất kết nối lưu trữ vẫn có thể xếp lịch và xuất CSV.",
     "files": [
       "src/frontend/src/hooks/useExam.ts",
       "src/backend/src/controllers/session.controller.ts",
       "src/backend/src/services/session.service.ts",
       "src/backend/src/infra/mongo.ts",
+      "src/backend/src/schemas/history.ts",
       "src/backend/src/services/solver.service.ts",
       "src/frontend/src/services/api.ts",
-      "src/rl/src/registry.ts"
+      "src/rl/src/registry.ts",
+      "src/shared/contracts.ts"
     ],
-    "call": "useExam → api.init → SessionService.init → loadRegistry",
-    "example": "dbReady cho biết có thể dùng lịch sử. rlReady cho biết có thể bật RL. Cả hai cùng đúng vẫn cần người dùng chọn bật RL.",
+    "call": "useExam → api.init → SessionService.init → MongoStore.connect / loadRegistry",
+    "example": "Ở máy cục bộ, dbName là exam_timetabling. dbReady cho biết có thể dùng lịch sử. rlReady cho biết có thể bật RL.",
     "chapter": "08-1",
     "signal": "POST /api/init"
   },
@@ -654,7 +681,7 @@ body.immersive .top { display: none }
     "title": "Đọc tệp nếu có",
     "subtitle": "CSV hoặc đồ thị DIMACS",
     "input": "Nội dung tệp đã chọn. Bước này dành cho người dùng nhập tệp.",
-    "process": "useSources chuẩn bị tệp, gọi POST /api/intake/parse. Bộ nhập liệu TypeScript nhận diện cột, ánh xạ đỉnh đồ thị và kiểm tra tham chiếu.",
+    "process": "Nếu chọn tệp, useSources gọi POST /api/intake/parse. Bộ nhập liệu nhận diện cột và kiểm tra mã tham chiếu. Nhập tay hoặc dùng mẫu thì đi thẳng đến 06.",
     "output": "Các dòng môn, ca và phòng được đưa về biểu mẫu.",
     "error": "Lỗi định dạng trả về nguồn, dòng và trường cần sửa.",
     "files": [
@@ -797,10 +824,10 @@ body.immersive .top { display: none }
   },
   {
     "id": "12",
-    "title": "Bắt đầu xếp lịch",
+    "title": "Bắt đầu xếp lịch tự động",
     "subtitle": "Nút chạy gọi run()",
     "input": "Người dùng chọn “Bắt đầu xếp lịch tự động” trên màn hình kiểm tra.",
-    "process": "Hàm run trong useExam kiểm tra seed, số lượt và thời gian. Cờ busy chặn gửi lặp khi đợt đang chạy.",
+    "process": "Nút trong Layout gọi run() của useExam. Hook kiểm tra seed, giới hạn 240 lượt, thời gian và trọng số. Cờ busy chặn bấm lặp.",
     "output": "Thanh tiến độ bắt đầu từ 0 trên tổng số lượt.",
     "error": "Nếu cấu hình sai, hiển thị thông báo trước khi chạy.",
     "files": [
@@ -836,7 +863,7 @@ body.immersive .top { display: none }
     "title": "Nhận yêu cầu HTTP",
     "subtitle": "Express kiểm tra nguồn",
     "input": "POST /api/solve/stream.",
-    "process": "Express nhận kết nối cục bộ. LocalMiddleware kiểm tra Host và Origin. Bộ đọc JSON chuyển nội dung thành đối tượng. ResponsePolicy gắn mã yêu cầu.",
+    "process": "NestJS chạy LocalMiddleware để kiểm tra Host và Origin. Express đọc JSON, sau đó ResponsePolicy gắn mã yêu cầu. Mã đợt được tạo riêng ở 17.",
     "output": "Yêu cầu hợp lệ được chuyển đến API xếp lịch.",
     "error": "Nguồn không được phép nhận HTTP 403 trước khi gọi bộ giải.",
     "files": [
@@ -844,7 +871,8 @@ body.immersive .top { display: none }
       "src/backend/src/middleware/local.ts",
       "src/backend/app/app.module.ts",
       "src/backend/src/history.module.ts",
-      "src/backend/src/scheduling.module.ts"
+      "src/backend/src/scheduling.module.ts",
+      "src/backend/src/middleware/response.interceptor.ts"
     ],
     "call": "LocalMiddleware.use → JSON parser → ResponsePolicy",
     "example": "Máy chủ kiểm tra Host và Origin trước khi đọc JSON. Mã X-Request-Id giúp nhận ra yêu cầu HTTP này. Mã đợt xếp lịch được tạo riêng ở bước 17.",
@@ -856,7 +884,7 @@ body.immersive .top { display: none }
     "title": "Kiểm tra cấu trúc",
     "subtitle": "DTO và ValidationPipe",
     "input": "Đường dẫn xếp lịch và hai đối tượng dữ liệu.",
-    "process": "ValidationPipe kiểm tra cấu trúc của SolveDto. Controller kiểm tra giới hạn 240 lượt, mở phản hồi NDJSON rồi gọi dịch vụ xếp lịch.",
+    "process": "ValidationPipe kiểm tra SolveDto. SchedulingController.stream kiểm tra giới hạn số lượt trước khi mở phản hồi HTTP 200 dạng NDJSON.",
     "output": "SolverService.solve bắt đầu xử lý đợt.",
     "error": "Sai định dạng nhận HTTP 400. Sau khi mở luồng, lỗi nghiệp vụ được trả qua sự kiện error.",
     "files": [
@@ -892,7 +920,7 @@ body.immersive .top { display: none }
     "title": "Tạo mã và bản chụp",
     "subtitle": "Chốt dữ liệu cho một đợt",
     "input": "Danh mục đã chuẩn hóa và cấu hình.",
-    "process": "Tạo UUID và bản chụp dữ liệu cho một lần chạy. Bổ sung các giá trị mặc định còn thiếu từ DEFAULT_CONFIG.",
+    "process": "Tạo mã đợt từ UUID bỏ dấu gạch ngang. Gộp cấu hình với DEFAULT_CONFIG và tạo snapshot chứa semesterId bằng mã đợt, catalogVersion bằng 1 và bộ trọng số.",
     "output": "Dữ liệu cho bộ giải gồm snapshot và config.",
     "error": "Mã này dùng để đối chiếu lần lưu. Đây không phải mã học kỳ do người dùng chọn.",
     "files": [
@@ -923,11 +951,11 @@ body.immersive .top { display: none }
   },
   {
     "id": "19",
-    "title": "Tách hai nhánh",
+    "title": "Giải và nhận tiến độ",
     "subtitle": "Gửi đầu vào, đọc sự kiện",
     "input": "Chuỗi JSON UTF-8 của một đợt.",
-    "process": "NestJS gửi một bản JSON vào stdin rồi đóng đầu ghi. Bộ giải TypeScript bắt đầu giải ở W1. NestJS đọc các dòng đầu ra từ bước 20 ngay khi có dữ liệu.",
-    "output": "Tiến độ đi qua 20–28. Khi W16 gửi kết quả cuối, React có thể hiển thị lịch ở 29.",
+    "process": "NestJS ghi snapshot và config vào stdin của tiến trình con rồi đóng đầu ghi. solve.ts xử lý ở nhánh A. Nhánh B đọc stdout ngay khi có dòng mới.",
+    "output": "Tiến độ được chuyển ngay về React. Khi có kết quả, NestJS thử lưu ở W14–W16 rồi mới gửi sự kiện cuối.",
     "error": "Nếu tiến trình đóng sớm mà thiếu kết quả, báo lỗi cho cửa sổ.",
     "files": [
       "src/backend/src/infra/worker.ts",
@@ -986,7 +1014,7 @@ body.immersive .top { display: none }
       "src/solver/src/graph/bounds.ts",
       "src/solver/src/rooms/capacity.ts"
     ],
-    "call": "capacity → prepare → precheck",
+    "call": "prepare → capacity → precheck",
     "example": "Mỗi ca có 6 giám thị, cần 2 người mỗi phòng. Vì vậy chỉ mở tối đa 3 phòng. Nếu ép cả Toán và Web vào C1 thì dừng ngay tại đây.",
     "chapter": "03-4"
   },
@@ -995,7 +1023,7 @@ body.immersive .top { display: none }
     "title": "Chia lượt thử",
     "subtitle": "2 thuật toán × 2 seed",
     "input": "Danh sách thuật toán, seed và cờ bật RL.",
-    "process": "Nạp chính sách một lần khi cần. Ghép thuật toán với seed và chạy song song theo solver_threads, mặc định hai lượt.",
+    "process": "runBatch ghép thuật toán với seed. Nếu bật RL, nạp mô hình một lần cho cả đợt. Mỗi Worker nhận một lượt, mặc định tối đa hai lượt chạy đồng thời.",
     "output": "Mỗi lượt có đồng hồ riêng, dùng chung dữ liệu đồ thị chỉ đọc.",
     "error": "Một lượt bị lỗi được ghi nhận riêng để các lượt còn lại tiếp tục.",
     "files": [
@@ -1006,7 +1034,7 @@ body.immersive .top { display: none }
       "src/backend/src/infra/settings.ts",
       "src/rl/src/registry.ts"
     ],
-    "call": "runBatch → Worker → postMessage",
+    "call": "runBatch → loadPolicy nếu bật RL → new Worker → postMessage",
     "example": "Có 4 lượt trong một đợt. Cấu hình cho phép chạy tối đa 2 lượt cùng lúc. Mỗi lượt có ngân sách 20 giây riêng. Hai seed có thể cho cùng lịch.",
     "chapter": "07-2"
   },
@@ -1023,7 +1051,8 @@ body.immersive .top { display: none }
       "src/solver/src/algorithms/greedy.ts",
       "src/solver/src/algorithms/population.ts",
       "src/solver/src/algorithms/local-search.ts",
-      "src/solver/src/algorithms/random.ts"
+      "src/solver/src/algorithms/random.ts",
+      "src/solver/src/worker.ts"
     ],
     "call": "worker.ts → solve → construct / improve / population",
     "example": "DSATUR ưu tiên môn có nhiều ca khác nhau đã bị các môn xung đột chiếm. WP xếp trước những môn có nhiều môn xung đột nhất.",
@@ -1066,16 +1095,17 @@ body.immersive .top { display: none }
     "title": "Kiểm định lịch gốc",
     "subtitle": "Chấm điểm sau khi kiểm tra",
     "input": "Danh sách môn, ca và phòng đã chọn.",
-    "process": "verify kiểm tra toàn lịch. weighted cộng điểm liền ca, cùng ngày, phòng thêm và tòa thêm với mặc định 3, 1, 5, 2.",
+    "process": "verify kiểm tra ràng buộc. Hàm weighted dùng bộ trọng số của đợt, mặc định là 3, 1, 5, 2. Worker gửi lịch gốc và thời điểm bắt đầu về solve.ts.",
     "output": "Lịch gốc hợp lệ và baselinePenalty.",
     "error": "Lịch sai ràng buộc không được chuyển cho RL.",
     "files": [
       "src/solver/src/validation/verify.ts",
       "src/solver/src/scoring/penalty.ts",
       "src/solver/src/algorithms/registry.ts",
-      "src/solver/tests/unit/parity.spec.ts"
+      "src/solver/tests/unit/parity.spec.ts",
+      "src/solver/src/worker.ts"
     ],
-    "call": "verify → breakdown → weighted",
+    "call": "solve → assess → verify → breakdown → weighted",
     "example": "DSATUR với seed 17 dùng 3 ca. Có 19 lượt sinh viên trên các cặp môn thi liền ca cùng ngày và 1 phòng thêm. Điểm gốc là 3 × 19 + 19 + 5 = 81.",
     "chapter": "03-5",
     "signal": "P = 3 × 19 + 1 × 19 + 5 × 1 + 2 × 0 = 81"
@@ -1085,15 +1115,15 @@ body.immersive .top { display: none }
     "title": "Có bật Deep RL?",
     "subtitle": "Tùy chọn, mặc định tắt",
     "input": "Lịch gốc, điểm, phiên bản mô hình và thời gian còn lại.",
-    "process": "Chỉ thử khi người dùng bật RL, điểm dương, đủ ca, mô hình đã xác minh và còn giờ.",
-    "output": "Bắt đầu tinh chỉnh hoặc giữ nguyên lịch gốc.",
+    "process": "solve.ts gọi optimize sau khi worker gửi lịch gốc. Nếu RL tắt, mô hình chưa sẵn sàng, hết giờ hoặc không thể giảm điểm, giữ kết quả gốc và đi tới W13.",
+    "output": "Đủ điều kiện thì tạo ScheduleEnv ở W10. Khi xếp lịch chỉ dùng trọng số đã học.",
     "error": "Thiếu trọng số hoặc sai SHA-256 thì bỏ qua suy luận.",
     "files": [
-      "src/solver/src/worker.ts",
       "src/solver/src/rl_policy/optimize.ts",
+      "src/solver/src/solve.ts",
       "config/registry/model-manifest.json"
     ],
-    "call": "runBatch → optimize → ScheduleEnv",
+    "call": "runBatch → worker.on(message) → optimize → ScheduleEnv",
     "example": "Nếu tắt RL, chuyển thẳng đến W13 với lịch gốc 81 điểm. Nếu đã bật và mô hình sẵn sàng, tiếp tục W10 khi còn thời gian và có thể giảm điểm.",
     "chapter": "09-2"
   },
@@ -1120,7 +1150,7 @@ body.immersive .top { display: none }
     "title": "Chọn bằng DQN",
     "subtitle": "TensorFlow.js · Node.js",
     "input": "Các đặc trưng, mặt nạ và trọng số đã nạp.",
-    "process": "Mạng TensorFlow.js nhận ma trận 25 × 9 và mặt nạ. Tác nhân chọn hành động hợp lệ có điểm Q cao nhất. Môi trường cập nhật lịch.",
+    "process": "Mạng AttentionDqn nhận 25 hàng, mỗi hàng 9 đặc trưng, cùng mặt nạ. Mô hình chọn hành động hợp lệ có Q cao nhất. Nếu chỉ còn hành động dừng, kết thúc ngay.",
     "output": "Phương án đề xuất cùng điểm và số bước RL.",
     "error": "Hết giờ hoặc suy luận lỗi thì giữ lịch ban đầu.",
     "files": [
@@ -1138,14 +1168,14 @@ body.immersive .top { display: none }
     "title": "Chấm lại đề xuất",
     "subtitle": "Chỉ nhận lịch tốt hơn",
     "input": "Đề xuất tốt nhất và lịch gốc.",
-    "process": "Kiểm định lại phương án tốt nhất bằng dữ liệu gốc và tính lại điểm. Chỉ thay lịch khi hợp lệ, còn thời gian và điểm giảm.",
+    "process": "assess kiểm định lịch tốt nhất trên dữ liệu gốc. Chỉ nhận đề xuất khi hợp lệ, còn thời gian và điểm phạt thấp hơn. Nếu không, giữ lịch gốc.",
     "output": "RL_APPLIED hoặc BASELINE_KEPT cùng lý do.",
     "error": "Nếu đề xuất sai, bằng điểm hoặc vượt thời gian, dùng lại lịch gốc.",
     "files": [
-      "src/solver/src/worker.ts",
+      "src/solver/src/rl_policy/optimize.ts",
+      "src/solver/src/solve.ts",
       "src/solver/src/validation/verify.ts",
-      "src/solver/src/scoring/penalty.ts",
-      "src/solver/src/rl_policy/optimize.ts"
+      "src/solver/src/scoring/penalty.ts"
     ],
     "call": "optimize → assess → verify",
     "example": "AI301 chuyển C1 → C3, DB202 chuyển C1 → C4. Các cặp môn chung sinh viên không còn thi cùng ngày. Toán vẫn cần thêm 1 phòng, còn 5 điểm.",
@@ -1157,14 +1187,14 @@ body.immersive .top { display: none }
     "title": "Xếp hạng kết quả",
     "subtitle": "Ưu tiên lịch hợp lệ, ít ca",
     "input": "Các lượt kết thúc theo thứ tự thực tế.",
-    "process": "Phát progress sau mỗi lượt. Khi đủ lượt, ưu tiên thành công, ít ca, điểm thấp, thời gian ngắn, rồi tên thuật toán và seed.",
-    "output": "Tiến trình con ghi result ra stdout.",
+    "process": "Bộ giải báo tiến độ sau từng lượt. Khi đủ lượt, rank ưu tiên lịch hợp lệ, ít ca, điểm thấp, thời gian ngắn, sau đó đến mã thuật toán và seed.",
+    "output": "solve.ts ghi result ra stdout. Bước 20 đọc các lượt đã xếp hạng để NestJS lập gói lưu ở W14.",
     "error": "Nếu tất cả thất bại, tổng hợp lý do để người dùng điều chỉnh.",
     "files": [
       "src/solver/src/solve.ts",
       "src/backend/src/services/solver.service.ts"
     ],
-    "call": "Promise.all → rank → emit(\"result\")",
+    "call": "runBatch → progress → runs.sort(rank) → send → emit",
     "example": "Cả 4 lượt mẫu thành công. Ưu tiên ít ca rồi mới xét điểm phạt, thời gian, thuật toán và seed. Bộ giải TypeScript gửi kết quả sơ bộ cho NestJS, chưa có xác nhận lưu.",
     "chapter": "10-2"
   },
@@ -1173,7 +1203,7 @@ body.immersive .top { display: none }
     "title": "Kiểm tra gói lưu",
     "subtitle": "Đối chiếu từng lượt",
     "input": "Máy chủ nhận kết quả từ tiến trình con.",
-    "process": "HistoryService đối chiếu trạng thái, số lượt và từng cặp thuật toán với seed. Repository tính SHA-256 để chống lưu trùng.",
+    "process": "SolverService chờ tiến trình con kết thúc, đặt trạng thái đợt và lập gói lưu. HistoryService đối chiếu số lượt, thuật toán và seed. Repository tính SHA-256 để chống lưu trùng.",
     "output": "Gói lưu cho MongoDB.",
     "error": "Nếu mã đã dùng với nội dung khác, từ chối ghi đè.",
     "files": [
@@ -1192,7 +1222,7 @@ body.immersive .top { display: none }
     "title": "Ghi vào MongoDB",
     "subtitle": "Giao dịch Mongoose",
     "input": "Gói dữ liệu cùng danh sách lượt đã sắp.",
-    "process": "HistoryRepository dùng giao dịch Mongoose để ghi native_history và từng native_runs. Khi một thao tác lỗi, giao dịch hoàn tác.",
+    "process": "HistoryRepository ghi đợt vào native_history và các lượt vào native_runs trong cùng giao dịch. Mỗi lượt có batchId bằng mã đợt và ordinal bắt đầu từ 0.",
     "output": "Xác nhận giao dịch hoặc thông báo chưa lưu.",
     "error": "Nếu thao tác trong giao dịch thất bại, không giữ lại đợt ghi dở.",
     "files": [
@@ -1210,8 +1240,8 @@ body.immersive .top { display: none }
     "title": "Trả kết quả cuối",
     "subtitle": "Thêm trạng thái lưu",
     "input": "Kết quả xếp lịch và kết quả ghi dữ liệu.",
-    "process": "NestJS trả result kèm saved, saveError và pendingSave. Nếu người dùng thử lưu lại, HistoryService kiểm tra từng lịch, số ca và điểm trước khi ghi MongoDB.",
-    "output": "Sự kiện result đến bước 21. React đọc kết quả ở bước 28 rồi hiển thị lịch ở bước 29.",
+    "process": "NestJS phát result kèm saved. Nếu lưu lỗi, React giữ pendingSave để gửi lại qua POST /api/storage/retry-save. Lần thử lại kiểm tra lịch, số ca và điểm.",
+    "output": "Bước 21 gửi kết quả cuối trên cùng phản hồi HTTP. React kiểm tra trạng thái lưu ở 28 và chọn màn hình ở 29.",
     "error": "Mất MongoDB vẫn có thể xuất CSV. Cần lưu lại trước khi đóng cửa sổ.",
     "files": [
       "src/backend/src/services/solver.service.ts",
@@ -1233,8 +1263,8 @@ body.immersive .top { display: none }
     "title": "Đọc từng sự kiện",
     "subtitle": "Theo dõi stdout",
     "input": "stdout của solve.ts trong khi các lượt chạy.",
-    "process": "SolverService phát ngay các sự kiện progress, giữ kết quả để lưu và phân biệt lỗi với lệnh dừng.",
-    "output": "Sự kiện tiến độ chuyển tới 21. Các lượt đã xếp hạng đi tới W14 trước khi trả kết quả cuối.",
+    "process": "SolverService đọc từng dòng stdout. progress đi thẳng tới 21. Với result, NestJS chờ tiến trình kết thúc và chuyển các lượt sang W14. Lỗi giải được báo riêng.",
+    "output": "Các dòng tiến độ đến React trong khi bộ giải còn chạy. Kết quả cuối được gửi sau khi thử lưu.",
     "error": "Nếu lỗi dữ liệu, giữ thông tin dòng và trường do bộ giải cung cấp.",
     "files": [
       "src/backend/src/services/solver.service.ts",
@@ -1250,10 +1280,10 @@ body.immersive .top { display: none }
     "id": "21",
     "title": "Gửi sự kiện về React",
     "subtitle": "Mỗi dòng một sự kiện",
-    "input": "Tiến độ (progress) từ bước 20 hoặc kết quả cuối (result) từ W16.",
-    "process": "Controller duyệt từng sự kiện. Express ghi một dòng NDJSON và chờ drain nếu vùng đệm gửi đã đầy.",
+    "input": "Sự kiện progress, error hoặc result đã kèm trạng thái lưu.",
+    "process": "SchedulingController.stream ghi từng sự kiện thành một dòng JSON, chờ drain nếu bộ đệm đầy. Bước 22 chỉ xảy ra nếu người dùng gửi lệnh dừng.",
     "output": "Bước 23 truyền từng dòng qua cùng kết nối HTTP. React có thể cập nhật tiến độ khi bộ giải TypeScript còn đang tính.",
-    "error": "Nếu cửa sổ mất kết nối, máy chủ có thể vẫn chạy và ghi lịch. Kiểm tra Lịch sử trước khi gửi một đợt khác.",
+    "error": "Nếu cửa sổ mất kết nối, máy chủ có thể vẫn chạy và ghi lịch. Kiểm tra Lịch sử đã lưu trước khi gửi một đợt khác.",
     "files": [
       "src/backend/src/controllers/scheduling.controller.ts",
       "src/backend/src/services/solver.service.ts"
@@ -1268,8 +1298,8 @@ body.immersive .top { display: none }
     "title": "Dừng nếu cần",
     "subtitle": "Nút Dừng hoặc phím Esc",
     "input": "Người dùng có thể bấm Dừng xếp lịch hoặc Esc.",
-    "process": "POST /api/solve/cancel đặt cờ và dừng tiến trình con nếu còn chạy. Nếu không hủy, hệ thống tiếp tục đọc.",
-    "output": "Đợt đã dừng có trạng thái CANCELLED và danh sách lượt trống.",
+    "process": "Đây là yêu cầu POST /api/solve/cancel riêng. SolverService đặt cờ và dừng tiến trình con nếu nó còn chạy. Cửa sổ tiếp tục nhận kết quả qua luồng ở 13.",
+    "output": "Khi hủy kịp, NestJS thử lưu trạng thái CANCELLED với danh sách lượt rỗng. Nếu đã xong, giữ kết quả thực tế.",
     "error": "Đợt đã kết thúc trước lệnh dừng có thể đã bước vào giai đoạn lưu.",
     "files": [
       "src/backend/src/services/solver.service.ts",
@@ -1278,7 +1308,7 @@ body.immersive .top { display: none }
       "src/frontend/src/hooks/useExam.ts",
       "src/frontend/src/services/api.ts"
     ],
-    "call": "cancel → api.cancel → SolverService.cancel",
+    "call": "api.cancel → SchedulingController.cancel → SolverService.cancel → proc.kill",
     "example": "Đây là thao tác tùy chọn. Khi hủy thành công lúc đang giải, tiến trình bị dừng và đợt mang trạng thái CANCELLED với danh sách lượt rỗng.",
     "chapter": "07-7",
     "signal": "POST /api/solve/cancel"
@@ -1334,11 +1364,27 @@ body.immersive .top { display: none }
   },
   {
     "id": "26",
+    "title": "Phân loại sự kiện",
+    "subtitle": "progress, error hoặc result",
+    "input": "Một dòng JSON hoàn chỉnh đã được đọc.",
+    "process": "useExam.run xét event.type. progress cập nhật tiến độ ở 27, result chuyển tới 28, còn error được chuyển thành ApiError để hiển thị nguyên nhân.",
+    "output": "React chọn cách xử lý theo loại sự kiện.",
+    "error": "Khi bị hủy, người dùng có thể chỉnh cấu hình và thử lại.",
+    "files": [
+      "src/frontend/src/hooks/useExam.ts",
+      "src/frontend/src/entities/store.ts"
+    ],
+    "call": "readEvents → useExam.run → event.type",
+    "example": "Với progress, giao diện tiếp tục đọc. Với error, hiển thị nguyên nhân, chẳng hạn ép Toán và Web vào cùng ca. Với result, kiểm tra từng lượt.",
+    "chapter": "07-7"
+  },
+  {
+    "id": "27",
     "title": "Hiện tiến độ",
     "subtitle": "Cập nhật Zustand",
     "input": "progress gồm finished, total và message.",
-    "process": "useExam cập nhật progress trong Zustand. React dựng thanh tiến độ và số lượt đã hoàn tất.",
-    "output": "Ví dụ 3 trong 4 lượt tương ứng 75%.",
+    "process": "useExam cập nhật progress trong Zustand. Review hiển thị bộ đếm rồi tiếp tục chờ sự kiện mới. Khi đủ lượt vẫn phải đợi result.",
+    "output": "3/4 nghĩa là đã xử lý 75% số lượt. Bộ đếm bao gồm cả lượt thất bại hoặc hết giờ.",
     "error": "Tính cả lượt không tìm được lịch khi đếm số lượt đã xử lý.",
     "files": [
       "src/frontend/src/hooks/useExam.ts",
@@ -1350,29 +1396,13 @@ body.immersive .top { display: none }
     "chapter": "06-4"
   },
   {
-    "id": "27",
-    "title": "Phân loại sự kiện",
-    "subtitle": "progress, error hoặc result",
-    "input": "Các giá trị type từ luồng.",
-    "process": "progress tiếp tục chờ. error hiển thị thông báo. result chuyển dữ liệu sang bước xử lý kết quả.",
-    "output": "Cửa sổ giữ được dữ liệu nhập và trạng thái chạy.",
-    "error": "Khi bị hủy, người dùng có thể chỉnh cấu hình và thử lại.",
-    "files": [
-      "src/frontend/src/hooks/useExam.ts",
-      "src/frontend/src/entities/store.ts"
-    ],
-    "call": "readEvents → event.type → update hoặc report",
-    "example": "Với progress, giao diện tiếp tục đọc. Với error, hiển thị nguyên nhân, chẳng hạn ép Toán và Web vào cùng ca. Với result, kiểm tra từng lượt.",
-    "chapter": "07-7"
-  },
-  {
     "id": "28",
-    "title": "Đợi xác nhận cuối",
+    "title": "Đọc kết quả cuối",
     "subtitle": "Nhận result từ W16",
     "input": "Máy chủ hoàn thành hoặc đã thử lưu lịch sử.",
-    "process": "Cửa sổ nhận sự kiện cuối qua chính kết nối ở bước 13. Không cần gọi lặp API để hỏi trạng thái.",
-    "output": "Mã đợt, danh sách lượt, trạng thái lưu và gói chờ lưu nếu có.",
-    "error": "Khi mất luồng, kiểm tra Lịch sử trước khi chạy lại.",
+    "process": "React nhận result qua kết nối ở 13. status mô tả đợt, saved cho biết đã lưu hay chưa. Nếu có pendingSave, giữ gói đó trong bộ nhớ để thử lại.",
+    "output": "Dữ liệu đợt và kết quả từng lượt đã sẵn sàng để hiển thị. Khi saved bằng true, React làm mới lịch sử.",
+    "error": "Khi mất luồng, kiểm tra Lịch sử đã lưu trước khi chạy lại.",
     "files": [
       "src/frontend/src/hooks/useExam.ts",
       "src/backend/src/services/solver.service.ts"
@@ -1387,7 +1417,7 @@ body.immersive .top { display: none }
     "title": "Hiển thị lịch hợp lệ",
     "subtitle": "Chọn lượt đầu tiên",
     "input": "result chứa runs, status, saved và pendingSave.",
-    "process": "Hook giữ gói chờ lưu nếu có, cập nhật batch và chọn lượt hợp lệ đầu tiên. React dựng lại giao diện theo trạng thái mới.",
+    "process": "useExam ghép dữ liệu đã gửi với runs và status. Có lượt hợp lệ thì mở Results và chọn lịch đầu tiên. Đợt đã dừng hoặc không có lịch thì trở lại Review.",
     "output": "Trang kết quả hoặc thông báo chưa tìm được lịch.",
     "error": "Có thể lưu lại bằng POST /api/storage/retry-save trước khi đóng cửa sổ.",
     "files": [
@@ -1443,12 +1473,12 @@ body.immersive .top { display: none }
   },
   {
     "id": "32",
-    "title": "Mở lại lịch đã lưu",
+    "title": "Tra cứu từng đợt",
     "subtitle": "Tra cứu bằng mã đợt",
-    "input": "Người dùng mở Lịch sử hoặc chọn một lịch gần đây ở Tổng quan.",
-    "process": "useHistory gọi GET /api/history/{id} để đọc dữ liệu, cấu hình và các lượt đã lưu. React mở lịch và giữ bản nháp riêng.",
-    "output": "Lịch cũ mở được mà không phải chạy lại bộ giải.",
-    "error": "Bản ghi có tiền tố legacy chỉ cho xem. Lệnh xóa đợt mới được xác nhận trong giao diện.",
+    "input": "Người dùng mở Lịch sử đã lưu hoặc chọn một lịch gần đây ở Tổng quan.",
+    "process": "GET /api/history liệt kê các đợt. Khi chọn Dữ liệu hoặc Xem lịch, useHistory gọi GET /api/history/{id}. NestJS đọc đợt và xác minh các lượt theo batchId và ordinal.",
+    "output": "Dữ liệu mở cả đợt đã dừng. Xem lịch cần ít nhất một lượt hợp lệ. Bản nháp đang soạn vẫn được giữ.",
+    "error": "Máy chủ trả 404 khi thiếu đợt và 409 khi các lượt không khớp. Giao dịch xóa bị hủy nếu thiếu lượt hoặc sai liên kết.",
     "files": [
       "src/frontend/src/hooks/useHistory.ts",
       "src/frontend/src/screens/History.tsx",
@@ -1456,11 +1486,13 @@ body.immersive .top { display: none }
       "src/backend/src/services/history.service.ts",
       "src/backend/src/repositories/history.repository.ts",
       "src/backend/src/history.module.ts",
-      "src/frontend/src/services/api.ts"
+      "src/frontend/src/services/api.ts",
+      "src/backend/src/schemas/history.ts",
+      "src/shared/contracts.ts"
     ],
-    "call": "useHistory.open → api.load → HistoryService → HistoryRepository",
-    "example": "Lần sau bạn có thể mở lịch trực tiếp từ Tổng quan hoặc Lịch sử mà không cần xuất CSV trước. MongoDB trả dữ liệu về qua NestJS. Bộ giải TypeScript không phải giải lại.",
-    "chapter": "10-4",
+    "call": "useHistory.inspect / open → api.load → HistoryService → HistoryRepository",
+    "example": "Vào Lịch sử đã lưu → Dữ liệu và chép mã đợt. Trong Compass, tìm native_history._id và native_runs.batchId bằng mã đó. Bộ mẫu chạy đủ bốn lượt có ordinal từ 0 đến 3.",
+    "chapter": "08-4",
     "signal": "GET /api/history  →  GET /api/history/{id}"
   }
 ];
@@ -1484,6 +1516,7 @@ body.immersive .top { display: none }
   "config/registry/model-manifest.json",
   "config/training.json",
   "docs/README.MD",
+  "docs/REPORT.docx",
   "docs/REPORT.html",
   "docs/REPORT.md",
   "docs/legacy/README.MD",
@@ -1504,6 +1537,7 @@ body.immersive .top { display: none }
   "src/backend/app/app.module.ts",
   "src/backend/app/launcher.ts",
   "src/backend/app/main.ts",
+  "src/backend/app/window.ts",
   "src/backend/src/README.MD",
   "src/backend/src/controllers/README.MD",
   "src/backend/src/controllers/history.controller.ts",
@@ -1537,8 +1571,10 @@ body.immersive .top { display: none }
   "src/backend/tests/unit/README.MD",
   "src/backend/tests/unit/backend.spec.ts",
   "src/backend/tsconfig.json",
+  "src/backend/tsconfig.test.json",
   "src/frontend/README.MD",
   "src/frontend/assets/ExamDesk.ico",
+  "src/frontend/assets/ExamDesk.svg",
   "src/frontend/assets/Lucide-LICENSE.txt",
   "src/frontend/assets/README.MD",
   "src/frontend/assets/calendar.svg",
@@ -1673,6 +1709,7 @@ body.immersive .top { display: none }
   "config/registry/model-manifest.json": "Chỉ ra phiên bản được duyệt, kiến trúc, mã băm SHA-256, tập học được chọn và kết quả VAL.",
   "config/training.json": "Đặt seed, số tập học, cỡ nhóm mẫu, tốc độ học, hệ số chiết khấu và lịch đánh giá.",
   "docs/README.MD": "Chức năng và cấu trúc của docs.",
+  "docs/REPORT.docx": "Báo cáo Word khổ A4, chữ đen trên nền trắng, có mục lục và phụ lục tra cứu.",
   "docs/REPORT.html": "Trình bày báo cáo kỹ thuật dưới dạng trang HTML.",
   "docs/REPORT.md": "Chứa nội dung báo cáo kỹ thuật dạng Markdown.",
   "docs/legacy/README.MD": "Chức năng và cấu trúc của docs/legacy.",
@@ -1691,8 +1728,9 @@ body.immersive .top { display: none }
   "src/backend/README.MD": "Chức năng và cấu trúc của src/backend.",
   "src/backend/app/README.MD": "Chức năng và cấu trúc của src/backend/app.",
   "src/backend/app/app.module.ts": "Ghép hai module nghiệp vụ và đăng ký controller phiên, bộ lọc lỗi, interceptor và ValidationPipe.",
-  "src/backend/app/launcher.ts": "Kiểm tra phiên hiện tại bằng PID và heartbeat. Tìm cổng, chạy tiến trình máy chủ và mở cửa sổ hoặc in URL.",
-  "src/backend/app/main.ts": "Tạo NestJS trên Express, cấu hình middleware, JSON, Swagger và tệp tĩnh. Theo dõi điều kiện dừng phiên.",
+  "src/backend/app/launcher.ts": "Kiểm tra phiên bằng PID và heartbeat. Mở lại cửa sổ của phiên cũ hoặc chọn cổng và khởi động máy chủ. In URL khi chạy với --no-browser.",
+  "src/backend/app/main.ts": "Tạo NestJS trên Express, cấu hình middleware, JSON, Swagger và tệp tĩnh. Mở cửa sổ sau khi máy chủ lắng nghe nếu chạy ở chế độ ứng dụng. Theo dõi điều kiện dừng phiên.",
+  "src/backend/app/window.ts": "Mở cửa sổ ExamDesk. Trên Windows, Koffi chọn biểu tượng theo DPI cho đúng tiến trình Edge hoặc Chrome. Nếu thiếu Koffi, trình duyệt dùng logo SVG.",
   "src/backend/src/README.MD": "Chức năng và cấu trúc của src/backend/src.",
   "src/backend/src/controllers/README.MD": "Chức năng và cấu trúc của src/backend/src/controllers.",
   "src/backend/src/controllers/history.controller.ts": "Danh sách lịch sử, mở đợt, xóa đợt và thử lưu lại.",
@@ -1702,32 +1740,34 @@ body.immersive .top { display: none }
   "src/backend/src/dto/requests.ts": "Định nghĩa các DTO nhập tệp, kiểm tra bảng, xếp lịch, lưu lại và xuất CSV. Các lớp bên trong mô tả danh mục và cấu hình.",
   "src/backend/src/history.module.ts": "Ghép HistoryController, HistoryService, HistoryRepository và MongoStore.",
   "src/backend/src/infra/README.MD": "Chức năng và cấu trúc của src/backend/src/infra.",
-  "src/backend/src/infra/mongo.ts": "Chọn kết nối ngoài hoặc khởi động MongoDB cục bộ, kiểm tra thư mục dữ liệu và replica set, đóng tiến trình do ứng dụng quản lý.",
+  "src/backend/src/infra/mongo.ts": "Chọn kho ngoài hoặc MongoDB cục bộ, kiểm tra replica set, khởi tạo hai bộ sưu tập và đóng tiến trình do ứng dụng quản lý.",
   "src/backend/src/infra/settings.ts": "Đọc config.yaml, biến môi trường, đường dẫn bản build và thư mục dữ liệu.",
   "src/backend/src/infra/worker.ts": "Mở tiến trình Node.js để nhập dữ liệu, giải hoặc kiểm tra lại lịch. Truyền JSON và chuyển kết quả về NestJS.",
   "src/backend/src/middleware/README.MD": "Chức năng và cấu trúc của src/backend/src/middleware.",
-  "src/backend/src/middleware/local.ts": "Chứa LocalMiddleware, HistoryGuard và bộ lọc lỗi ApiErrors.",
+  "src/backend/src/middleware/local.ts": "LocalMiddleware kiểm tra yêu cầu cục bộ. ApiErrors chuẩn hóa phản hồi lỗi.",
   "src/backend/src/middleware/response.interceptor.ts": "ResponsePolicy gắn mã yêu cầu và tiêu đề X-Content-Type-Options cho phản hồi.",
   "src/backend/src/repositories/README.MD": "Chức năng và cấu trúc của src/backend/src/repositories.",
-  "src/backend/src/repositories/history.repository.ts": "list() liệt kê, save() ghi, load() đọc, remove() xóa. digest() tính mã băm để kiểm tra lần lưu lại.",
+  "src/backend/src/repositories/history.repository.ts": "Lưu mỗi đợt cùng các lượt trong một giao dịch. Sắp lịch sử mới nhất trước, kiểm tra số lượt, mã đợt và thứ tự khi mở, lưu lại hoặc xóa.",
   "src/backend/src/scheduling.module.ts": "Ghép SchedulingController, CatalogService và SolverService. Nhập HistoryModule để lưu kết quả.",
   "src/backend/src/schemas/README.MD": "Chức năng và cấu trúc của src/backend/src/schemas.",
-  "src/backend/src/schemas/history.ts": "Khai báo RecordDoc, RunDoc, hai schema và hàm models(db) để lấy model Mongoose theo kết nối.",
+  "src/backend/src/schemas/history.ts": "Khai báo hai schema, tạo native_history và native_runs nếu thiếu. Chỉ mục duy nhất theo batchId và ordinal ngăn trùng thứ tự trong một đợt.",
   "src/backend/src/services/README.MD": "Chức năng và cấu trúc của src/backend/src/services.",
   "src/backend/src/services/catalog.service.ts": "Tạo dữ liệu mẫu, đối chiếu lịch rồi xuất CSV theo môn hoặc phòng.",
   "src/backend/src/services/history.service.ts": "Đối chiếu cấu hình, lượt và trạng thái. Khi nhận gói lưu lại từ React, kiểm tra lịch và điểm trước khi ghi.",
-  "src/backend/src/services/session.service.ts": "Theo dõi heartbeat, đóng cửa sổ, yêu cầu dừng và trạng thái sẵn sàng của MongoDB và RL.",
+  "src/backend/src/services/session.service.ts": "Trả tên kho, trạng thái MongoDB và RL. Theo dõi heartbeat, đóng cửa sổ và xử lý yêu cầu dừng.",
   "src/backend/src/services/solver.service.ts": "Điều phối nhập liệu và xếp lịch, chuyển tiến độ, hủy đợt và lưu kết quả qua dịch vụ lịch sử.",
   "src/backend/tests/README.MD": "Chức năng và cấu trúc của src/backend/tests.",
   "src/backend/tests/e2e/README.MD": "Chức năng và cấu trúc của src/backend/tests/e2e.",
   "src/backend/tests/e2e/api.spec.ts": "Kiểm tra tài liệu API, giới hạn đầu vào, truyền tiến độ, hủy đợt, phiên bản TensorFlow.js, lưu lại và xuất CSV.",
   "src/backend/tests/integration/README.MD": "Chức năng và cấu trúc của src/backend/tests/integration.",
-  "src/backend/tests/integration/mongo.spec.ts": "Thử lưu trùng, từ chối gói khác cùng mã, giữ nguyên bản ghi khi thiếu lượt và đọc lịch cũ.",
+  "src/backend/tests/integration/mongo.spec.ts": "Kiểm tra khởi tạo hai bộ sưu tập, lưu lại, đọc đúng đợt và hủy giao dịch khi thiếu lượt hoặc sai liên kết.",
   "src/backend/tests/unit/README.MD": "Chức năng và cấu trúc của src/backend/tests/unit.",
   "src/backend/tests/unit/backend.spec.ts": "Thử cổng không hợp lệ, đường dẫn dữ liệu đã ghim, mã băm gói lưu, số liệu mẫu và cách xử lý ô CSV.",
-  "src/backend/tsconfig.json": "Cấu hình TypeScript cho ứng dụng, phần dùng chung và Deep RL. Kết quả biên dịch nằm dưới dist/ ở gốc dự án.",
+  "src/backend/tsconfig.json": "Dùng NodeNext để biên dịch NestJS, bộ giải, nhập liệu, phần dùng chung và Deep RL vào dist/. TypeScript tự chọn cách tìm mô-đun theo NodeNext.",
+  "src/backend/tsconfig.test.json": "Kế thừa kiểm tra kiểu nghiêm ngặt của backend. Jest dùng CommonJS để chạy các bài thử TypeScript. Lệnh tsc kiểm tra cấu hình này không ghi tệp vào dist/.",
   "src/frontend/README.MD": "Chức năng và cấu trúc của src/frontend.",
-  "src/frontend/assets/ExamDesk.ico": "Biểu tượng cửa sổ khai báo trong index.html.",
+  "src/frontend/assets/ExamDesk.ico": "Biểu tượng thanh tiêu đề và thanh tác vụ Windows, gồm 16 kích thước từ 16 đến 256 px.",
+  "src/frontend/assets/ExamDesk.svg": "Logo dùng chung cho thanh bên React, tab trình duyệt, README, báo cáo và lưu đồ.",
   "src/frontend/assets/Lucide-LICENSE.txt": "Thông tin giấy phép của bộ biểu tượng Lucide.",
   "src/frontend/assets/README.MD": "Chức năng và cấu trúc của src/frontend/assets.",
   "src/frontend/assets/calendar.svg": "Hình lịch được màn hình tổng quan nhập trực tiếp.",
@@ -1752,11 +1792,11 @@ body.immersive .top { display: none }
   "src/frontend/src/entities/store.ts": "useDesk giữ bản nháp, cấu hình, tệp chờ, tiến độ, kết quả và các đợt chưa lưu được.",
   "src/frontend/src/hooks/README.MD": "Chức năng và cấu trúc của src/frontend/src/hooks.",
   "src/frontend/src/hooks/useExam.ts": "Quản lý khởi tạo, nhịp phiên, kiểm tra bản nháp, chạy hoặc hủy đợt, thử lưu lại và xuất CSV.",
-  "src/frontend/src/hooks/useHistory.ts": "Tải danh sách lịch sử, mở kết quả cũ, xóa đợt và làm mới dữ liệu đã lưu đệm.",
+  "src/frontend/src/hooks/useHistory.ts": "Tải danh sách đợt, mở dữ liệu hoặc lịch đã lưu, xóa đợt và làm mới danh sách.",
   "src/frontend/src/hooks/useSources.ts": "Đọc và phân loại tệp, giữ bản chờ, gọi API nhập dữ liệu rồi đưa kết quả vào bảng.",
   "src/frontend/src/screens/Audit.tsx": "Hiển thị lỗi, cảnh báo và vị trí dữ liệu cần sửa.",
   "src/frontend/src/screens/Editor.tsx": "Chỉnh bảng môn, ca hoặc phòng theo chế độ đang chọn.",
-  "src/frontend/src/screens/History.tsx": "Tra cứu, mở hoặc yêu cầu xóa đợt đã lưu.",
+  "src/frontend/src/screens/History.tsx": "Hiển thị tên kho, dữ liệu đầu vào, cấu hình và kết quả theo mã đợt. Cho phép xem lịch hợp lệ hoặc xác nhận xóa đợt.",
   "src/frontend/src/screens/Home.tsx": "Tổng quan, chạy mẫu, hướng dẫn và danh sách đăng ký.",
   "src/frontend/src/screens/README.MD": "Chức năng và cấu trúc của src/frontend/src/screens.",
   "src/frontend/src/screens/Results.tsx": "Xem lịch, phân phòng và biểu đồ. Thành phần Compare so sánh các lượt.",
@@ -1773,7 +1813,7 @@ body.immersive .top { display: none }
   "src/frontend/tests/charts.test.tsx": "Đối chiếu thống kê theo ca, bốn thành phần điểm phạt và biểu đồ kết quả.",
   "src/frontend/tests/core.test.ts": "Kiểm tra ngày, seed, nhận dạng tệp, đọc NDJSON tiếng Việt và gửi yêu cầu xóa đúng mã.",
   "src/frontend/tests/diagnostics.test.tsx": "Kiểm tra tệp nhiều dòng, lỗi giữa các tệp, cảnh báo thiếu tài nguyên và chuyển tới vị trí lỗi.",
-  "src/frontend/tests/workspace.test.tsx": "Thử điều hướng, nhập bảng, phím tắt, chặn thao tác lặp và giữ bản nháp khi người dùng chưa xác nhận.",
+  "src/frontend/tests/workspace.test.tsx": "Thử điều hướng, nhập bảng, phím tắt, giữ bản nháp và mở dữ liệu của đợt đã dừng.",
   "src/frontend/tsconfig.json": "Kiểm tra TypeScript, JSX và mã thử với strict cùng noImplicitAny.",
   "src/frontend/vite.config.ts": "Chọn thư mục gốc, tích hợp React và Tailwind CSS, xuất bản build vào dist/frontend.",
   "src/intake/README.MD": "Chức năng và cấu trúc của src/intake.",
@@ -1848,20 +1888,184 @@ body.immersive .top { display: none }
     const icon=(name,css="")=>'<svg aria-hidden="true" class="'+css+'"><use href="#'+name+'"/></svg>';
     const view=el("viewport"),map=el("map"),routes=map.querySelector(".routes");
     const groups=[
-      ["Nhập dữ liệu","Client","sky",0,0,"01 02 03 04 05 06"],
-      ["Gửi yêu cầu","React","azure",1,0,"07 08 09 10 11 12 13"],
+      ["Nhập dữ liệu","Client · React","sky",0,0,"01 02 03 04 05 06"],
+      ["Chuẩn bị và gửi","React","azure",1,0,"07 08 09 10 11 12 13"],
       ["Tiếp nhận","NestJS","violet",2,0,"14 15 16 17 18 19"],
-      ["Chuẩn bị","","jade",3,1,"W1 W2 W3 W4"],
+      ["Dựng bài toán","","jade",3,1,"W1 W2 W3 W4"],
       ["Tạo lịch gốc","","jade",4,1,"W5 W6 W7 W8"],
-      ["Deep RL","","violet",5,1,"W9 W10 W11 W12"],
-      ["Lưu lịch","","amber",6,1,"W13 W14 W15 W16"],
-      ["Máy chủ","","violet",3,2,"20 21 22"],
-      ["Kết nối HTTP","","azure",4,2,"23 24 25"],
+      ["Deep RL · tùy chọn","","violet",5,1,"W9 W10 W11 W12"],
+      ["Xếp hạng và lưu","","amber",6,1,"W13 W14 W15 W16"],
+      ["NestJS","","violet",3,2,"20 21 22"],
+      ["HTTP và fetch","","azure",4,2,"23 24 25"],
       ["React","","azure",5,2,"26 27 28"],
       ["Kết quả","","mint",6,2,"29 30 31 32"]
     ];
     const point={},colors={},sections={};
-    const short={"01": ["Mở ứng dụng", "Khoi-dong.cmd"], "02": ["Dựng giao diện", "Trang Tổng quan"], "03": ["Kiểm tra kết nối", "MongoDB và RL"], "04": ["Chọn dữ liệu", "Bảng, tệp hoặc mẫu"], "05": ["Đọc tệp nếu có", "CSV hoặc DIMACS"], "06": ["Rà soát bảng", "Tiếp tục xếp lịch"], "07": ["Chuẩn hóa ca", "Ngày và giờ thi"], "08": ["Kiểm tra phòng", "Số ghế và ca mở"], "09": ["Kiểm tra môn", "Đối chiếu đăng ký"], "10": ["Ghép dữ liệu", "Tạo catalog"], "11": ["Chọn cách giải", "Thuật toán và seed"], "12": ["Bắt đầu xếp lịch", "Gọi hàm run()"], "13": ["Gửi yêu cầu", "POST kèm JSON"], "14": ["Nhận HTTP", "Kiểm tra nguồn"], "15": ["Kiểm tra DTO", "Cấu trúc dữ liệu"], "16": ["Kiểm tra đợt", "Chặn chạy trùng"], "17": ["Tạo bản chụp", "Gắn mã đợt"], "18": ["Gọi bộ giải", "Mở tiến trình con"], "19": ["Tách hai nhánh", "Gửi và nhận dữ liệu"], "W1": ["Đọc đầu vào"], "W2": ["Dựng đồ thị"], "W3": ["Lọc ca khả thi"], "W4": ["Chia lượt chạy"], "W5": ["Chọn môn"], "W6": ["Thử ca thi"], "W7": ["Phân phòng"], "W8": ["Chấm lịch gốc"], "W9": ["Kiểm tra RL"], "W10": ["Lọc hành động"], "W11": ["DQN lựa chọn"], "W12": ["Kiểm định lại"], "W13": ["Xếp hạng"], "W14": ["Tạo gói lưu"], "W15": ["Ghi MongoDB"], "W16": ["Trả kết quả"], "20": ["Đọc sự kiện"], "21": ["Gửi sự kiện"], "22": ["Dừng nếu cần"], "23": ["Trả NDJSON"], "24": ["Đọc phản hồi"], "25": ["Ghép dòng"], "26": ["Hiện tiến độ"], "27": ["Xét sự kiện"], "28": ["Nhận kết quả"], "29": ["Hiện lịch thi"], "30": ["So sánh lịch"], "31": ["Xuất CSV"], "32": ["Xem lịch sử"]};
+    const short={
+  "10": [
+    "Ghép dữ liệu",
+    "Tạo catalog"
+  ],
+  "11": [
+    "Cấu hình đợt",
+    "Thuật toán và seed"
+  ],
+  "12": [
+    "Bắt đầu xếp lịch",
+    "useExam.run"
+  ],
+  "13": [
+    "Gửi yêu cầu",
+    "api.solve → fetch"
+  ],
+  "14": [
+    "Nhận HTTP",
+    "Host và Origin"
+  ],
+  "15": [
+    "Kiểm tra DTO",
+    "ValidationPipe"
+  ],
+  "16": [
+    "Kiểm tra đợt",
+    "SolverService"
+  ],
+  "17": [
+    "Tạo bản chụp",
+    "Gắn mã đợt"
+  ],
+  "18": [
+    "Mở bộ giải",
+    "Tiến trình Node.js"
+  ],
+  "19": [
+    "Giải và báo tiến độ",
+    "stdin và stdout"
+  ],
+  "20": [
+    "Đọc stdout"
+  ],
+  "21": [
+    "Ghi sự kiện"
+  ],
+  "22": [
+    "Dừng nếu cần"
+  ],
+  "23": [
+    "Trả NDJSON"
+  ],
+  "24": [
+    "Đọc phản hồi"
+  ],
+  "25": [
+    "Ghép từng dòng"
+  ],
+  "26": [
+    "Xét loại sự kiện"
+  ],
+  "27": [
+    "Báo tiến độ"
+  ],
+  "28": [
+    "Nhận kết quả"
+  ],
+  "29": [
+    "Mở lịch hợp lệ"
+  ],
+  "30": [
+    "So sánh lịch"
+  ],
+  "31": [
+    "Xuất CSV"
+  ],
+  "32": [
+    "Tra cứu đợt"
+  ],
+  "01": [
+    "Mở ExamDesk",
+    "Khoi-dong.cmd"
+  ],
+  "02": [
+    "Dựng giao diện",
+    "React · Layout"
+  ],
+  "03": [
+    "Kết nối dịch vụ",
+    "MongoDB và RL"
+  ],
+  "04": [
+    "Chọn dữ liệu",
+    "Bảng, tệp hoặc mẫu"
+  ],
+  "05": [
+    "Đọc tệp nếu có",
+    "CSV hoặc DIMACS"
+  ],
+  "06": [
+    "Kiểm tra dữ liệu",
+    "review → prepare"
+  ],
+  "07": [
+    "Chuẩn hóa ca",
+    "Ngày và giờ thi"
+  ],
+  "08": [
+    "Kiểm tra phòng",
+    "Số ghế và ca mở"
+  ],
+  "09": [
+    "Kiểm tra môn",
+    "API kiểm tra đăng ký"
+  ],
+  "W1": [
+    "Đọc đầu vào"
+  ],
+  "W2": [
+    "Dựng đồ thị"
+  ],
+  "W3": [
+    "Lọc ca khả thi"
+  ],
+  "W4": [
+    "Chia lượt giải"
+  ],
+  "W5": [
+    "Chọn môn"
+  ],
+  "W6": [
+    "Thử ca thi"
+  ],
+  "W7": [
+    "Phân phòng"
+  ],
+  "W8": [
+    "Kiểm định gốc"
+  ],
+  "W9": [
+    "Dùng Deep RL?"
+  ],
+  "W10": [
+    "Lọc hành động"
+  ],
+  "W11": [
+    "Chọn theo Q"
+  ],
+  "W12": [
+    "So điểm phạt"
+  ],
+  "W13": [
+    "Xếp hạng lượt"
+  ],
+  "W14": [
+    "Kiểm tra gói lưu"
+  ],
+  "W15": [
+    "Ghi MongoDB"
+  ],
+  "W16": [
+    "Trả trạng thái lưu"
+  ]
+};
     function stepButton(id,compact=false){
       const s=byId.get(id), [label,info]=short[id];
       const hint=compact?info:s.subtitle;
@@ -1909,12 +2113,14 @@ body.immersive .top { display: none }
       for(let i=1;i<ids.length;i++)down(ids[i-1],ids[i]);
     }
     for(const [a,b] of [["06","07"],["13","14"],["19","W1"],["W4","W5"],["W8","W9"],["W12","W13"],["21","23"],["25","26"],["28","29"]])across(a,b);
+    // Khi tắt RL, lịch gốc đi tới bước xếp hạng.
+    wire("W9","W13","M1552 140H1589","M1587 135l9 5-9 5Z","amber");
     wire("19","20","M776 590Q776 580 789 580H792","M789 575l9 5-9 5Z","violet");
     routes.insertAdjacentHTML("beforeend",'<circle cx="776" cy="590" r="5" fill="#7551d1" stroke="white" stroke-width="1.6"/>');
     wire("W16","21","M1707 404V414Q1707 425 1696 425H1042Q1031 425 1031 436V626Q1031 638 1019 638H990Q978 638 978 650V661","M973 658l5 9 5-9Z","mint");
     const crossLabels=[
       [244,477,"Bảng","06","sky"],[510,477,"POST","13","violet"],[776,339,"stdin","W1","jade"],[776,700,"stdout","20","violet"],
-      [1310,269,"S₀","W8","violet"],[1576,269,"Lịch","W12","amber"],[1308,700,"HTTP","23","azure"],
+      [1310,269,"S₀","W8","violet"],[1574,140,"Tắt","W9","amber"],[1576,269,"Lịch","W12","amber"],[1308,700,"HTTP","23","azure"],
       [1441,425,"result","W16","mint"],[893,638,"progress","20","violet"]
     ];
     for(const [x,y,label,id,tone] of crossLabels){
@@ -2079,7 +2285,7 @@ body.immersive .top { display: none }
     const choices={
       "04":["05","Nhập tệp"],"19":["20","Nhánh B · 20"],"W9":["W13","Bỏ qua RL"],
       "W16":["21","Gửi kết quả · 21"],"20":["19","Chỗ tách nhánh"],"21":["22","Nếu dừng"],
-      "28":["W16","Trạng thái lưu"],"30":["32","Xem lịch sử"]
+      "26":["28","Nếu là result"],"28":["W16","Trạng thái lưu"],"29":["32","Xem dữ liệu"],"30":["32","Xem lịch sử"]
     };
     function closeStep(hash=true){
       dialog.close();
@@ -2095,7 +2301,7 @@ body.immersive .top { display: none }
       if(lastId)nodeFor(lastId).classList.remove("chosen");
       const idx=order.indexOf(id);
       const prev=from||({"06":"04","23":"21"})[id]||order[idx-1];
-      const next=({"04":"06","21":"23","22":"29"})[id]||order[idx+1];
+      const next=({"04":"06","21":"23","22":"W14"})[id]||order[idx+1];
       nodeFor(id).classList.add("chosen");
       lastId=id;
       dialog.className=colors[id];
@@ -2104,10 +2310,13 @@ body.immersive .top { display: none }
       const links=s.files.map(path=>'<button class="file-link" data-source="'+path+'"><span>'+path+'</span></button>');
       const special={
         "04":"Nếu dùng mẫu hoặc nhập tay, chuyển đến 06.",
-        "19":"Chọn A để theo dõi bộ giải hoặc B để xem cách React nhận tiến độ.",
+        "19":"Nhánh A giải và thử lưu lịch. Nhánh B chuyển tiến độ ngay trong lúc nhánh A chạy.",
+        "W9":"Mặc định RL tắt, đi tới W13. Khi bật RL và đủ điều kiện, theo W10–W12 để xem cách so sánh với lịch gốc.",
+        "26":"progress cập nhật bộ đếm ở 27. result đi tới 28. Với error, React thông báo lỗi và dừng đọc.",
+        "29":"Nếu chưa có lịch, React trở về phần kiểm tra. Đợt đã lưu vẫn xem được qua Lịch sử đã lưu → Dữ liệu.",
         "W16":"Bước 21 gửi kết quả trên cùng kết nối đã truyền tiến độ. Chọn 20 để đọc nhánh B từ đầu.",
         "21":"Khi người dùng muốn dừng, xem bước 22. Nếu tiếp tục, đi tới 23.",
-        "22":"Hủy thành công trả về CANCELLED và danh sách lượt rỗng. Bước 29 đưa bạn về trang kiểm tra."
+        "22":"Nếu hủy kịp, W14 nhận trạng thái CANCELLED và danh sách rỗng. Phản hồi cuối vẫn đi qua bước 21."
       };
       main.innerHTML='<div class="example"><b>Ví dụ với 6 môn thi</b><p>'+s.example+'</p></div>'+
         (s.signal?'<code class="payload">'+s.signal+'</code>':'')+
@@ -2132,11 +2341,16 @@ body.immersive .top { display: none }
       add(prev,prev?"Trước · "+prev:"Trước","prev");
       if(choices[id])add(...choices[id],"branch");
       add(next||"01",next?((id==="19"?"Nhánh A · ":id==="W16"?"Nhánh B · ":"Tiếp · ")+next):"Từ đầu","next");
-      if(!dialog.open)dialog.showModal();
+      if(!dialog.open){
+        dialog.showModal();
+        el("step-heading").focus({preventScroll:true});
+      }
       main.scrollTop=0;
       updateHash("#buoc-"+id);
     }
     document.addEventListener("click",event=>{
+      const jump=event.target.closest("[data-jump]");
+      if(jump)openStep(jump.dataset.jump);
       const b=event.target.closest("[data-step]");
       if(b)openStep(b.dataset.step);
       const file=event.target.closest("[data-source]");
@@ -2236,7 +2450,7 @@ body.immersive .top { display: none }
     const openFolders = new Set(["", "src", "src/backend", "src/backend/src", "src/frontend", "src/frontend/src", "src/solver", "src/solver/src", "src/rl", "src/rl/src"]);
     let selected = "";
     function describe(item) {
-      if (!item.path) return folders + " thư mục và " + files.length + " file trong cây mã nguồn tại thời điểm lập lưu đồ.";
+      if (!item.path) return folders + " thư mục và " + files.length + " tệp trong cây mã nguồn tại thời điểm lập lưu đồ.";
       if (descriptions[item.path]) return descriptions[item.path];
       if (item.children) return item.children.length + " mục";
       const types = { ts: "TypeScript", tsx: "React và TypeScript", mts: "Mô-đun TypeScript",
@@ -2293,7 +2507,7 @@ body.immersive .top { display: none }
         if (!results.length) {
           const empty = document.createElement("p");
           empty.className = "empty";
-          empty.textContent = "Không tìm thấy thư mục hoặc file phù hợp.";
+          empty.textContent = "Không tìm thấy thư mục hoặc tệp phù hợp.";
           fragment.append(empty);
         }
       } else add(tree.get(""),0);
@@ -2343,7 +2557,7 @@ body.immersive .top { display: none }
         source.href = "../../" + item.path.split("/").map(encodeURIComponent).join("/");
         source.target = "_blank";
         source.rel = "noopener";
-        source.innerHTML = icon("external") + "Mở file";
+        source.innerHTML = icon("external") + "Mở tệp";
         info.append(source);
         const related = steps.filter(step => step.files.includes(path));
         if (related.length) {

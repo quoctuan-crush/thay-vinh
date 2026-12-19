@@ -1,3 +1,4 @@
+import logo from "../../assets/ExamDesk.svg";
 import { useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -327,7 +328,7 @@ export function Layout() {
       case "compare":
         return batch ? <Compare batch={batch} /> : dashboard();
       case "history":
-        return <History />;
+        return <History dbName={init.data?.dbName} />;
     }
   }
 
@@ -370,11 +371,15 @@ export function Layout() {
               navigate("home");
             }}
             aria-label="ExamDesk"
-            className="group inline-flex items-center gap-2.5 rounded-xl p-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
+            className="inline-flex items-center gap-2.5 rounded-xl p-1 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40"
           >
-            <span className="grid size-8.5 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white shadow-[0_2px_8px_rgba(79,70,229,0.35),inset_0_1px_0_rgba(255,255,255,0.25)] transition-transform duration-150 group-hover:scale-[1.03]">
-              <CalendarCheck2 className="size-4.5" strokeWidth={2.25} />
-            </span>
+            <img
+              src={logo}
+              width={34}
+              height={34}
+              alt=""
+              className="size-8.5 shrink-0 rounded-xl shadow-[0_1px_3px_rgba(61,45,172,0.16)]"
+            />
             <span
               className={cn(
                 "inline-flex items-center gap-2",
@@ -442,7 +447,11 @@ export function Layout() {
 
         <div className="border-t border-slate-200/75 p-3 dark:border-slate-800/80">
           <div
-            title={init.data?.dbError || "Trạng thái kết nối MongoDB"}
+            title={
+              init.data?.dbError ||
+              init.data?.dbName ||
+              "Trạng thái kết nối MongoDB"
+            }
             className={cn(
               "flex items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400",
               small && "lg:justify-center lg:px-0",

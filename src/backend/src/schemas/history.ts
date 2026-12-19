@@ -6,9 +6,8 @@ type RecordDoc = Omit<Save, "id" | "action" | "runs"> & {
   runsTotal: number;
   succeeded: number;
   digest: string;
-  semesterId?: string;
 };
-type RunDoc = Run & { _id: string; ordinal: number };
+type RunDoc = Run & { _id: string; batchId: string; ordinal: number };
 const historySchema = new Schema<RecordDoc>(
   {
     _id: String,
@@ -19,14 +18,14 @@ const historySchema = new Schema<RecordDoc>(
     runsTotal: Number,
     succeeded: Number,
     digest: String,
-    semesterId: String,
   },
   { collection: "native_history", versionKey: false, minimize: false },
 );
 const runSchema = new Schema<RunDoc>(
   {
     _id: String,
-    ordinal: Number,
+    batchId: { type: String, required: true },
+    ordinal: { type: Number, required: true, min: 0 },
     algorithm: String,
     seed: Number,
     status: String,
@@ -47,4 +46,20 @@ export function models(db: Connection) {
     history: db.model("ExamHistory", historySchema),
     runs: db.model("ExamRun", runSchema),
   };
+}
+
+// Provision the collections outside transactions, including on an empty installation.
+export async function initializeHistory(db: Connection) {
+  const { history, runs } = models(db);
+  await history.createCollection();
+  await runs.createCollection();
+  // Older native runs only have a composite _id and remain readable.
+  await runs.collection.createIndex(
+    { batchId: 1, ordinal: 1 },
+    {
+      name: "batch_run_order",
+      unique: true,
+      partialFilterExpression: { batchId: { $type: "string" } },
+    },
+  );
 }

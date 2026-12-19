@@ -174,13 +174,12 @@ function Recent({
             {recent.map((r) => {
               const date = new Date(r.createdAt);
               const name =
-                r.semesterId ||
-                (r.courseCount != null
+                r.courseCount != null
                   ? r.courseCount +
                     " môn thi · " +
                     (r.slotCount ?? "—") +
                     " ca thi"
-                  : "Lịch thi đã lưu");
+                  : "Lịch thi đã lưu";
               const ok = r.status === "COMPLETED" && r.succeeded > 0;
               return (
                 <button

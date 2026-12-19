@@ -3,6 +3,7 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { NestFactory } from "@nestjs/core";
 import { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
+import { openWindow } from "./window";
 import { LocalMiddleware } from "../src/middleware/local";
 import { port, settings } from "../src/infra/settings";
 import { SessionService } from "../src/services/session.service";
@@ -30,7 +31,11 @@ export async function createApp() {
 }
 async function main() {
   const app = await createApp();
-  await app.listen(port(process.argv[2] || settings.port), "127.0.0.1");
+  const listenPort = port(process.argv[2] || settings.port);
+  await app.listen(listenPort, "127.0.0.1");
+  // The server outlives the launcher and owns the Windows icon handles.
+  if (process.env.EXAMDESK_AUTO_EXIT === "1")
+    openWindow("http://127.0.0.1:" + listenPort);
   const state = app.get(SessionService);
   const timer = setInterval(async () => {
     if (state.shouldExit()) {

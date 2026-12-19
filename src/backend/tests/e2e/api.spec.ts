@@ -181,11 +181,10 @@ test("checks the selected room pool and custom penalty weights on export", async
       .status,
   ).toBe(400);
 });
-test("legacy snapshots cannot be deleted", async () => {
+test("run keys cannot be used as batch IDs", async () => {
   expect(
-    (await fetch(url + "/api/history/legacy%3Aabc", { method: "DELETE" }))
-      .status,
-  ).toBe(403);
+    (await fetch(url + "/api/history/batch%3A0", { method: "DELETE" })).status,
+  ).toBe(400);
 });
 test("parses CSV and identifies the invalid source line", async () => {
   const res = await post("intake/parse", {

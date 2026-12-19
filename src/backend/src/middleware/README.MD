@@ -10,5 +10,5 @@ Kiểm tra yêu cầu cục bộ và gắn thông tin theo dõi vào phản hồ
 
 | Thành phần | Chức năng |
 |---|---|
-| [`local.ts`](local.ts) | Chứa `LocalMiddleware`, `HistoryGuard` và bộ lọc lỗi `ApiErrors`. |
+| [`local.ts`](local.ts) | `LocalMiddleware` kiểm tra yêu cầu cục bộ. `ApiErrors` chuẩn hóa phản hồi lỗi. |
 | [`response.interceptor.ts`](response.interceptor.ts) | `ResponsePolicy` gắn mã yêu cầu và tiêu đề `X-Content-Type-Options` cho phản hồi. |

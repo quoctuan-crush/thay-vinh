@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "noEmit": true
+  },
+  "include": [
+    "tests/**/*.ts",
+    "../intake/tests/**/*.ts",
+    "../solver/tests/**/*.ts",
+    "../rl/tests/**/*.ts"
+  ]
+}
